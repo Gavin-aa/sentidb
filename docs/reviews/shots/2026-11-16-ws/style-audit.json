@@ -1,0 +1,88 @@
+{
+  "body": {
+    "font-size": "13.5px",
+    "line-height": "21.6px",
+    "letter-spacing": "0.135px",
+    "color": "rgb(25, 24, 22)",
+    "font-variant-numeric": "tabular-nums",
+    "w": 1024,
+    "h": 1218
+  },
+  "h1": {
+    "font-size": "19px",
+    "font-weight": "600",
+    "letter-spacing": "-0.095px",
+    "w": 76,
+    "h": 30
+  },
+  "view": {
+    "font-size": "12.5px",
+    "padding": "4px 10px",
+    "w": 35,
+    "h": 30
+  },
+  "qlab": {
+    "font-size": "10.5px",
+    "letter-spacing": "0.21px",
+    "text-transform": "none",
+    "color": "rgb(154, 148, 138)",
+    "w": 46,
+    "h": 17
+  },
+  "railh": {
+    "font-size": "9px",
+    "letter-spacing": "1.26px",
+    "text-transform": "uppercase",
+    "color": "rgb(154, 148, 138)",
+    "w": 195,
+    "h": 19
+  },
+  "rhead": {
+    "font-size": "9px",
+    "letter-spacing": "1.08px",
+    "text-transform": "uppercase",
+    "w": 826,
+    "h": 43
+  },
+  "row": {
+    "padding": "8px 22px",
+    "grid-template-columns": "16px 752px",
+    "w": 826,
+    "h": 55
+  },
+  "ttl": {
+    "font-size": "13px",
+    "w": 328,
+    "h": 21
+  },
+  "kind": {
+    "font-size": "9px",
+    "letter-spacing": "0.72px",
+    "width": "34px",
+    "w": 34,
+    "h": 18
+  },
+  "num": null,
+  "rail": {
+    "width": "196px",
+    "padding": "14px 0px 16px",
+    "border-right": "1px solid rgb(228, 223, 213)",
+    "w": 196,
+    "h": 760
+  },
+  "btn": {
+    "font-size": "12px",
+    "padding": "5px 13px",
+    "border-radius": "0px",
+    "w": 40,
+    "h": 27
+  },
+  "selcount": null,
+  "facet": {
+    "padding": "2px 15px",
+    "w": 195,
+    "h": 30
+  },
+  "mediabreaks": 0,
+  "radii": []
+}

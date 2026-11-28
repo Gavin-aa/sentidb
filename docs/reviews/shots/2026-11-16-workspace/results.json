@@ -1,0 +1,336 @@
+{
+  "results": [
+    {
+      "name": "③ 首帧不含断言性文案",
+      "ok": true,
+      "evidence": "只有 — 与占位（读数中…）"
+    },
+    {
+      "name": "首屏渲染",
+      "ok": true,
+      "evidence": "命中 199 条 · 50 行"
+    },
+    {
+      "name": "② 页头不出现版本号、给观测时间",
+      "ok": true,
+      "evidence": "内卷研究 | 私有 | 199 条 | · | 观测 2026-11-16 17:14 | · | 22 位作者 | · | 内容时间 2015-07 → 2024-01 | 检查更新"
+    },
+    {
+      "name": "④ 容器 id",
+      "ok": true,
+      "evidence": "#ws-screen / #res / #rail / #qpanel / #phead / #views / #tright / #progress 都在"
+    },
+    {
+      "name": "页头：只有一条 42px 的稿子 topbar，全站那层壳收起了",
+      "ok": true,
+      "evidence": "SENTIDB | · | 我的区 | · | 内卷研究 | 去看总库 | 切换区 | admin（admin）"
+    },
+    {
+      "name": "页头「切换区」列出 `mm-workspace --list` 的区（当前那条标了「当前」）",
+      "ok": true,
+      "evidence": "内卷研究 / 当前 / 主工作区"
+    },
+    {
+      "name": "再点「切换区」→ 收起",
+      "ok": true,
+      "evidence": "menu=0"
+    },
+    {
+      "name": "第三次点 → 再展开",
+      "ok": true,
+      "evidence": "menu=1"
+    },
+    {
+      "name": "页头「去看总库」跳到 #/mainlib（且**不会两条页头**）",
+      "ok": true,
+      "evidence": "kind=answer&sort=-created_at → p://127.0.0.1:8080/#/mainlib"
+    },
+    {
+      "name": "回到区屏：页头还在、且仍只有一条",
+      "ok": true,
+      "evidence": "SENTIDB | · | 我的区 | · | 内卷研究 | 去看总库 | 切换区 | admin（admin）"
+    },
+    {
+      "name": "① 算·group 有 groupby + measure 两个下拉",
+      "ok": true,
+      "evidence": "2 个 select：['作者/年份/类型', '平均赞/条数/中位数']"
+    },
+    {
+      "name": "① 再点同一档 → 回到不分组（下拉消失）",
+      "ok": true,
+      "evidence": "select=0"
+    },
+    {
+      "name": "① 再点第三次 → 下拉回来",
+      "ok": true,
+      "evidence": "select=2"
+    },
+    {
+      "name": "① 度量「中位数」有真读数",
+      "ok": true,
+      "evidence": "作者 条 中位赞 时间跨度 机 导出 ▾"
+    },
+    {
+      "name": "① 中位数写清口径（p50，不插值；不是「平均赞」换个标签）",
+      "ok": true,
+      "evidence": "[\"中位数 = `mm-agg --measure p50:voteup_count`（升序第 floor(0.5·(n−1)) 个观测值，不插值）；和「平均赞」接近是因为这一组的赞本来就集中在同一档附近\"]"
+    },
+    {
+      "name": "① 回到不分组",
+      "ok": true,
+      "evidence": "50 行 · 命中 199 条"
+    },
+    {
+      "name": "⑤ 排序·赞同 生效",
+      "ok": true,
+      "evidence": "首个 .sk.on = 赞同 ▾ · 首行 = 回答 排名在前 1% 的高中生是靠天赋还是靠努力？ edmond · 2017-02-23 · 赞 141131 · 评 · 回执 = 已执行 已按 voteup_count 重排（mm-relational --order=-voteup_count） ✕"
+    },
+    {
+      "name": "⑤ 排序·加入 生效",
+      "ok": true,
+      "evidence": "首个 .sk.on = 加入 ▾ · 首行 = 回答 如何看待澳门将设证券交易所，并拟将其打造成人民币离岸市场的纳斯达克？会影响香港的金融中心地位吗？ Denny.W  · 回执 = 已执行 已按加入序重排（成员表的 at_seq，后加入的在前）：区里这一批多是同一轮加的，所以它们之间只按主键稳定排；created_at "
+    },
+    {
+      "name": "⑤ 排序·created_at 生效",
+      "ok": true,
+      "evidence": "首个 .sk.on = created_at ▾ · 首行 = 回答 坦克是否该退出历史舞台了？ 苦涩青柠 · 2024-01-30 · 赞 4 · 评 2 · 回执 = 已执行 已按 created_at 重排（mm-relational --order=-created_at） ✕"
+    },
+    {
+      "name": "⑤ 同键再点 → 方向翻转（desc↔asc）",
+      "ok": true,
+      "evidence": "desc 首行 = 回答 排名在前 1% 的高中生是靠天赋还是靠努力？ edmond · 2017-02-2 ‖ asc 首行 = 回答 新手小白想要一个月骑行5000公里能实现吗? 杜风彦 · 2020-03-26 ·"
+    },
+    {
+      "name": "⑥ 分布视图画出簇图（.clg / .cl-dot / .cl-face / .cl-lab）",
+      "ok": true,
+      "evidence": "26 团 · 26 个成员点 · 0 个未归类 · 分布 按 0.82 聚类 · 26 个点 · 24 团 重新分团 导出 ▾"
+    },
+    {
+      "name": "⑥ 点一团浮出 .clpop（只看这一团 / 命名并确认 / 标记为不是一团 / ✕）",
+      "ok": true,
+      "evidence": "簇 14 · 1 条 / 只看这一团 / 命名并确认 / 标记为不是一团 / ✕"
+    },
+    {
+      "name": "⑥ 再点 ✕ → 浮层关掉",
+      "ok": true,
+      "evidence": "clpop=0"
+    },
+    {
+      "name": "⑥ 再点一团 → 浮层回来",
+      "ok": true,
+      "evidence": "clpop=1"
+    },
+    {
+      "name": "⑦ 加东西浮层两档（手填 / 搜索）+ 右栏空态",
+      "ok": true,
+      "evidence": "[\"手填\", \"搜索\"]"
+    },
+    {
+      "name": "⑦ 搜索 tab 有真命中（`body_text contains \"内卷\"`）",
+      "ok": true,
+      "evidence": "24 行 · h/demo5k/mm --app-db _scratch/demo5k/app.db --kind answer --where body_text contains \"内卷\" --select src_id,author_id,created_at,voteup_count,body_text --limit 24"
+    },
+    {
+      "name": "⑦ 点一行进右栏购物车",
+      "ok": true,
+      "evidence": "回答 我期待这篇文章成为迄今为止（2025年）中文互联网上，在自制力话题下最硬核的技术讨论，没有之一。 ✓ 1930799480401293785 ✕"
+    },
+    {
+      "name": "⑦ 再点 ✕ → 出车（回到空态）",
+      "ok": true,
+      "evidence": "空态回来了"
+    },
+    {
+      "name": "⑦ 再点一次 → 又进车",
+      "ok": true,
+      "evidence": "cart=1"
+    },
+    {
+      "name": "⑦ Esc 关掉浮层",
+      "ok": true,
+      "evidence": "modalhost=0"
+    },
+    {
+      "name": "导出菜单三项（三件套 / 仅数据 / 复制命令）",
+      "ok": true,
+      "evidence": "[\"三件套（数据 + 变量字典 + 出处）\", \"仅数据（CSV / JSONL）\", \"复制命令\"]"
+    },
+    {
+      "name": "导出确认浮层（.xio-dlg + 命令原文 + 开始导出灰着）",
+      "ok": true,
+      "evidence": "mm-relational --workspace ws_c862ef9c --kind answer --limit 50 --format csv"
+    },
+    {
+      "name": "Esc 关掉导出浮层",
+      "ok": true,
+      "evidence": "浮层=0"
+    },
+    {
+      "name": "再点一次 → 菜单回来",
+      "ok": true,
+      "evidence": "menu=1"
+    },
+    {
+      "name": "「查」再点 → 面板收起",
+      "ok": true,
+      "evidence": "qpanel=0"
+    },
+    {
+      "name": "「查」再点 → 面板展开",
+      "ok": true,
+      "evidence": "qpanel=1"
+    },
+    {
+      "name": "视图·关系",
+      "ok": true,
+      "evidence": "1 个可视块"
+    },
+    {
+      "name": "视图·时间",
+      "ok": true,
+      "evidence": "1 个可视块"
+    },
+    {
+      "name": "视图·表",
+      "ok": true,
+      "evidence": "50 个可视块"
+    },
+    {
+      "name": "人模式：分布 / 时间 两档灰着",
+      "ok": true,
+      "evidence": "['分布', '时间']"
+    },
+    {
+      "name": "人模式：22 行 + 左栏四段分面",
+      "ok": true,
+      "evidence": "22 行 · 左栏 ['区里的人\\n22', '机构', '性别', '粉丝量级', '是否有内容']"
+    },
+    {
+      "name": "人模式分面点一下能筛（机构）",
+      "ok": true,
+      "evidence": "22 → 0"
+    },
+    {
+      "name": "人模式分面再点取消",
+      "ok": true,
+      "evidence": "22 人"
+    },
+    {
+      "name": "分面·年份 点 → 取消",
+      "ok": true,
+      "evidence": "命中 199 条 → 命中 77 条 → 命中 199 条"
+    },
+    {
+      "name": "分面·年份 再点",
+      "ok": true,
+      "evidence": "命中 77 条"
+    },
+    {
+      "name": "分面·作者 点 → 取消",
+      "ok": true,
+      "evidence": "命中 199 条 → 命中 24 条 → 命中 199 条"
+    },
+    {
+      "name": "+ 字段条件 加出一行",
+      "ok": true,
+      "evidence": "1 行"
+    },
+    {
+      "name": "删掉那一行（再点就回来了）",
+      "ok": true,
+      "evidence": "0 行"
+    },
+    {
+      "name": "+ 或组 建出一个或组",
+      "ok": true,
+      "evidence": "ogroup=1"
+    },
+    {
+      "name": "或组再点 → 取消",
+      "ok": true,
+      "evidence": "ogroup=0"
+    },
+    {
+      "name": "点行开抽屉（读数 + 正文节选 + 两个动作）",
+      "ok": true,
+      "evidence": "一件武器装备的淘汰并不是因为它本身不好用了，而是出现了比它更好用的东西。"
+    },
+    {
+      "name": "抽屉「去完整页」带上 `?ws=<区号>`（人页/内容页需要它）",
+      "ok": true,
+      "evidence": "url = http://127.0.0.1:8080/workspace?r=1#/content/answer/3381198627?ws=ws_c862ef9c"
+    },
+    {
+      "name": "✕ 关掉抽屉",
+      "ok": true,
+      "evidence": "drawer=0"
+    },
+    {
+      "name": "再点行 → 抽屉回来",
+      "ok": true,
+      "evidence": "drawer=1"
+    },
+    {
+      "name": "Esc 关掉抽屉",
+      "ok": true,
+      "evidence": "ok"
+    },
+    {
+      "name": "选择器块：先有一条字段条件（值格里有「+ 选」）",
+      "ok": true,
+      "evidence": "cnd=1 · trigger=1"
+    },
+    {
+      "name": "选择器开（.pk 480×520 + 四格行 + 排序脚注）",
+      "ok": true,
+      "evidence": "22 行 · 按 区里的条数 昵称 / 编号 排序 22 人 · 22 个匹配"
+    },
+    {
+      "name": "Esc 关掉选择器",
+      "ok": true,
+      "evidence": "pkhost=0"
+    },
+    {
+      "name": "再点 chip → 选择器回来",
+      "ok": true,
+      "evidence": "pkhost=1"
+    },
+    {
+      "name": "点方框选中 → 批量条出现（已选 1 条 / 加进区 / 移出 / 导出 / 命名）",
+      "ok": true,
+      "evidence": "已选 1 条 ✕ 加进区 ▾ 移出 导出 命名"
+    },
+    {
+      "name": "✕ 取消选中",
+      "ok": true,
+      "evidence": "批量条消失"
+    },
+    {
+      "name": "再点方框 → 又选上",
+      "ok": true,
+      "evidence": "批量条回来"
+    },
+    {
+      "name": "选中方框的点击**不开抽屉**",
+      "ok": true,
+      "evidence": "抽屉没开（.cb 的 stopPropagation）"
+    },
+    {
+      "name": "铁律：这一屏的 CSS 里 0 个 @media / 0 处圆角",
+      "ok": true,
+      "evidence": "workspace.css 的 @media=0（全站 10，别的屏自己的事）/ 圆角=0"
+    },
+    {
+      "name": "字号照稿子",
+      "ok": true,
+      "evidence": "{'body': '13px', 'h1': '19px', 'railH': '9px', 'rhead': '9px', 'qlab': '10.5px', 'btn': '12px', 'kind': '9px'} / 字距 {'railH': '1.26px'} / rail {'rail': '196px'}"
+    },
+    {
+      "name": "全程没有 JS 报错",
+      "ok": true,
+      "evidence": "0 条"
+    }
+  ],
+  "pass": 66,
+  "fail": 0
+}

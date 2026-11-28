@@ -1,0 +1,227 @@
+[
+  {
+    "name": "首屏渲染",
+    "ok": true,
+    "evidence": "h1=内卷研究 · qcount=命中 199 条"
+  },
+  {
+    "name": "首屏命中 199",
+    "ok": true,
+    "evidence": "命中 199 条"
+  },
+  {
+    "name": "① 字段条件真的影响结果",
+    "ok": true,
+    "evidence": "voteup_count >= 1000 → 命中 16 条"
+  },
+  {
+    "name": "① 字段条件再点取消回 199",
+    "ok": true,
+    "evidence": "命中 199 条"
+  },
+  {
+    "name": "① 关系条件真的影响结果（mm-graph 展开 → author_id in […]）",
+    "ok": true,
+    "evidence": "命中 29 条 · ↳ 展开 182 人 · 区内 0 人（深度 3）"
+  },
+  {
+    "name": "① 关系条件再点取消回 199",
+    "ok": true,
+    "evidence": "命中 199 条"
+  },
+  {
+    "name": "① 语义条件走 --statement（页面贴出语句原文）",
+    "ok": true,
+    "evidence": "语句：FIND answer SELECT src_id,author_id,question_id,created_at,voteup_count,comment_count,body_text SIMILAR \"内卷\" TOP 50"
+  },
+  {
+    "name": "① 语义条件再点取消回 199",
+    "ok": true,
+    "evidence": "命中 199 条"
+  },
+  {
+    "name": "① 或组真的进谓词（命令预览里有 or）",
+    "ok": true,
+    "evidence": "mm-relational --workspace ws_c862ef9c --kind answer --where \"(voteup_count >= 100000 or comment_count <= 5000)\" --limit 50 --json ⏎ mm-agg --workspace ws_c862ef9c --kind answer --by "
+  },
+  {
+    "name": "① 或组再点取消回 199 + .ogroup 消失",
+    "ok": true,
+    "evidence": "命中 199 条"
+  },
+  {
+    "name": "① 混合模板真的跑 mm-hybrid（换起点后出结果行）",
+    "ok": true,
+    "evidence": "rows=7 · 库记录: embedding=HashingEmbedding"
+  },
+  {
+    "name": "① 混合模板再点取消回 199",
+    "ok": true,
+    "evidence": "命中 199 条"
+  },
+  {
+    "name": "② 年份分面 2023 → 77",
+    "ok": true,
+    "evidence": "命中 77 条"
+  },
+  {
+    "name": "② 换 2022 → 25（单选，不是叠加）",
+    "ok": true,
+    "evidence": "命中 25 条"
+  },
+  {
+    "name": "② 再点取消 → 199",
+    "ok": true,
+    "evidence": "命中 199 条"
+  },
+  {
+    "name": "③ 作者分面显示真名并能收窄",
+    "ok": true,
+    "evidence": "names=['2023', '2022', '2021', '2019', '2020'] → 命中 10 条"
+  },
+  {
+    "name": "③ 作者分面再点取消回 199",
+    "ok": true,
+    "evidence": "命中 199 条"
+  },
+  {
+    "name": "④ 人模式 22 人",
+    "ok": true,
+    "evidence": "rows=22 · heads=['区里的人\\n22', '机构', '性别', '粉丝量级', '是否有内容']"
+  },
+  {
+    "name": "④ 人分面「机构」能点且真的过滤",
+    "ok": true,
+    "evidence": "命中 22 人 → 命中 0 人"
+  },
+  {
+    "name": "④ 四个分面都能点（机构/性别/粉丝量级/有内容）",
+    "ok": true,
+    "evidence": "on=3 · 命中 0 人"
+  },
+  {
+    "name": "⑤ 视图「分布」画出东西",
+    "ok": true,
+    "evidence": "svg=1"
+  },
+  {
+    "name": "⑤ 视图「关系」画出东西",
+    "ok": true,
+    "evidence": "svg=1"
+  },
+  {
+    "name": "⑤ 视图「时间」画出东西",
+    "ok": true,
+    "evidence": "svg=1"
+  },
+  {
+    "name": "⑤ 视图「表」回到行列表",
+    "ok": true,
+    "evidence": "rows=50"
+  },
+  {
+    "name": "⑥ 算·按作者 有结果",
+    "ok": true,
+    "evidence": "grows=22 · 共 22 组 · 组计数之和 199 条 = 当前筛选的命中数（**不是整个区**）"
+  },
+  {
+    "name": "⑥ 算·按月分桶 有结果",
+    "ok": true,
+    "evidence": "共 70 组 · 组计数之和 199 条 = 当前筛选的命中数（**不是整个区**）"
+  },
+  {
+    "name": "⑥ 算·聚类 有结果（mm-events）",
+    "ok": true,
+    "evidence": "分布 · 语义簇"
+  },
+  {
+    "name": "⑥ 分组跑在当前筛选上（组计数之和 = 77，不是 199）",
+    "ok": true,
+    "evidence": "共 12 组 · 组计数之和 77 条 = 当前筛选的命中数（**不是整个区**）"
+  },
+  {
+    "name": "⑦ 命令预览显示等价命令",
+    "ok": true,
+    "evidence": "mm-relational --workspace ws_c862ef9c --kind answer --limit 50 --json"
+  },
+  {
+    "name": "⑦ 执行计划能展开",
+    "ok": true,
+    "evidence": "库记录: embedding=HashingEmbedding 计划：order=relational_first（请求 auto） 关系侧候选：m = 186"
+  },
+  {
+    "name": "⑧ 抽屉开 + Esc 退",
+    "ok": true,
+    "evidence": "open=True · after_esc=0"
+  },
+  {
+    "name": "⑧ modal 开 + Esc 退",
+    "ok": true,
+    "evidence": "open=True · after_esc=0"
+  },
+  {
+    "name": "⑧ picker 开 + Esc 退",
+    "ok": true,
+    "evidence": "open=True · after_esc=0"
+  },
+  {
+    "name": "⑧ tip 悬停开、移开收",
+    "ok": true,
+    "evidence": "on=True · text=命中数来自 readings.matched\nmm-relational --workspace … --json → "
+  },
+  {
+    "name": "工具条「查」再点一次能收起/展开",
+    "ok": true,
+    "evidence": "before=1 · off=0 · back=1"
+  },
+  {
+    "name": "▦ 字号：正文 13.5px / 行高 1.6",
+    "ok": true,
+    "evidence": "13.5px / 21.6px"
+  },
+  {
+    "name": "▦ h1 19px/600",
+    "ok": true,
+    "evidence": "{\"font-size\": \"19px\", \"font-weight\": \"600\", \"letter-spacing\": \"-0.095px\", \"w\": 76, \"h\": 30}"
+  },
+  {
+    "name": "▦ .qlab.cn 10.5px（稿子的「查什么」那一档）",
+    "ok": true,
+    "evidence": "{\"font-size\": \"10.5px\", \"letter-spacing\": \"0.21px\", \"text-transform\": \"none\", \"color\": \"rgb(154, 148, 138)\", \"w\": 46, \"h\": 17}"
+  },
+  {
+    "name": "▦ .rail-h 9px + .14em 大写 + 1.26px 字距",
+    "ok": true,
+    "evidence": "{\"font-size\": \"9px\", \"letter-spacing\": \"1.26px\", \"text-transform\": \"uppercase\", \"color\": \"rgb(154, 148, 138)\", \"w\": 195, \"h\": 19}"
+  },
+  {
+    "name": "▦ .rhead 9px + .12em 大写",
+    "ok": true,
+    "evidence": "{\"font-size\": \"9px\", \"letter-spacing\": \"1.08px\", \"text-transform\": \"uppercase\", \"w\": 826, \"h\": 43}"
+  },
+  {
+    "name": "▦ .rail 196px",
+    "ok": true,
+    "evidence": "{\"width\": \"196px\", \"padding\": \"14px 0px 16px\", \"border-right\": \"1px solid rgb(228, 223, 213)\", \"w\": 196, \"h\": 760}"
+  },
+  {
+    "name": "▦ workspace.css 里 0 个 @media（稿子没有断点）",
+    "ok": true,
+    "evidence": "@media = 0"
+  },
+  {
+    "name": "▦ 0 处圆角（稿子全站方角）",
+    "ok": true,
+    "evidence": "radius nodes = []"
+  },
+  {
+    "name": "▦ 数字 tabular-nums（等宽）+ 右对齐",
+    "ok": true,
+    "evidence": "{\"font-size\": \"13.5px\", \"line-height\": \"21.6px\", \"letter-spacing\": \"0.135px\", \"color\": \"rgb(25, 24, 22)\", \"font-variant-numeric\": \"tabular-nums\", \"w\": 1024, \"h\": 1218} · num=null"
+  },
+  {
+    "name": "控制台无错误",
+    "ok": true,
+    "evidence": "0 条 error"
+  }
+]

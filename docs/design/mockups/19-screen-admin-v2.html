@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentidb · 库的管理 · 设计草稿 v2</title>
+<style>
+  :root{
+    --bg:#FAF9F6; --ink:#191816; --ink-2:#3B3833; --muted:#6E6A62; --faint:#9A948A;
+    --rule:#E4DFD5; --rule-soft:#EFEBE3; --panel:#F5F2EA; --line2:#E8E2D6;
+    --yes:#2C5D4F; --no:#8E3B2C; --sel:#EDE8DC;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  input[type=checkbox]{accent-color:#191816;width:12px;height:12px;margin:0;cursor:pointer}
+  html,body{margin:0;padding:0;height:100%;background:var(--bg)}
+  body{color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+
+  .shell{max-width:1320px;height:100vh;margin:0 auto;background:var(--bg);
+    border-left:1px solid var(--rule);border-right:1px solid var(--rule);
+    display:flex;flex-direction:column;min-height:0}
+
+  /* 顶栏 */
+  .topbar{display:flex;align-items:center;gap:14px;height:42px;flex:0 0 auto;padding:0 22px;
+    background:#fff;border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
+  .topbar .mark{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+  .topbar .path{display:flex;gap:8px;align-items:center;color:var(--faint);white-space:nowrap}
+  .topbar .path b{color:var(--ink-2);font-weight:500}
+  .topbar .right{margin-left:auto;display:flex;gap:14px;align-items:center}
+  .topbar .right a{color:var(--muted);text-decoration:none;cursor:pointer}
+  .topbar .right a:hover{color:var(--ink)}
+  .adminlink{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink) !important;
+    border:1px solid var(--rule);padding:1px 9px;background:#fff}
+  .adminlink:hover{background:var(--panel);border-color:var(--ink)}
+
+  /* 主体 */
+  .body{flex:1 1 auto;min-height:0;display:flex;align-items:stretch}
+
+  .adminrail{width:212px;flex:0 0 auto;border-right:1px solid var(--rule);background:#FCFBF8;
+    overflow-y:auto;scrollbar-width:thin}
+  .navlist{display:flex;flex-direction:column;min-height:100%;padding:14px 0 0}
+
+  .rail-h{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);padding:0 15px 7px}
+
+  .navitem{display:flex;align-items:center;gap:8px;padding:6px 15px;font-size:12.5px;color:var(--ink-2);
+    cursor:pointer;border-left:2px solid transparent;user-select:none}
+  .navitem:hover{background:#fff;color:var(--ink)}
+  .navitem.on{background:var(--sel);color:var(--ink);border-left-color:var(--ink)}
+  .nn{font-family:var(--mono);font-size:10px;color:var(--faint);margin-left:auto;
+    font-variant-numeric:tabular-nums}
+  .nn.red{color:var(--no);background:rgba(142,59,44,.055);border:1px solid rgba(142,59,44,.18);
+    padding:0 5px;font-size:9.5px;letter-spacing:.02em;line-height:1.6}
+  .navitem.on .nn{color:var(--ink)}
+
+  .rail-foot{margin-top:auto;border-top:1px solid var(--rule);padding:11px 15px 16px;background:#FCFBF8}
+  .rail-foot .rail-h{padding:0 0 6px}
+  .run-empty{font-size:11px;color:var(--faint)}
+  .run-t{font-size:12px;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .run-meta{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.02em;
+    line-height:1.7;margin-top:1px}
+  .pulse{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--yes);
+    flex-shrink:0;animation:pulse 1.9s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+  .adminmain{flex:1;min-width:0;overflow-y:auto;background:var(--bg);scrollbar-width:thin;
+    display:flex;flex-direction:column}
+  .pane{padding:22px 30px 26px;max-width:960px;flex:0 0 auto}
+
+  /* 视图头 */
+  .vhead{display:flex;align-items:flex-start;gap:14px;padding:0 0 13px;border-bottom:1px solid var(--rule)}
+  .vhead h1{font-size:17px;font-weight:600;margin:0;line-height:1.4;letter-spacing:-.005em}
+  .vhead p{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7}
+  .vhead-r{margin-left:auto;flex-shrink:0;display:flex;align-items:center;gap:8px}
+
+  /* 按钮 */
+  .btn{font-family:var(--sans);font-size:12px;padding:5px 13px;cursor:pointer;border:1px solid var(--ink);
+    background:#fff;color:var(--ink);line-height:1.5;white-space:nowrap}
+  .btn:hover{background:var(--bg)}
+  .btn.dark{background:var(--ink);color:#FCFBF8}
+  .btn.dark:hover{background:#000}
+  .btn.lite{border-color:var(--rule);color:var(--ink-2)}
+  .btn.lite:hover{border-color:var(--ink);background:#fff;color:var(--ink)}
+  .btn.sm{font-size:11px;padding:3px 9px}
+  .btn.no{border-color:rgba(142,59,44,.4);color:var(--no);background:#fff}
+  .btn.no:hover{border-color:var(--no);background:rgba(142,59,44,.045)}
+  .btn[disabled]{opacity:.42;cursor:not-allowed;border-color:var(--rule);background:#fff;color:var(--faint)}
+  .btn[disabled]:hover{background:#fff;border-color:var(--rule)}
+  .btn.dark[disabled]{background:#fff;color:var(--faint);border-color:var(--rule)}
+
+  .mono{font-family:var(--mono);letter-spacing:.02em}
+  .dim{color:var(--faint)}
+  .mnote{font-size:10.5px;color:var(--faint);line-height:1.7}
+  .mnote.wide{margin-top:10px}
+  .warnline{font-size:11.5px;color:var(--no);line-height:1.7}
+
+  /* 守门 · 筛选 */
+  .filters{display:flex;align-items:baseline;gap:20px;padding:11px 0 9px;border-bottom:1px solid var(--rule-soft);
+    flex-wrap:wrap}
+  .fw{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--muted);cursor:pointer;
+    border-bottom:1px solid transparent;padding-bottom:1px}
+  .fw b{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--ink-2)}
+  .fw:hover{color:var(--ink)}
+  .fw.on{color:var(--ink);border-bottom-color:var(--ink)}
+  .fw.on b{color:var(--ink)}
+  .filters .fr{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.02em}
+
+  .batchbar{display:flex;align-items:center;gap:10px;background:var(--sel);border:1px solid var(--rule);
+    padding:6px 10px;margin-top:9px;font-size:11.5px;color:var(--ink-2);flex-wrap:wrap}
+  .batchbar b{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
+  .batchbar .bx{margin-left:auto;color:var(--faint);cursor:pointer;font-size:11px}
+  .batchbar .bx:hover{color:var(--ink)}
+
+  /* 表 */
+  .tbl{width:100%;border-collapse:collapse;font-size:12px}
+  .tbl th{font-family:var(--mono);font-size:9px;letter-spacing:.11em;color:var(--faint);font-weight:400;
+    text-align:left;padding:7px 12px 6px 0;border-bottom:1px solid var(--rule);white-space:nowrap;
+    text-transform:uppercase}
+  .tbl td{padding:8px 12px 8px 0;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--ink-2)}
+  .tbl tr:hover td{background:#fff}
+  .tbl th:last-child,.tbl td:last-child{padding-right:0}
+  .tbl td.c,.tbl th.c{text-align:center}
+  .tbl .nowrap{white-space:nowrap}
+  .tbl td.who{color:var(--ink);font-size:12.5px;white-space:nowrap}
+  .tbl td.acts{text-align:right;white-space:nowrap}
+  .tbl td.ws{font-size:11.5px;color:var(--ink-2)}
+  .tbl td.tm{font-family:var(--mono);font-size:9.5px;color:var(--faint);white-space:nowrap;
+    letter-spacing:.02em;padding-top:10px}
+  .ttl{font-size:12.5px;color:var(--ink);line-height:1.5}
+  .rid{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.02em;margin-top:1px}
+
+  .kind{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-align:center;
+    border:1px solid var(--rule);color:var(--muted);background:#fff;width:36px;line-height:1.55;
+    vertical-align:1px;margin-right:7px}
+  .kind.a{color:#2C5D4F;border-color:rgba(44,93,79,.28)}
+  .kind.b{color:#6B5A2E;border-color:rgba(107,90,46,.28)}
+  .kind.c{color:#4A4A6B;border-color:rgba(74,74,107,.28)}
+  .kind.d{color:#7A5230;border-color:rgba(122,82,48,.28)}
+  .kind.e{color:#3F5560;border-color:rgba(63,85,96,.28)}
+
+  .st{font-family:var(--mono);font-size:10px;letter-spacing:.04em;white-space:nowrap}
+  .st.pending{color:var(--muted)}
+  .st.approved{color:var(--yes)}
+  .st.rejected{color:var(--ink-2)}
+  .st.failed{color:var(--no)}
+  .st.busy{color:var(--muted)}
+  .stnote{font-size:9.5px;color:var(--faint);line-height:1.55;margin-top:2px;
+    font-family:var(--mono);letter-spacing:.01em;white-space:normal;max-width:170px}
+
+  .listfoot{padding:10px 0 0;font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.02em}
+
+  /* 扩库 · 表单 */
+  .form{border-top:1px solid var(--rule);margin-top:2px}
+  .frow{display:grid;grid-template-columns:66px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule-soft)}
+  .flab{font-size:11px;color:var(--muted);padding-top:6px;letter-spacing:.04em}
+  .fval{min-width:0}
+  .fhint{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.02em;margin-top:4px}
+  .in{width:100%;border:1px solid var(--rule);background:#fff;padding:5px 9px;font-family:var(--sans);
+    font-size:12px;color:var(--ink);outline:none;line-height:1.5}
+  .in:focus{border-color:var(--ink)}
+  .in.m{font-family:var(--mono);font-size:11.5px}
+  .numin{width:74px;border:1px solid var(--rule);background:#fff;padding:4px 7px;font-family:var(--mono);
+    font-size:11.5px;color:var(--ink);outline:none;font-variant-numeric:tabular-nums;line-height:1.5}
+  .numin:focus{border-color:var(--ink)}
+  .fopts{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);
+    padding-top:3px}
+  .ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+  .ck input{accent-color:#191816;margin:0;width:12px;height:12px;cursor:pointer}
+  .ck-in{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .fcap{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);flex-wrap:wrap;padding-top:2px}
+  .estimate{font-size:12px;color:var(--ink-2);line-height:1.7;padding-top:3px}
+  .estimate b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+  .estimate.over{color:var(--no)}
+  .estimate.over b{color:var(--no)}
+  .startrow{display:flex;justify-content:flex-end;padding:12px 0 0}
+
+  .receipt{margin-top:16px;border:1px solid var(--rule);background:#fff;padding:11px 13px;max-width:640px}
+  .receipt .rc-h{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:3px}
+  .receipt .rc-row{font-size:11.5px;color:var(--ink-2);line-height:1.85;display:flex;gap:8px;
+    align-items:baseline;flex-wrap:wrap}
+  .receipt .rc-k{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);
+    min-width:26px}
+  .receipt .rc-f{font-size:10.5px;color:var(--faint);margin-top:6px;line-height:1.7}
+
+  .rcline{margin-top:12px;border:1px solid var(--rule);border-left:2px solid var(--yes);background:#fff;
+    padding:7px 10px;font-size:11.5px;color:var(--ink-2);line-height:1.7}
+
+  /* 维护 */
+  .blk{padding:18px 0 20px;border-bottom:1px solid var(--rule)}
+  .blk:last-child{border-bottom:none}
+  .blkh{display:flex;align-items:baseline;gap:10px;margin-bottom:11px}
+  .blkh b{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--ink);font-weight:500}
+  .blkh span{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:#B3ACA0;letter-spacing:.02em}
+  .rowin{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .rd3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:14px;border-top:1px solid var(--rule-soft)}
+  .rd{padding:10px 14px 2px 0;min-width:0}
+  .rd .rl{display:block;font-size:10px;color:var(--muted);letter-spacing:.04em}
+  .rd b{display:block;font-family:var(--mono);font-weight:500;font-size:14.5px;color:var(--ink);
+    line-height:1.5}
+  .rd .rs{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.02em}
+  .concl{margin-top:11px;padding-top:10px;border-top:1px solid var(--rule-soft);font-size:11.5px;
+    color:var(--ink-2)}
+  .done{font-family:var(--mono);font-size:11px;color:var(--ink-2);letter-spacing:.02em;margin-top:10px}
+  .done em{font-style:normal;color:var(--faint)}
+  .path{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+  .readings{margin-top:4px;padding:16px 0 0;border-top:1px solid var(--rule);
+    font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.02em;line-height:1.9}
+  .readings b{font-weight:500;color:var(--ink-2)}
+  .readings .s{color:#CFC8BA;margin:0 5px}
+
+  /* 记账 · 页签 */
+  .tabs{display:flex;gap:20px;border-bottom:1px solid var(--rule);margin:2px 0 0}
+  .tab{padding:8px 0 7px;font-size:12.5px;color:var(--muted);cursor:pointer;border-bottom:1px solid transparent;
+    margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
+  .tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+  .tabcap{display:flex;align-items:baseline;gap:10px;padding:12px 0 4px;font-size:11.5px;color:var(--muted);
+    flex-wrap:wrap}
+  .tabcap .t-mono{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.02em}
+  .ty{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-2)}
+  .ty.a{color:#2C5D4F}.ty.b{color:#6B5A2E}.ty.c{color:#4A4A6B}.ty.d{color:#7A5230}.ty.e{color:#3F5560}
+  .state{font-family:var(--mono);font-size:10px;color:var(--ink-2)}
+  .state.off{color:var(--faint)}
+  .actsline{display:flex;gap:6px;justify-content:flex-end}
+
+  /* 危险区 */
+  .danger .blkh b{color:var(--no)}
+  .drow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+  .dlab{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--faint);min-width:34px}
+  .dinput{width:280px}
+  .dhit{margin:4px 0 10px;border:1px dashed var(--rule);background:#FCFBF8;padding:8px 11px;
+    font-size:11.5px;color:var(--ink-2);line-height:1.75;max-width:620px}
+  .dhit .hk{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.02em}
+  .dhit .ht{color:var(--ink);font-size:12px}
+  .dhit.miss{color:var(--faint)}
+  .dacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .sel{border:1px solid var(--rule);background:#fff;padding:4px 6px;font-family:var(--sans);font-size:12px;
+    color:var(--ink);cursor:pointer;outline:none;max-width:280px}
+  .sel:hover{border-color:var(--ink)}
+  .sel:focus{border-color:var(--ink)}
+
+  /* 写库 · 处理 */
+  .rail-sep{height:1px;background:var(--rule-soft);margin:10px 0 9px}
+  .sec-h{display:flex;align-items:center;gap:9px;margin:18px 0 8px;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--faint)}
+  .sec-h .n{color:var(--ink);font-size:10px}
+  .sec-h .ln{flex:1;height:1px;background:var(--rule-soft)}
+  .srcrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .srcrow .mnote{margin-left:2px}
+  .kin{width:100%;min-height:152px;resize:vertical;border:1px solid var(--rule);background:#fff;
+    padding:7px 9px;font-family:var(--mono);font-size:11px;line-height:1.9;color:var(--ink);
+    outline:none;letter-spacing:.01em;scrollbar-width:thin}
+  .kin:focus{border-color:var(--ink)}
+  .kinfoot{display:flex;align-items:center;gap:12px;margin-top:7px;flex-wrap:wrap}
+  .psum{display:flex;align-items:baseline;font-size:12px;color:var(--ink-2);margin:12px 0 6px}
+  .psum b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+  .psum .s{color:#CFC8BA;margin:0 6px}
+  .pgo{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--muted);cursor:pointer;
+    letter-spacing:.02em;border-bottom:1px solid var(--rule)}
+  .pgo:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  .pk{font-family:var(--mono);font-size:10.5px;color:var(--ink-2);word-break:break-all;
+    letter-spacing:.01em;line-height:1.7}
+  .ptbl td{padding-top:7px;padding-bottom:7px}
+  .fate{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;padding:0 5px;
+    border:1px solid var(--rule);background:#fff;white-space:nowrap}
+  .fate.ok{color:var(--yes);border-color:rgba(44,93,79,.3)}
+  .fate.lib{color:var(--ink-2);border-color:var(--rule)}
+  .fate.bad{color:var(--no);border-color:rgba(142,59,44,.3)}
+  .fhint2{font-size:10px;color:var(--faint);line-height:1.65;margin-top:3px}
+  .abil{display:inline-block;font-size:10px;color:var(--ink-2);border:1px solid var(--rule);
+    background:#fff;padding:0 6px;margin:0 5px 2px 0;line-height:1.7;white-space:nowrap}
+  .abil.on{color:var(--ink);border-color:#CFC8BA}
+  .abil.none{color:var(--faint);border-color:transparent;background:none;padding-left:0}
+  .actgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .actcard{border:1px solid var(--rule-soft);background:#fff;padding:10px 11px 11px}
+  .actcard .btn{width:100%;text-align:center}
+  .actcard .ad{font-size:10px;color:var(--faint);line-height:1.7;margin-top:8px}
+  .actcard.dis{background:#FCFBF8}
+  .batchcard{border:1px solid var(--rule);background:#fff;padding:11px 13px;margin-top:15px;max-width:660px}
+  .batchcard.running{border-left:2px solid var(--muted)}
+  .batchcard.done{border-left:2px solid var(--yes)}
+  .bc-h{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:3px}
+  .bc-h b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink);letter-spacing:.04em}
+  .bc-h .bc-dot{color:#CFC8BA;font-size:11px}
+  .bc-h .bs{font-size:12.5px;color:var(--ink)}
+  .bc-h .bs em{font-style:normal;font-family:var(--mono);color:var(--ink)}
+  .bc-r{font-size:11.5px;color:var(--muted);line-height:1.85}
+  .bc-f{font-size:10.5px;color:var(--faint);line-height:1.7;margin-top:5px}
+  .plink{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule);cursor:pointer}
+  .plink:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  .acct{font-family:var(--mono);font-size:11px;color:var(--ink);letter-spacing:.01em;white-space:nowrap}
+
+  /* 页底说明 */
+  .note{max-width:860px;margin:auto 0 0 0;padding:8px 30px 40px;font-size:12.5px;color:var(--muted);
+    line-height:1.95}
+  .note p{margin:0 0 11px}
+  .note p:last-child{margin-bottom:0}
+  .note b{color:var(--ink);font-weight:600}
+
+  /* 弹层 */
+  .ovl{position:fixed;inset:0;z-index:80;background:rgba(25,24,22,.28);display:flex;
+    align-items:center;justify-content:center;padding:20px}
+  .ovl-p{width:440px;max-width:100%;background:#fff;border:1px solid var(--ink);
+    box-shadow:0 20px 60px rgba(25,24,22,.18)}
+  .ovl-h{display:flex;align-items:center;padding:11px 15px;border-bottom:1px solid var(--rule)}
+  .ovl-h b{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--ink);font-weight:500}
+  .ovl-h .x{margin-left:auto;color:var(--faint);cursor:pointer;font-size:12px;line-height:1;padding:2px}
+  .ovl-h .x:hover{color:var(--ink)}
+  .ovl-b{padding:14px 15px 4px}
+  .ovl-t{font-size:12.5px;color:var(--ink-2);line-height:1.8}
+  .ovl-t b{color:var(--ink);font-weight:600}
+  .ovl-t .q{color:var(--ink)}
+  .ovl-in{width:100%;margin-top:10px;border:1px solid var(--rule);background:#FCFBF8;padding:5px 9px;
+    font-family:var(--sans);font-size:12px;color:var(--ink);outline:none}
+  .ovl-in:focus{border-color:var(--ink);background:#fff}
+  .ovl-hint{font-size:10.5px;color:var(--faint);line-height:1.7;margin-top:7px;min-height:17px}
+  .ovl-hint.bad{color:var(--no)}
+  .ovl-a{display:flex;gap:8px;justify-content:flex-end;padding:10px 15px 14px}
+  .ovl-a .hint{margin-right:auto;font-family:var(--mono);font-size:9.5px;color:var(--faint);
+    letter-spacing:.02em;align-self:center}
+
+  @media (max-width:900px){
+    .adminrail{width:172px}
+    .pane{padding:18px 18px 22px}
+    .dinput{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="mark">Sentidb</div>
+    <div class="path">· <b>库的管理</b> · <span>提交 #7</span> · <span>最后观测 2026-11-08</span></div>
+    <div class="right">
+      <a class="adminlink" href="30-screen-mainlib-v6.html" title="回总库页">回总库</a><a>admin</a>
+    </div>
+  </div>
+
+  <div class="body">
+    <nav class="adminrail" id="rail"><div class="navlist" id="nav"></div></nav>
+    <main class="adminmain" id="adminmain">
+      <div class="pane" id="pane"></div>
+      <div class="note">
+        <p><b>五组是五个并列的住处，不是同一件事的五种看法。</b>所以用左导航，不用滚动长页——这和主库页相反，
+          因为那页是在读，这页是在办事。</p>
+        <p><b>日志在控制台，状态在界面。</b>长任务是一个进程，不是一次请求。界面只回答「还在跑吗、跑到哪」，
+          详细的每一条请求在另一个窗口里。</p>
+        <p><b>做不了的按钮要灰掉并写明原因。</b>配额不能调、账号不能改角色、快照不能恢复——这三处现在按下去
+          什么都不会发生，藏着比灰着更糟。</p>
+        <p><b>审批看不到内容，因为申请的对象恰恰是库里还没有的东西。</b>你能看到的只有申请人、类型、标题、
+          目标区，和一个平台链接。要判断，就得自己去平台上点开——这不是界面的缺陷，是这件事的形状。</p>
+        <p><b>三个写动作共用一套壳。</b>收录、重抓、删除的输出去向、代价、可逆性完全不同，但「给一批键 →
+          预检 → 执行 → 出批次」这条路径是同一个。做成三个界面，就会有三份预检逻辑，然后慢慢不一致。</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="ovl" id="ovl" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   常量 / 假数据
+   ============================================================ */
+var QUOTA_LEFT = 3800;                 /* 今日配额剩 */
+var HIST = {approved:86, rejected:1};  /* 列表里只放样例，计数用底数补齐 */
+var BATCH = 42;                        /* 下一个批次号 */
+
+var KINDS = {answer:['回答','a'], article:['文章','b'], idea:['想法','c'],
+             comment:['评论','e'], question:['问题','d']};
+var KIND_CN = {answer:'回答', article:'文章', idea:'想法', comment:'评论',
+               question:'问题', url:'链接'};
+var ST_LABEL = {pending:'待批', approved:'已批', rejected:'已拒', failed:'失败'};
+
+var ZONES = [
+  {name:'内卷研究', n:128, ptrs:4},
+  {name:'职场人的自我修养', n:96, ptrs:2},
+  {name:'词与概念', n:54, ptrs:1},
+  {name:'深夜随笔', n:41, ptrs:3},
+  {name:'分配与门槛', n:73, ptrs:2}
+];
+
+var ACCOUNTS = [
+  {name:'admin', role:'管理员', state:'正常', zones:3, reqs:12, keys:1},
+  {name:'lin', role:'维护', state:'正常', zones:1, reqs:4, keys:1},
+  {name:'guest', role:'只读', state:'停用', zones:0, reqs:0, keys:0}
+];
+
+/* 申请人一律是账号名，不是内容作者 */
+var Z = 'https://www.zhihu.com';
+var REQ = [
+  {id:'r01', who:'zhang', kind:'answer', title:'绩点为王：一场没有退出机制的比赛', rid:'a-4471',
+   zone:'职场人的自我修养', at:'2026-11-08 14:12', status:'pending',
+   link:Z + '/question/19551119/answer/3312455'},
+  {id:'r02', who:'lin', kind:'article', title:'内卷的语义史：一个学术词的通俗化', rid:'a-1180',
+   zone:'词与概念', at:'2026-11-08 13:47', status:'pending',
+   link:'https://zhuanlan.zhihu.com/p/401882233'},
+  {id:'r03', who:'chenm', kind:'answer', title:'为什么年轻人越来越「卷」？', rid:'a-3312',
+   zone:'内卷研究', at:'2026-11-08 12:20', status:'pending',
+   link:Z + '/question/19551119/answer/2041177'},
+  {id:'r04', who:'wangw', kind:'idea', title:'今天又被卷到了', rid:'idea-88213',
+   zone:'深夜随笔', at:'2026-11-08 11:58', status:'pending',
+   link:Z + '/pin/1399822110'},
+  {id:'r05', who:'sunq', kind:'answer', title:'时间税：通勤、加班与看不见的成本', rid:'a-5508',
+   zone:'分配与门槛', at:'2026-11-08 10:32', status:'pending',
+   link:Z + '/question/453001/answer/8891001'},
+  {id:'r06', who:'zhoub', kind:'comment', title:'在一篇回答下的长评（编号 c-9021）', rid:'c-9021',
+   zone:'内卷研究', at:'2026-11-08 09:15', status:'pending',
+   link:Z + '/question/19551119/answer/9930012'},
+  {id:'r07', who:'zhengs', kind:'article', title:'溢出与拥挤：一个行业的竞争结构', rid:'a-2204',
+   zone:'分配与门槛', at:'2026-11-07 22:41', status:'pending',
+   link:'https://zhuanlan.zhihu.com/p/355102901'},
+  {id:'r08', who:'wuj', kind:'answer', title:'努力还能换来什么', rid:'a-6610',
+   zone:'内卷研究', at:'2026-11-07 21:03', status:'pending',
+   link:Z + '/question/19551119/answer/7745012'},
+  {id:'r09', who:'fengy', kind:'question', title:'没有退出机制的比赛，怎么停下来', rid:'q-1955',
+   zone:'词与概念', at:'2026-11-07 19:48', status:'pending',
+   link:Z + '/question/1955'},
+  {id:'r10', who:'weir', kind:'idea', title:'把「卷」当作一种治理术', rid:'idea-88734',
+   zone:'深夜随笔', at:'2026-11-07 17:26', status:'pending',
+   link:Z + '/pin/1401177223'},
+  {id:'r11', who:'liny', kind:'answer', title:'门槛是怎么被一年年抬高的', rid:'a-7781',
+   zone:'分配与门槛', at:'2026-11-07 16:02', status:'pending',
+   link:Z + '/question/19551119/answer/6612001'},
+  {id:'r12', who:'xus', kind:'article', title:'从「奋斗」到「内卷」，中间发生了什么', rid:'a-1902',
+   zone:'词与概念', at:'2026-11-07 15:20', status:'pending',
+   link:'https://zhuanlan.zhihu.com/p/377004512'},
+
+  /* 已办过的样例 */
+  {id:'h01', who:'hex', kind:'answer', title:'当所有人都在加班，谁真的赢了', rid:'a-4102',
+   zone:'内卷研究', at:'2026-11-06 20:15', status:'approved',
+   link:Z + '/question/19551119/answer/4410021'},
+  {id:'h02', who:'bochuan', kind:'article', title:'内卷不是竞争，是分配', rid:'a-1508',
+   zone:'分配与门槛', at:'2026-11-06 18:40', status:'approved',
+   link:'https://zhuanlan.zhihu.com/p/311880244'},
+  {id:'h03', who:'suhe', kind:'comment', title:'一条评论（编号 c-8801）', rid:'c-8801',
+   zone:'内卷研究', at:'2026-11-06 16:22', status:'approved',
+   link:Z + '/question/19551119/answer/5512001'},
+  {id:'h04', who:'duye', kind:'answer', title:'今天又被卷到了', rid:'a-9921',
+   zone:'深夜随笔', at:'2026-11-05 12:04', status:'rejected', reason:'和库里已有的那条是同一篇，重复了',
+   link:Z + '/question/201100/answer/6610221'},
+  {id:'h05', who:'fanj', kind:'idea', title:'深夜的一条想法', rid:'idea-86330',
+   zone:'深夜随笔', at:'2026-11-05 09:31', status:'rejected', reason:'不在这个区的话题里',
+   link:Z + '/pin/1380011223'},
+  {id:'h06', who:'tange', kind:'answer', title:'低水平重复的制度根源', rid:'a-3319',
+   zone:'内卷研究', at:'2026-11-04 21:10', status:'failed',
+   link:Z + '/question/19551119/answer/3320001'}
+];
+
+/* ============================================================
+   写库 · 处理：库里有哪几个键（预检用）
+   ============================================================ */
+var LIB = {
+  'answer:a-1180':{title:'内卷的语义史：一个学术词的通俗化', ver:3, at:'2026-11-02'},
+  'answer:a-3312':{title:'为什么年轻人越来越「卷」？', ver:1, at:'2026-10-28'}
+};
+
+var DEFAULT_KEYS = [
+  'answer:a-4471',
+  'answer:a-1180',
+  'https://www.zhihu.com/question/19551119/answer/3312455',
+  'answer:a-3312',
+  'idea:88213',
+  'article:a-5508',
+  'answer:a-6610',
+  'answer:a-7781',
+  'question:q-1955',
+  'comment:c-9021',
+  'idea:88734',
+  '回答 #zz-001'
+].join('\n');
+
+var CLOCK = ['14:21','14:22','14:23','14:24','14:25','14:26','14:27','14:28'];
+
+var AUDIT = [
+  ['2026-11-08 14:02','admin','answer:a-4471','批准入库','成功'],
+  ['2026-11-08 13:58','admin','idx-author','整理索引','少了 67 条'],
+  ['2026-11-08 13:41','lin','account:lin','登录','成功'],
+  ['2026-11-08 12:20','admin','answer:a-3391','加墓碑','成功'],
+  ['2026-11-08 11:03','admin','backup:2026-11-08','快照','12.4 GB'],
+  ['2026-11-08 09:47','lin','ws:词与概念','从申请里批','成功']
+];
+
+var QUOTA = [
+  ['admin','3,412','1.21 GB','5,000 · 2 GB'],
+  ['lin','812','246 MB','2,000 · 1 GB'],
+  ['crawl@local','4,180','3.4 GB','8,000 · 8 GB']
+];
+
+var IDX = [
+  ['idx-created_at',486213,486151,62],
+  ['idx-author',412880,412813,67],
+  ['idx-vec-hnsw',482012,481948,64]
+];
+
+/* ============================================================
+   状态
+   ============================================================ */
+var S = {
+  view:'gate',
+  gate:{filter:'pending', sel:{}, busy:{}},
+  write:{tab:'ext'},
+  ext:{seed:'「内卷」, 为什么年轻人越来越「卷」, https://zhihu.com/question/19551119',
+       expand:true, hops:2, allAnswers:true, comments:false, rows:8000, reqs:8000, receipt:false},
+  proc:{text:DEFAULT_KEYS, checked:DEFAULT_KEYS, rows:null, batch:null},
+  maint:{phys:0, idx:'none', dir:'', backed:0},
+  ledger:{tab:'audit'},
+  danger:{zone:'', zoneName:'', acct:'', acctName:'', zoneDone:'', acctDone:''}
+};
+var RUN = null;                       /* {kind:'扩库'|'收录', id, t} */
+var RECENT = {kind:'收录', id:41, res:'9/9', at:'11-07 22:10'};
+var N_APPROVED = 0;                   /* 第 4 次必失：1/4 */
+
+/* ============================================================
+   工具
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+function pad2(n){ return n < 10 ? '0'+n : ''+n; }
+function mmss(ms){
+  var s = Math.max(0, Math.floor(ms/1000));
+  return pad2(Math.floor(s/60)) + ':' + pad2(s%60);
+}
+function reqById(id){
+  for (var i=0;i<REQ.length;i++) if (REQ[i].id === id) return REQ[i];
+  return null;
+}
+function kindTag(kind){
+  var k = KINDS[kind] || ['内容',''];
+  return '<span class="kind ' + k[1] + '">' + k[0] + '</span>';
+}
+function clock(id){
+  var i = Math.max(0, Math.min(CLOCK.length-1, id - 43));
+  return CLOCK[i];
+}
+
+/* ============================================================
+   计数
+   ============================================================ */
+function gateCounts(){
+  var c = {pending:0, approved:0, rejected:0, failed:0};
+  REQ.forEach(function(r){ if (c[r.status] != null) c[r.status]++; });
+  c.approved += HIST.approved;
+  c.rejected += HIST.rejected;
+  return c;
+}
+
+function extVals(){
+  var e = S.ext;
+  var seeds = e.seed.split(/[,，\n]/).map(function(s){ return s.trim(); }).filter(Boolean);
+  var persons = Math.round(Math.max(1, seeds.length) * (e.expand ? e.hops : 1) * 700);
+  var reqs = Math.max(0, Math.min(+e.rows || 0, +e.reqs || 0));
+  return {seeds:seeds.length, persons:persons, reqs:reqs,
+          over:reqs > QUOTA_LEFT, seedText:e.seed};
+}
+
+/* ============================================================
+   左栏
+   ============================================================ */
+var NAV = [
+  ['gate','守门'],['write','写库'],['maint','维护'],['ledger','记账'],['danger','危险区']
+];
+
+function navHTML(){
+  var c = gateCounts();
+  var h = '<div class="rail-h">五组</div>';
+  NAV.forEach(function(p){
+    var extra = '';
+    if (p[0] === 'gate' && c.pending) extra = '<span class="nn">' + c.pending + '</span>';
+    if (p[0] === 'maint') extra = '<span class="nn red">⚠ 831</span>';
+    h += '<div class="navitem' + (S.view === p[0] ? ' on' : '') + '" data-act="view" data-v="' + p[0] + '">' +
+      p[1] + extra + '</div>';
+  });
+  h += '<div class="rail-foot">' +
+      '<div class="rail-h">进行中</div>' + runningHTML() +
+      '<div class="rail-sep"></div>' +
+      '<div class="rail-h">最近批次</div>' + recentHTML() +
+    '</div>';
+  return h;
+}
+
+function runningHTML(){
+  if (!RUN) return '<div class="run-empty">没有进行中的任务</div>';
+  return '<div class="run-t"><span class="pulse"></span>' + RUN.kind + ' #' + RUN.id + '</div>' +
+    '<div class="run-meta">控制台窗口在跑 · <span data-elapsed>' + mmss(Date.now() - RUN.t) +
+    '</span></div>';
+}
+
+function recentHTML(){
+  if (!RECENT) return '<div class="run-empty">还没有批次</div>';
+  return '<div class="run-t" style="font-size:11.5px">' + RECENT.kind + ' #' + RECENT.id + '</div>' +
+    '<div class="run-meta">' + RECENT.res + ' · ' + RECENT.at + '</div>';
+}
+
+/* ============================================================
+   渲染入口
+   ============================================================ */
+var VIEWS = {gate:gateHTML, write:writeHTML, maint:maintHTML, ledger:ledgerHTML, danger:dangerHTML};
+
+function render(keepScroll){
+  $('nav').innerHTML = navHTML();
+  var main = $('adminmain');
+  var y = main.scrollTop;
+  $('pane').innerHTML = VIEWS[S.view]();
+  if (keepScroll) main.scrollTop = y;
+  else if (S.view !== 'gate') main.scrollTop = 0;
+}
+
+function vhead(title, sub, right){
+  return '<div class="vhead"><div><h1>' + title + '</h1><p>' + sub + '</p></div>' +
+    (right ? '<div class="vhead-r">' + right + '</div>' : '') + '</div>';
+}
+
+/* ============================================================
+   ① 守门
+   ============================================================ */
+function gateList(){
+  var f = S.gate.filter;
+  return REQ.filter(function(r){
+    if (r.status === f) return true;
+    if (f === 'pending' && r.justDone) return true;
+    return false;
+  });
+}
+function selIds(){
+  return Object.keys(S.gate.sel).filter(function(k){ return S.gate.sel[k]; });
+}
+
+function gateHTML(){
+  var c = gateCounts();
+  var labels = [['pending','待批'],['approved','已批'],['rejected','已拒'],['failed','失败']];
+  var chips = labels.map(function(p){
+    return '<div class="fw' + (S.gate.filter === p[0] ? ' on' : '') + '" data-act="gfilter" data-f="' +
+      p[0] + '">' + p[1] + ' <b>' + fmt(c[p[0]]) + '</b></div>';
+  }).join('');
+
+  var list = gateList();
+  var chosen = selIds();
+  var rows = list.map(gateRow).join('');
+  if (!list.length){
+    rows = '<tr><td colspan="7" style="padding:16px 0;color:var(--faint);font-size:11.5px">' +
+      '这一类现在没有。换个筛选看看。</td></tr>';
+  }
+
+  var batch = '';
+  if (chosen.length){
+    batch = '<div class="batchbar"><span>已选 <b>' + chosen.length + '</b> 条</span>' +
+      '<span class="mono dim">·</span>' +
+      '<button class="btn sm dark" data-act="gbatchApprove">批量批准</button>' +
+      '<span class="mono dim">·</span>' +
+      '<button class="btn sm lite" data-act="gbatchReject">批量驳回</button>' +
+      '<span class="bx" data-act="gclear">清空选择</span></div>';
+  }
+
+  var foot;
+  if (S.gate.filter === 'pending'){
+    foot = c.pending
+      ? '这一类共 ' + fmt(c.pending) + ' 条 · 批准会先抓一次，抓不到就是失败，不记录原因'
+      : '这一类共 0 条 · 刚办完的还留在原位';
+  } else {
+    foot = '显示最近 ' + list.length + ' 条 · 这一类共 ' + fmt(c[S.gate.filter]) + ' 条';
+  }
+
+  var open = list.filter(function(r){ return r.status === 'pending' && !S.gate.busy[r.id]; });
+  var selAll = open.length > 0 && open.every(function(r){ return S.gate.sel[r.id]; });
+
+  return vhead('守门',
+      '进来的东西先在这儿排队。批准要真抓一次，驳回要写一句理由。',
+      '<span class="mono dim" style="font-size:9.5px">提交 #7 · 只读快照 2026-11-08 14:20</span>') +
+    '<div class="filters">' + chips +
+      '<span class="fr">申请人 / 条目 / 区</span></div>' +
+    batch +
+    '<table class="tbl">' +
+      '<thead><tr>' +
+        '<th style="width:26px" class="c"><input type="checkbox" data-act="gselAll"' +
+          (selAll ? ' checked' : '') + (open.length ? '' : ' disabled') + '></th>' +
+        '<th>申请人</th><th>申请的是哪一条</th><th>进哪个区</th><th>申请时间</th><th>状态</th><th></th>' +
+      '</tr></thead><tbody>' + rows + '</tbody>' +
+    '</table>' +
+    '<div class="listfoot">' + foot + '</div>';
+}
+
+function gateRow(r){
+  var busy = !!S.gate.busy[r.id];
+  var st;
+  if (busy) st = '<span class="st busy">抓取中…</span>';
+  else {
+    st = '<span class="st ' + r.status + '">' + ST_LABEL[r.status] + '</span>';
+    if (r.status === 'failed'){
+      st += '<div class="stnote">原因未知（失败只写了 stderr）</div>';
+    } else if (r.status === 'rejected' && r.reason){
+      st += '<div class="stnote">' + esc(r.reason) + '</div>';
+    }
+  }
+
+  var acts;
+  if (busy) acts = '<span class="mono dim" style="font-size:10px">抓取中…</span>';
+  else if (r.status === 'pending'){
+    acts = '<button class="btn sm dark" data-act="gapprove" data-id="' + r.id + '">批准</button> ' +
+      '<button class="btn sm lite" data-act="greject" data-id="' + r.id + '">驳回</button>';
+  } else {
+    acts = '<span class="mono dim" style="font-size:10px">—</span>';
+  }
+
+  var cb = '';
+  if (r.status === 'pending' && !busy){
+    cb = '<input type="checkbox" data-act="gsel" data-id="' + r.id + '"' +
+      (S.gate.sel[r.id] ? ' checked' : '') + '>';
+  }
+
+  /* 标题不可点：那条东西不在本地。平台链接是浏览器的事。 */
+  return '<tr>' +
+    '<td class="c">' + cb + '</td>' +
+    '<td class="who"><span class="acct">' + esc(r.who) + '</span></td>' +
+    '<td>' + kindTag(r.kind) + '<span class="ttl">' + esc(r.title) + '</span>' +
+      '<div class="rid">' + esc(r.rid) + ' · <a class="plink" href="' + esc(r.link) +
+        '" target="_blank" rel="noopener">平台链接 ↗</a></div></td>' +
+    '<td class="ws">' + esc(r.zone) + '</td>' +
+    '<td class="tm">' + esc(r.at) + '</td>' +
+    '<td>' + st + '</td>' +
+    '<td class="acts">' + acts + '</td>' +
+  '</tr>';
+}
+
+function doApprove(ids){
+  var any = false;
+  ids.forEach(function(id){
+    var r = reqById(id);
+    if (!r || r.status !== 'pending' || S.gate.busy[id]) return;
+    any = true;
+    S.gate.busy[id] = true;
+    delete S.gate.sel[id];
+    setTimeout(function(){
+      delete S.gate.busy[id];
+      N_APPROVED++;
+      if (N_APPROVED % 4 === 0){          /* 1/4 会失败 */
+        r.status = 'failed';
+      } else {
+        r.status = 'approved';
+      }
+      r.justDone = true;
+      render(true);
+    }, 1200);
+  });
+  if (any) render(true);
+}
+
+function askReject(ids){
+  var one = ids.length === 1 ? reqById(ids[0]) : null;
+  var msg;
+  if (one){
+    msg = '驳回 <b>' + esc(one.who) + '</b> 的申请：<br>' + kindTag(one.kind) +
+      '<span class="q">' + esc(one.title) + '</span>';
+  } else {
+    msg = '驳回 <b>' + ids.length + '</b> 条申请。';
+  }
+  openModal({
+    title:'驳回',
+    msg:msg,
+    input:{placeholder:'一句理由，会发给申请人'},
+    hint:'必填。驳回不写审计。',
+    ok:'确认驳回',
+    onOk:function(v){
+      if (!v.trim()){ modalHint('得写一句理由', true); return false; }
+      ids.forEach(function(id){
+        var r = reqById(id);
+        if (r && r.status === 'pending'){
+          r.status = 'rejected'; r.reason = v.trim(); r.justDone = true;
+          delete S.gate.sel[id];
+        }
+      });
+      render(true);
+      return true;
+    }
+  });
+}
+
+/* ============================================================
+   ② 写库（扩容 / 处理）
+   ============================================================ */
+function writeHTML(){
+  var tabs = '<div class="tabs">' +
+    '<div class="tab' + (S.write.tab === 'ext' ? ' on' : '') + '" data-act="wtab" data-t="ext">扩容</div>' +
+    '<div class="tab' + (S.write.tab === 'proc' ? ' on' : '') + '" data-act="wtab" data-t="proc">处理</div>' +
+  '</div>';
+  return vhead('写库',
+      '扩容是抓新的，处理是对已有的动手。两个页签，一条写路径。',
+      '<span class="mono dim" style="font-size:9.5px">写库不留旧值以外的东西</span>') +
+    tabs + (S.write.tab === 'ext' ? extFormHTML() : procHTML());
+}
+
+/* ---------- 扩容 ---------- */
+function extFormHTML(){
+  var v = extVals();
+  var e = S.ext;
+
+  var receipt = '';
+  if (e.receipt){
+    receipt = '<div class="receipt">' +
+      '<div class="rc-h">任务已启动</div>' +
+      '<div class="rc-row"><span class="rc-k">任务</span>扩库 #' + (RUN && RUN.kind === '扩库' ? RUN.id : 42) +
+        ' · 在一个新开的控制台窗口里跑</div>' +
+      '<div class="rc-row"><span class="rc-k">状态</span><span class="pulse"></span>进行中 · 关掉那个窗口它就会停</div>' +
+      '<div class="rc-f">详细的每一条请求在那个窗口里。这里只回答「还在跑吗」。</div>' +
+    '</div>';
+  }
+
+  return '<div class="form">' +
+      '<div class="frow">' +
+        '<div class="flab">种子</div>' +
+        '<div class="fval">' +
+          '<input class="in m" id="exSeed" value="' + esc(e.seed) + '" spellcheck="false" ' +
+            'placeholder="用户/问题/链接，可多个，逗号分隔">' +
+          '<div class="fhint" id="exSeedHint">' + v.seeds + ' 个种子 · 逗号分隔；链接会先展开成对象</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="frow">' +
+        '<div class="flab">手段</div>' +
+        '<div class="fval">' +
+          '<div class="fopts">' +
+            '<label class="ck"><input type="checkbox" id="exExpand"' + (e.expand ? ' checked' : '') +
+              '> 关注网扩散</label>' +
+            '<span class="ck-in">跳数 <input class="numin" type="number" min="1" max="3" id="exHops" value="' +
+              e.hops + '"></span>' +
+            '<label class="ck"><input type="checkbox" id="exAll"' + (e.allAnswers ? ' checked' : '') +
+              '> 该问题下全部回答</label>' +
+            '<label class="ck"><input type="checkbox" id="exCm"' + (e.comments ? ' checked' : '') +
+              '> 补抓评论</label>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="frow">' +
+        '<div class="flab">上限</div>' +
+        '<div class="fval">' +
+          '<div class="fcap">最多 <input class="numin" type="number" id="exRows" value="' + e.rows + '"> 条 ' +
+            '· 最多 <input class="numin" type="number" id="exReqs" value="' + e.reqs + '"> 次请求</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="frow">' +
+        '<div class="flab">预估</div>' +
+        '<div class="fval">' +
+          '<div class="estimate' + (v.over ? ' over' : '') + '" id="exEst">' + estHTML() + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="startrow">' +
+      '<button class="btn dark" data-act="exStart"' + (RUN ? ' disabled title="一个任务还没结束"' : '') + '>' +
+        (RUN ? '任务在跑' : '启动任务') + '</button>' +
+    '</div>' +
+    receipt +
+    '<div class="mnote wide">这个任务不在命令面上——今天只能手动跑 scripts/crawl_zhihu.py。' +
+      '这个按钮是设计稿。</div>';
+}
+
+function estHTML(){
+  var v = extVals();
+  return '展开约 <b>' + fmt(v.persons) + '</b> 人 · 约 <b>' + fmt(v.reqs) + '</b> 次请求 · ' +
+    '今日配额剩 <b>' + fmt(QUOTA_LEFT) + '</b>';
+}
+
+function syncEst(){
+  var v = extVals();
+  var est = $('exEst');
+  if (est){
+    est.innerHTML = estHTML();
+    est.className = 'estimate' + (v.over ? ' over' : '');
+  }
+  var hint = $('exSeedHint');
+  if (hint) hint.textContent = v.seeds + ' 个种子 · 逗号分隔；链接会先展开成对象';
+}
+
+function askStart(){
+  if (RUN) return;
+  var v = extVals();
+  openModal({
+    title:'启动扩容',
+    msg:'任务会在一个新开的控制台窗口里跑，关掉那个窗口它就会停。',
+    hint:'预计 ' + fmt(v.reqs) + ' 次请求 · 今日配额剩 ' + fmt(QUOTA_LEFT) +
+      (v.over ? '（这个上限跑不到底，到配额就停）' : ''),
+    ok:'启动',
+    onOk:function(){
+      RUN = {kind:'扩库', id:42, t:Date.now()};
+      S.ext.receipt = true;
+      render(true);
+      return true;
+    }
+  });
+}
+
+/* ---------- 处理 ---------- */
+function parseKeys(text){
+  var out = [];
+  String(text).split(/\r?\n/).forEach(function(line){
+    var s = line.trim();
+    if (!s) return;
+    var row = {raw:s, state:'bad', kind:'', id:''};
+    var mUrl = s.match(/^https?:\/\/(?:www\.)?zhihu\.com\/[^\s]+/i);
+    if (mUrl){
+      row.state = 'new'; row.kind = 'url';
+      row.id = s.replace(/^https?:\/\/(?:www\.)?zhihu\.com\//i, '').slice(0, 34);
+      out.push(row); return;
+    }
+    var m = s.match(/^(answer|article|idea|comment|question):([\w-]+)$/i);
+    if (!m){ out.push(row); return; }
+    row.kind = m[1].toLowerCase();
+    row.id = row.kind + ':' + m[2];
+    var lib = LIB[row.id];
+    if (lib){
+      row.state = 'inlib'; row.ver = lib.ver; row.at = lib.at; row.title = lib.title;
+    } else {
+      row.state = 'new';
+    }
+    out.push(row);
+  });
+  return out;
+}
+
+function procCounts(rows){
+  var c = {n:rows.length, fresh:0, lib:0, bad:0};
+  rows.forEach(function(r){
+    if (r.state === 'new') c.fresh++;
+    else if (r.state === 'inlib') c.lib++;
+    else c.bad++;
+  });
+  return c;
+}
+
+function procHTML(){
+  var p = S.proc;
+  if (!p.rows) p.rows = parseKeys(p.text);
+  var rows = p.rows;
+  var c = procCounts(rows);
+  var dirty = p.text !== p.checked;
+
+  var list = rows.map(procRow).join('');
+  if (!rows.length){
+    list = '<tr><td colspan="4" style="padding:16px 0;color:var(--faint);font-size:11.5px">' +
+      '框里是空的。粘几个键进来。</td></tr>';
+  }
+
+  var nI = c.fresh, nR = c.lib, nD = c.lib;
+  var acts = [
+    ['ingest','收录',nI,'从平台取进来 · 消耗配额 · 慢 · 进「进行中」'],
+    ['recrawl','重抓',nR,'再观测一次 · 只追加新版本 · 不覆盖旧版'],
+    ['tomb','删除',nD,'加墓碑 · 可恢复 · 旧值 mm-version 读得到']
+  ].map(function(a){
+    var off = a[2] === 0;
+    return '<div class="actcard' + (off ? ' dis' : '') + '">' +
+      '<button class="btn' + (off ? '' : '') + '" data-act="pAct" data-a="' + a[0] + '"' +
+        (off ? ' disabled title="这份名单里没有这种行"' : '') + '>' +
+        a[1] + ' ' + a[2] + ' 条</button>' +
+      '<div class="ad">' + a[3] + '</div>' +
+    '</div>';
+  }).join('');
+
+  var batch = batchHTML();
+
+  return '<div class="sec-h"><span class="n">01</span>给一批键<span class="ln"></span></div>' +
+    '<div class="srcrow">' +
+      '<button class="btn sm lite" data-act="pPaste">粘贴名单</button>' +
+      '<button class="btn sm lite" data-act="pCsv">选 CSV</button>' +
+      '<button class="btn sm lite" disabled title="总库页不在这份草稿里——带过来的是同一份键列表">' +
+        '从总库结果带过来</button>' +
+      '<span class="mnote" id="pSrcHint">每行一个键，或者一条链接</span>' +
+      '<input type="file" id="pCsvFile" accept=".csv,text/csv" hidden>' +
+    '</div>' +
+    '<textarea class="kin" id="pKeys" spellcheck="false" placeholder="answer:a-4471&#10;article:a-1180&#10;https://www.zhihu.com/question/19551119/answer/3312455">' +
+      esc(p.text) + '</textarea>' +
+    '<div class="kinfoot">' +
+      '<button class="btn sm dark" data-act="pCheck">预检</button>' +
+      '<span class="mnote" id="pDirty">' + (dirty ? '名单改过 · 还没预检' : '') + '</span>' +
+    '</div>' +
+
+    '<div class="sec-h"><span class="n">02</span>逐行预检<span class="ln"></span></div>' +
+    '<div class="psum"><span><b>' + c.n + '</b> 条<span class="s">·</span><b>' + c.fresh +
+      '</b> 条认得<span class="s">·</span><b>' + c.lib + '</b> 条已在库<span class="s">·</span><b>' +
+      c.bad + '</b> 条格式错</span>' +
+      '<span class="pgo" data-act="pGo">选动作 ↓</span></div>' +
+    '<table class="tbl ptbl">' +
+      '<thead><tr><th style="width:26px">#</th><th style="width:330px">你给的</th>' +
+        '<th>预检</th><th style="width:160px">可用于</th></tr></thead>' +
+      '<tbody>' + list + '</tbody>' +
+    '</table>' +
+
+    '<div class="sec-h"><span class="n">03</span>选动作<span class="ln"></span></div>' +
+    '<div class="mnote" style="margin-bottom:2px">三个动作并排，选之前不预设；' +
+      '同一份名单，它们认的行不一样。</div>' +
+    '<div class="actgrid">' + acts + '</div>' +
+    batch;
+}
+
+function procRow(r, i){
+  var n = (i + 1 < 10 ? '0' : '') + (i + 1);
+  var fate, cls, note;
+  if (r.state === 'new'){
+    fate = '认得'; cls = 'ok';
+    note = r.kind === 'url'
+      ? '链接 · 会先解析成对象，标题要抓回来才有'
+      : KIND_CN[r.kind] + ' ' + esc(r.id) + ' · 库里没有，标题要抓回来才有';
+  } else if (r.state === 'inlib'){
+    fate = '已在库'; cls = 'lib';
+    note = KIND_CN[r.kind] + ' ' + esc(r.id) + ' · ' + esc(r.title) + ' · ' + r.ver + ' 个版本';
+  } else {
+    fate = '格式错'; cls = 'bad';
+    note = '认不出类型；键要写成 类型:编号，或者一条链接';
+  }
+
+  var ab = '';
+  if (r.state === 'new') ab = '<span class="abil on">收录</span>';
+  else if (r.state === 'inlib') ab = '<span class="abil on">重抓</span><span class="abil on">删除</span>';
+  else ab = '<span class="abil none">—</span>';
+
+  return '<tr>' +
+    '<td class="mono" style="font-size:9.5px;color:var(--faint);padding-top:9px">' + n + '</td>' +
+    '<td><span class="pk">' + esc(r.raw) + '</span></td>' +
+    '<td><span class="fate ' + cls + '">' + fate + '</span>' +
+      '<div class="fhint2">' + note + '</div></td>' +
+    '<td>' + ab + '</td>' +
+  '</tr>';
+}
+
+function askAct(a){
+  var rows = S.proc.rows || [];
+  var target = rows.filter(function(r){
+    return a === 'ingest' ? r.state === 'new' : r.state === 'inlib';
+  });
+  if (!target.length) return;
+  var n = target.length;
+  if (a === 'ingest' && RUN){
+    modalBanner('一个任务还在跑，等它完。');
+    return;
+  }
+  var cfg = {
+    ingest:{
+      title:'收录 ' + n + ' 条',
+      msg:'把 ' + n + ' 条从这个平台取进来：一条抓一次，' + n + ' 次请求。今日配额剩 ' +
+        fmt(QUOTA_LEFT) + '。',
+      hint:'会进「进行中」，进度只在控制台窗口里；失败的只留 stderr。',
+      ok:'开始收录'
+    },
+    recrawl:{
+      title:'重抓 ' + n + ' 条',
+      msg:'把这 ' + n + ' 条再观测一次：只追加新版本，旧版本一条都不动。',
+      hint:'快，不进「进行中」；完了记进「最近批次」。',
+      ok:'开始重抓'
+    },
+    tomb:{
+      title:'删除 ' + n + ' 条',
+      msg:'给这 ' + n + ' 条加墓碑：行还在，行段字节不动，旧值用 mm-version 读得到。',
+      hint:'可恢复——重抓能把它变回活行，所以这一条不在危险区里。',
+      ok:'加墓碑'
+    }
+  }[a];
+  openModal({
+    title:cfg.title,
+    msg:cfg.msg,
+    hint:cfg.hint,
+    ok:cfg.ok,
+    onOk:function(){ runBatch(a, target); return true; }
+  });
+}
+
+function focusBatch(){
+  var card = document.querySelector('.batchcard');
+  if (card) card.scrollIntoView({block:'center'});
+}
+
+function runBatch(a, target){
+  BATCH++;
+  var b = {id:BATCH, a:a, n:target.length, done:false, ok:0, bad:[]};
+  S.proc.batch = b;
+
+  if (a === 'ingest'){
+    RUN = {kind:'收录', id:b.id, t:Date.now()};
+    render(true);
+    focusBatch();
+    setTimeout(function(){
+      var okn = Math.max(0, b.n - 2);
+      b.done = true; b.ok = okn;
+      b.bad = target.slice(-2).map(function(r){ return r.id || r.raw; });
+      if (RUN && RUN.id === b.id) RUN = null;
+      RECENT = {kind:'收录', id:b.id, res:okn + '/' + b.n, at:clock(b.id)};
+      render(true);
+    }, 5200);
+  } else {
+    b.done = true; b.ok = b.n;
+    RECENT = {kind:(a === 'recrawl' ? '重抓' : '删除'), id:b.id,
+              res:b.n + '/' + b.n, at:clock(b.id)};
+    render(true);
+    focusBatch();
+  }
+}
+
+function batchHTML(){
+  var b = S.proc.batch;
+  if (!b) return '';
+  var lab = {ingest:'收录', recrawl:'重抓', tomb:'删除'}[b.a];
+  var lines = [], foot = '';
+
+  if (!b.done){
+    lines.push('在控制台窗口里跑 · 关掉那个窗口它就会停');
+    lines.push('这里只回答「还在跑吗」；每一条请求都在那个窗口里');
+    return '<div class="batchcard running">' +
+      '<div class="bc-h"><b>批次 #' + b.id + '</b><span class="bc-dot">·</span><span class="bs">' + lab +
+        ' · 进行中 <em>0/' + b.n + '</em></span></div>' +
+      '<div class="bc-r">' + lines.join('<br>') + '</div>' +
+    '</div>';
+  }
+
+  if (b.a === 'ingest'){
+    lines.push('新行 ' + b.ok + ' · 失败 ' + (b.n - b.ok) + '：' + esc(b.bad.join('、')));
+    foot = '失败的原因只在批次日志里（控制台窗口），界面不猜。';
+    return '<div class="batchcard done">' +
+      '<div class="bc-h"><b>批次 #' + b.id + '</b><span class="bc-dot">·</span><span class="bs">部分成功 <em>' + b.ok + '/' + b.n +
+        '</em></span></div>' +
+      '<div class="bc-r">' + lines.join('<br>') + '</div>' +
+      '<div class="bc-f">' + foot + '</div>' +
+    '</div>';
+  }
+
+  if (b.a === 'recrawl'){
+    lines.push('追加 ' + b.n + ' 个新版本 · 旧版本一条没动');
+    foot = '每条的两个版本都能读；重抓不会覆盖，只会往后加。';
+  } else {
+    lines.push('已加墓碑 · 行段字节未动 · 旧值用 mm-version 读得到 · 重抓可让它变回活行');
+    foot = '这一条是可恢复的，所以不在危险区里。';
+  }
+  return '<div class="batchcard done">' +
+    '<div class="bc-h"><b>批次 #' + b.id + '</b><span class="bc-dot">·</span><span class="bs">' + lab + ' · 完成 <em>' +
+      b.ok + '/' + b.n + '</em></span></div>' +
+    '<div class="bc-r">' + lines.join('<br>') + '</div>' +
+    '<div class="bc-f">' + foot + '</div>' +
+  '</div>';
+}
+
+/* ============================================================
+   ③ 维护
+   ============================================================ */
+function maintHTML(){
+  var m = S.maint;
+
+  var phys;
+  if (m.phys === 'busy'){
+    phys = '<div class="rd3"><div class="rd"><span class="rl">运行中</span><b>…</b>' +
+      '<span class="rs">三项一起跑</span></div></div>';
+  } else if (m.phys){
+    phys = '<div class="rd3">' +
+        '<div class="rd"><span class="rl">结构</span><b>14 表 · 9 索引</b>' +
+          '<span class="rs">触发器 2 · 0 处异常</span></div>' +
+        '<div class="rd"><span class="rl">实体</span><b>486,213 行</b>' +
+          '<span class="rs">4 分片 · 0 处对不上</span></div>' +
+        '<div class="rd"><span class="rl">未验</span><b>3 项</b>' +
+          '<span class="rs">全空列 / 悬空 / 无向量</span></div>' +
+      '</div>' +
+      '<div class="concl">结构与实体都对得上 · 未验 3 项不算失败，但也没人验过</div>';
+  } else {
+    phys = '';
+  }
+
+  var idx = '';
+  if (m.idx !== 'none'){
+    var diff = 0;
+    var rows = IDX.map(function(x){
+      diff += x[3];
+      return '<tr><td class="mono" style="font-size:11px;color:var(--ink)">' + x[0] + '</td>' +
+        '<td class="mono">' + fmt(x[1]) + '</td><td class="mono">' + fmt(x[2]) + '</td>' +
+        '<td class="mono">' + fmt(x[3]) + '</td></tr>';
+    }).join('');
+    idx = '<table class="tbl" style="margin-top:12px;max-width:520px">' +
+        '<thead><tr><th>索引</th><th>条目</th><th>活行</th><th>差</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table>' +
+      '<div class="mnote wide">一个字节都没改</div>' +
+      '<div class="rowin" style="margin-top:10px">' +
+        '<button class="btn sm dark" data-act="mExec"' + (m.idx === 'busy' ? ' disabled' : '') + '>' +
+          (m.idx === 'busy' ? '执行中…' : '执行') + '</button>' +
+        (m.idx === 'done' ? '<span class="done">重建完成 · 少了 ' + fmt(diff) +
+          ' 条 · <em>目录不会变小</em></span>' : '') +
+      '</div>';
+  }
+
+  var backup = '';
+  if (!m.dir){
+    backup = '<div class="rowin"><button class="btn sm lite" data-act="mDir">选目标目录</button>' +
+      '<span class="mnote">快照是一个目录，不是一个文件</span></div>';
+  } else {
+    backup = '<div class="rowin">' +
+      '<button class="btn sm lite" data-act="mDir">选目标目录</button>' +
+      '<span class="path">' + esc(m.dir) + '</span>' +
+      '<button class="btn sm dark" data-act="mBackup"' + (m.backed === 'busy' ? ' disabled' : '') + '>' +
+        (m.backed === 'busy' ? '备份中…' : '备份') + '</button></div>';
+    if (m.backed === 'done'){
+      backup += '<div class="done">已备份 12.4 GB · 4 个文件</div>' +
+        '<div class="rowin" style="margin-top:9px">' +
+          '<span class="mnote">快照不带索引；恢复命令还没有（T-25）</span>' +
+          '<button class="btn sm lite" disabled title="恢复命令还没有（T-25）">恢复</button>' +
+        '</div>';
+    }
+  }
+
+  return vhead('维护', '体检、整理、备份。三样都不碰内容本身。',
+      '<span class="mono dim" style="font-size:9.5px">最后整库 2026-11-01</span>') +
+    '<div class="blk">' +
+      '<div class="blkh"><b>体检</b><span>结构 / 实体 / 未验</span></div>' +
+      '<div class="rowin">' +
+        '<button class="btn sm dark" data-act="mPhys"' + (m.phys === 'busy' ? ' disabled' : '') + '>' +
+          (m.phys === 'busy' ? '运行中…' : '运行体检') + '</button>' +
+        '<span class="mnote">它不回答数据缺口：全空列、悬空外键、缺向量都不是它的判据</span>' +
+      '</div>' + phys +
+    '</div>' +
+    '<div class="blk">' +
+      '<div class="blkh"><b>整理索引</b><span>先 dry-run</span></div>' +
+      '<button class="btn sm dark" data-act="mPrev">预览</button>' + idx +
+    '</div>' +
+    '<div class="blk">' +
+      '<div class="blkh"><b>备份</b><span>快照不带索引</span></div>' + backup +
+    '</div>' +
+    '<div class="readings">引用悬空 <b>831</b>（七类分项）' +
+      '<span class="s">·</span>无向量 <b>4,201</b>' +
+      '<span class="s">·</span>恒空列 <b>5</b></div>';
+}
+
+/* ============================================================
+   ④ 记账
+   ============================================================ */
+function ledgerHTML(){
+  var t = S.ledger.tab;
+  var tabs = '<div class="tabs">' +
+    ['audit','quota','acct'].map(function(k){
+      var lab = k === 'audit' ? '审计' : (k === 'quota' ? '配额' : '账号');
+      return '<div class="tab' + (t === k ? ' on' : '') + '" data-act="ltab" data-t="' + k + '">' +
+        lab + '</div>';
+    }).join('') + '</div>';
+  return vhead('记账', '谁做了什么、今天还剩多少、有哪几个账号。这一页只读。') +
+    tabs + (t === 'audit' ? auditHTML() : t === 'quota' ? quotaHTML() : acctHTML());
+}
+
+function auditHTML(){
+  var rows = AUDIT.map(function(a){
+    return '<tr><td class="mono" style="font-size:9.5px;color:var(--faint);white-space:nowrap">' +
+        a[0] + '</td><td class="who">' + esc(a[1]) + '</td>' +
+      '<td class="mono" style="font-size:10px">' + esc(a[2]) + '</td>' +
+      '<td>' + esc(a[3]) + '</td>' +
+      '<td class="mono" style="font-size:10px">' + esc(a[4]) + '</td></tr>';
+  }).join('');
+  return '<table class="tbl" style="margin-top:4px">' +
+      '<thead><tr><th style="width:126px">时间</th><th style="width:70px">谁</th>' +
+        '<th style="width:150px">实体</th><th>做了什么</th><th style="width:90px">结果</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' +
+    '<div class="mnote wide">驳回、取消、运维命令都不写审计</div>';
+}
+
+function quotaHTML(){
+  var rows = QUOTA.map(function(q){
+    return '<tr><td class="who">' + esc(q[0]) + '</td>' +
+      '<td class="mono" style="font-size:11px">' + q[1] + '</td>' +
+      '<td class="mono" style="font-size:11px">' + q[2] + '</td>' +
+      '<td class="mono" style="font-size:11px">' + q[3] + '</td></tr>';
+  }).join('');
+  return '<div class="tabcap">只能读，不能调（T-23）' +
+      '<span class="t-mono">今天剩 3,800 次 · 跨天重置</span></div>' +
+    '<table class="tbl">' +
+      '<thead><tr><th>账号</th><th>今日命令</th><th>今日字节</th><th>上限</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>';
+}
+
+function acctHTML(){
+  var dis = ' disabled title="命令面没有这个能力（T-23）"';
+  var rows = ACCOUNTS.map(function(a){
+    return '<tr><td class="who">' + esc(a.name) + '</td>' +
+      '<td>' + esc(a.role) + '</td>' +
+      '<td><span class="state' + (a.state === '正常' ? '' : ' off') + '">' + esc(a.state) + '</span></td>' +
+      '<td class="acts"><span class="actsline">' +
+        '<button class="btn sm lite"' + dis + '>改角色</button>' +
+        '<button class="btn sm lite"' + dis + '>改口令</button>' +
+      '</span></td></tr>';
+  }).join('');
+  return '<div class="tabcap"><button class="btn sm dark" data-act="aAdd">新增账号</button>' +
+      '<span class="t-mono">改角色、改口令都没有命令面（T-23）</span></div>' +
+    '<table class="tbl">' +
+      '<thead><tr><th>名字</th><th>角色</th><th>状态</th><th></th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>';
+}
+
+/* ============================================================
+   ⑤ 危险区（只剩两样：不可恢复的）
+   ============================================================ */
+function dangerHTML(){
+  var d = S.danger;
+
+  var zOpts = '<option value="">选一个区 ▾</option>' + ZONES.map(function(z){
+    return '<option value="' + esc(z.name) + '"' + (d.zone === z.name ? ' selected' : '') + '>' +
+      esc(z.name) + '（' + z.n + ' 条）</option>';
+  }).join('');
+  var z = null;
+  ZONES.forEach(function(x){ if (x.name === d.zone) z = x; });
+  var zOk = !!z && d.zoneName.trim() === z.name;
+  var zCount = z ? '<div class="dhit">' + z.name + '：成员行 <b class="mono">' + z.n +
+      '</b> 条 · 别人「当前区」指向它的有 <b class="mono">' + z.ptrs + '</b> 个</div>' :
+    '<div class="dhit miss">还没选区。</div>';
+  var zRec = d.zoneDone ? '<div class="rcline">' + d.zoneDone + '</div>' : '';
+
+  var aOpts = '<option value="">选一个账号 ▾</option>' + ACCOUNTS.map(function(a){
+    return '<option value="' + esc(a.name) + '"' + (d.acct === a.name ? ' selected' : '') + '>' +
+      esc(a.name) + '（' + a.role + '）</option>';
+  }).join('');
+  var acc = null;
+  ACCOUNTS.forEach(function(a){ if (a.name === d.acct) acc = a; });
+  var aOk = !!acc && d.acctName.trim() === acc.name;
+  var aCount = acc ? '<div class="dhit">' + acc.name + '：建的区 <b class="mono">' + acc.zones +
+      '</b> 个 · 申请 <b class="mono">' + acc.reqs + '</b> 条 · 凭据 <b class="mono">' + acc.keys +
+      '</b> 份</div>' : '<div class="dhit miss">还没选账号。</div>';
+  var aRec = d.acctDone ? '<div class="rcline">' + d.acctDone + '</div>' : '';
+
+  return vhead('危险区',
+      '只剩两样没有撤销的。删内容不在这儿——它是可恢复的，在写库 · 处理里。') +
+    '<div class="blk danger">' +
+      '<div class="blkh"><b>删一个区</b><span>物理删除</span></div>' +
+      '<div class="drow"><span class="dlab">区</span>' +
+        '<select class="sel" data-act="dZone" id="dzZone">' + zOpts + '</select></div>' +
+      '<div class="warnline">会物理删除成员行与区行，并清掉别人「当前区」的指针</div>' +
+      '<div id="dzZoneCount">' + zCount + '</div>' +
+      '<div class="drow"><span class="dlab">确认</span>' +
+        '<input class="in dinput" id="dzZoneName" value="' + esc(d.zoneName) + '" ' +
+          'placeholder="输入区名" spellcheck="false"></div>' +
+      '<div class="dacts"><button class="btn sm no" id="dzZoneBtn" data-act="dZoneAsk"' +
+        (zOk ? '' : ' disabled') + '>删除这个区</button>' +
+        (z && !zOk ? '<span class="mnote">先把这个区名打一遍</span>' : '') + '</div>' +
+      zRec +
+    '</div>' +
+    '<div class="blk danger">' +
+      '<div class="blkh"><b>删一个账号</b><span>连带它建的</span></div>' +
+      '<div class="drow"><span class="dlab">账号</span>' +
+        '<select class="sel" data-act="dAcct" id="dzAcct">' + aOpts + '</select></div>' +
+      '<div class="warnline">会连带删掉它建的区、它的申请、它的凭据</div>' +
+      '<div id="dzAcctCount">' + aCount + '</div>' +
+      '<div class="drow"><span class="dlab">确认</span>' +
+        '<input class="in dinput" id="dzAcctName" value="' + esc(d.acctName) + '" ' +
+          'placeholder="输入账号名" spellcheck="false"></div>' +
+      '<div class="dacts"><button class="btn sm no" id="dzAcctBtn" data-act="dAcctAsk"' +
+        (aOk ? '' : ' disabled') + '>删除这个账号</button></div>' +
+      aRec +
+    '</div>' +
+    '<div class="mnote wide">两样都只写一行收条。收条之后没有「撤销」。<br>' +
+      '删一条内容不在这儿：它加的是墓碑，旧值读得回来，重抓能变回活行。那件事在写库 · 处理。</div>';
+}
+
+function askDelZone(){
+  var z = null;
+  ZONES.forEach(function(x){ if (x.name === S.danger.zone) z = x; });
+  if (!z || S.danger.zoneName.trim() !== z.name) return;
+  openModal({
+    title:'确定吗',
+    msg:'删掉区 <b>' + esc(z.name) + '</b>。<br>' +
+      '会物理删除 ' + z.n + ' 条成员行与 1 条区行，并清掉 ' + z.ptrs + ' 个人「当前区」的指针。' +
+      '没有墓碑，读不回来。',
+    hint:'输入的名字会和这个区比对，差一个字都不动。',
+    ok:'删除这个区',
+    onOk:function(){
+      S.danger.zoneDone = '区已删除 · 成员行 ' + z.n + ' 条（物理删）· 清掉 ' + z.ptrs +
+        ' 个「当前区」指针';
+      S.danger.zone = ''; S.danger.zoneName = '';
+      render(true);
+      return true;
+    }
+  });
+}
+
+function askDelAcct(){
+  var a = null;
+  ACCOUNTS.forEach(function(x){ if (x.name === S.danger.acct) a = x; });
+  if (!a || S.danger.acctName.trim() !== a.name) return;
+  openModal({
+    title:'确定吗',
+    msg:'删掉账号 <b>' + esc(a.name) + '</b>。<br>' +
+      '会连带删掉它建的 ' + a.zones + ' 个区、' + a.reqs + ' 条申请、' + a.keys + ' 份凭据。' +
+      '区里的成员行一并没。',
+    ok:'删除这个账号',
+    onOk:function(){
+      var name = a.name;
+      S.danger.acctDone = '账号已删除 · 连带 ' + a.zones + ' 个区、' + a.reqs + ' 条申请、' +
+        a.keys + ' 份凭据';
+      for (var i = ACCOUNTS.length - 1; i >= 0; i--){
+        if (ACCOUNTS[i].name === name) ACCOUNTS.splice(i, 1);
+      }
+      S.danger.acct = ''; S.danger.acctName = '';
+      render(true);
+      return true;
+    }
+  });
+}
+
+/* ============================================================
+   弹层
+   ============================================================ */
+var MODAL = null;
+
+function openModal(cfg){
+  MODAL = cfg;
+  var o = $('ovl');
+  o.hidden = false;
+  o.innerHTML = '<div class="ovl-p">' +
+    '<div class="ovl-h"><b>' + esc(cfg.title) + '</b>' +
+      '<span class="x" data-act="mclose">✕</span></div>' +
+    '<div class="ovl-b">' +
+      '<div class="ovl-t">' + cfg.msg + '</div>' +
+      (cfg.input ? '<input class="ovl-in" id="ovlIn" placeholder="' +
+        esc(cfg.input.placeholder || '') + '" value="' + esc(cfg.input.value || '') + '" spellcheck="false">' : '') +
+      '<div class="ovl-hint" id="ovlHint">' + (cfg.hint || '') + '</div>' +
+    '</div>' +
+    '<div class="ovl-a">' +
+      '<button class="btn lite" data-act="mclose">取消</button>' +
+      '<button class="btn dark" id="ovlOk" data-act="mok">' + esc(cfg.ok || '确定') + '</button>' +
+    '</div>' +
+  '</div>';
+  var inp = $('ovlIn');
+  if (inp) inp.focus();
+}
+
+function closeModal(){
+  MODAL = null;
+  var o = $('ovl');
+  o.hidden = true;
+  o.innerHTML = '';
+}
+
+function modalHint(txt, bad){
+  var h = $('ovlHint');
+  if (!h) return;
+  h.textContent = txt;
+  h.className = 'ovl-hint' + (bad ? ' bad' : '');
+}
+
+function modalBanner(txt){
+  var h = $('pSrcHint');
+  if (h) h.textContent = txt;
+}
+
+function modalOk(){
+  if (!MODAL) return;
+  var inp = $('ovlIn');
+  var v = inp ? inp.value : '';
+  var keep = MODAL.onOk ? MODAL.onOk(v) : true;
+  if (keep !== false) closeModal();
+}
+
+/* ============================================================
+   事件
+   ============================================================ */
+function act(el){
+  var a = el.getAttribute('data-act');
+
+  if (a === 'view'){ S.view = el.getAttribute('data-v'); render(); return; }
+
+  /* 守门 */
+  if (a === 'gfilter'){ S.gate.filter = el.getAttribute('data-f'); render(); return; }
+  if (a === 'gsel'){
+    var id = el.getAttribute('data-id');
+    S.gate.sel[id] = el.checked;
+    render(true);
+    return;
+  }
+  if (a === 'gselAll'){
+    gateList().forEach(function(r){
+      if (r.status === 'pending' && !S.gate.busy[r.id]) S.gate.sel[r.id] = el.checked;
+    });
+    render(true);
+    return;
+  }
+  if (a === 'gclear'){ S.gate.sel = {}; render(true); return; }
+  if (a === 'gapprove'){ doApprove([el.getAttribute('data-id')]); return; }
+  if (a === 'greject'){ askReject([el.getAttribute('data-id')]); return; }
+  if (a === 'gbatchApprove'){ doApprove(selIds()); return; }
+  if (a === 'gbatchReject'){ var ids = selIds(); if (ids.length) askReject(ids); return; }
+
+  /* 写库 */
+  if (a === 'wtab'){ S.write.tab = el.getAttribute('data-t'); render(); return; }
+  if (a === 'exStart'){ askStart(); return; }
+  if (a === 'pCheck'){
+    S.proc.rows = parseKeys(S.proc.text);
+    S.proc.checked = S.proc.text;
+    render(true);
+    return;
+  }
+  if (a === 'pAct'){ askAct(el.getAttribute('data-a')); return; }
+  if (a === 'pGo'){
+    var g = document.querySelector('.actgrid');
+    if (g) g.scrollIntoView({block:'center'});
+    return;
+  }
+  if (a === 'pPaste'){
+    var srcHint = $('pSrcHint');
+    if (navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if (t && t.trim()){
+          S.proc.text = t.trim();
+          S.proc.rows = parseKeys(S.proc.text);
+          S.proc.checked = S.proc.text;
+          render(true);
+        } else {
+          modalBanner('剪贴板是空的，直接往框里粘');
+        }
+      }).catch(function(){
+        modalBanner('浏览器不给读剪贴板，按 Ctrl+V 粘到框里');
+      });
+    } else {
+      modalBanner('这个浏览器没有剪贴板接口，按 Ctrl+V 粘到框里');
+    }
+    return;
+  }
+  if (a === 'pCsv'){
+    var f = $('pCsvFile');
+    if (f) f.click();
+    return;
+  }
+
+  /* 维护 */
+  if (a === 'mPhys'){
+    if (S.maint.phys === 'busy') return;
+    S.maint.phys = 'busy'; render(true);
+    setTimeout(function(){ S.maint.phys = 1; render(true); }, 700);
+    return;
+  }
+  if (a === 'mPrev'){ S.maint.idx = 'preview'; render(true); return; }
+  if (a === 'mExec'){
+    if (S.maint.idx === 'busy') return;
+    S.maint.idx = 'busy'; render(true);
+    setTimeout(function(){ S.maint.idx = 'done'; render(true); }, 900);
+    return;
+  }
+  if (a === 'mDir'){
+    S.maint.dir = 'D:\\sentidb\\backup\\2026-11-08';
+    render(true);
+    return;
+  }
+  if (a === 'mBackup'){
+    if (S.maint.backed === 'busy') return;
+    S.maint.backed = 'busy'; render(true);
+    setTimeout(function(){ S.maint.backed = 'done'; render(true); }, 1000);
+    return;
+  }
+
+  /* 记账 */
+  if (a === 'ltab'){ S.ledger.tab = el.getAttribute('data-t'); render(true); return; }
+  if (a === 'aAdd'){
+    openModal({
+      title:'新增账号',
+      msg:'只建账号，不给角色以外的东西。口令由它自己第一次登录时设。',
+      input:{placeholder:'名字，例如 zhao'},
+      hint:'角色先给只读，改角色这条命令现在还没有。',
+      ok:'新增',
+      onOk:function(v){
+        var name = v.trim();
+        if (!name){ modalHint('得有个名字', true); return false; }
+        for (var i=0;i<ACCOUNTS.length;i++){
+          if (ACCOUNTS[i].name === name){ modalHint('这个名字已经有了', true); return false; }
+        }
+        ACCOUNTS.push({name:name, role:'只读', state:'正常', zones:0, reqs:0, keys:0});
+        render(true);
+        return true;
+      }
+    });
+    return;
+  }
+
+  /* 危险区 */
+  if (a === 'dZoneAsk'){ askDelZone(); return; }
+  if (a === 'dAcctAsk'){ askDelAcct(); return; }
+
+  /* 弹层 */
+  if (a === 'mclose'){ closeModal(); return; }
+  if (a === 'mok'){ modalOk(); return; }
+}
+
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (el.tagName === 'INPUT' || el.tagName === 'SELECT') return;   /* 交给 change */
+  e.preventDefault();
+  act(el);
+});
+
+document.addEventListener('change', function(e){
+  var el = e.target;
+  var da = el.getAttribute ? el.getAttribute('data-act') : null;
+
+  if (el.type === 'checkbox' && da === 'gsel'){
+    S.gate.sel[el.getAttribute('data-id')] = el.checked;
+    render(true);
+    return;
+  }
+  if (el.type === 'checkbox' && da === 'gselAll'){
+    gateList().forEach(function(r){
+      if (r.status === 'pending' && !S.gate.busy[r.id]) S.gate.sel[r.id] = el.checked;
+    });
+    render(true);
+    return;
+  }
+  if (el.id === 'dzZone'){ S.danger.zone = el.value; render(true); return; }
+  if (el.id === 'dzAcct'){ S.danger.acct = el.value; render(true); return; }
+  if (el.id === 'exExpand'){ S.ext.expand = el.checked; syncEst(); return; }
+  if (el.id === 'exAll'){ S.ext.allAnswers = el.checked; return; }
+  if (el.id === 'exCm'){ S.ext.comments = el.checked; return; }
+  if (el.id === 'pCsvFile'){
+    var file = el.files && el.files[0];
+    if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      var txt = String(rd.result || '');
+      var keys = txt.split(/\r?\n/).map(function(l){
+        return (l.split(',')[0] || '').replace(/^"|"$/g, '').trim();
+      }).filter(function(x){ return x && !/^(键|key)$/i.test(x); });
+      if (keys.length){
+        S.proc.text = keys.join('\n');
+        S.proc.rows = parseKeys(S.proc.text);
+        S.proc.checked = S.proc.text;
+        render(true);
+      }
+    };
+    rd.readAsText(file);
+    return;
+  }
+});
+
+document.addEventListener('input', function(e){
+  var el = e.target;
+  var id = el.id;
+  if (id === 'exSeed'){ S.ext.seed = el.value; syncEst(); return; }
+  if (id === 'exRows'){ S.ext.rows = el.value; syncEst(); return; }
+  if (id === 'exReqs'){ S.ext.reqs = el.value; syncEst(); return; }
+  if (id === 'exHops'){
+    var n = parseInt(el.value, 10);
+    S.ext.hops = (isNaN(n) ? 1 : Math.max(1, Math.min(3, n)));
+    syncEst();
+    return;
+  }
+  if (id === 'pKeys'){
+    S.proc.text = el.value;
+    var hint = $('pDirty');
+    if (hint) hint.textContent = (el.value === S.proc.checked ? '' : '名单改过 · 还没预检');
+    return;
+  }
+  if (id === 'dzZoneName'){
+    S.danger.zoneName = el.value;
+    var zb = $('dzZoneBtn');
+    if (zb) zb.disabled = !(S.danger.zone && el.value.trim() === S.danger.zone);
+    return;
+  }
+  if (id === 'dzAcctName'){
+    S.danger.acctName = el.value;
+    var ab = $('dzAcctBtn');
+    if (ab) ab.disabled = !(S.danger.acct && el.value.trim() === S.danger.acct);
+    return;
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && MODAL){ closeModal(); }
+  if (e.key === 'Enter' && MODAL){
+    var inp = $('ovlIn');
+    if (inp && document.activeElement === inp) modalOk();
+  }
+});
+
+/* 进行中 · 秒表 */
+setInterval(function(){
+  if (!RUN) return;
+  var els = document.querySelectorAll('[data-elapsed]');
+  for (var i=0;i<els.length;i++) els[i].textContent = mmss(Date.now() - RUN.t);
+}, 1000);
+
+/* 起 */
+render();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+/* 总库（`#/mainlib`）—— 照 `docs/design/mockups/20-mainlib-v7-io.html`
+ * 的**两段 `<style>`**生成：规则、选择器、每一个值都逐字相同，只加 `.mainlib ` 作用域前缀。
+ *
+ * ## 为什么用生成的方式
+ *
+ * 稿子 289 条规则 / 36 个色值 / 12 种字号。用户的判据是"哪怕字号都一模一样"，
+ * 手抄满足不了这个判据，机械变换可以。生成器：`.tmp_mainlib/gen_css.py`。
+ *
+ * ## 三条规矩
+ *
+ * 1. 类名保留稿子的语义（frames / rail / facet / qpanel / cseg / cnd / chip /
+ *    ogroup / numin / semr / mgrid / mi / tlyl / obsmark / band-cap / two / plot /
+ *    py / px / cap / ws / wsb / blkh / rhead / row / rmore / tip / drawer / kind /
+ *    xio*）；不另发明一套。
+ * 2. 每条规则前面挂 `.mainlib ` 祖先作用域：只在这一屏生效（`.topbar` / `.row` /
+ *    `.sec` 这些词在 `app.css` 与别的屏里也有）。
+ * 3. 不碰 `app.css` 的变量：稿子的 `--bg` / `--ink` … 全部落在 `.mainlib` 上，
+ *    不改 `:root`。
+ *
+ * ## 稿子没有的东西，这里也不许有
+ *
+ * 0 个 `@media`（唯一约束是 `.shell{max-width:1320px}`）；圆角只有滑杆拇指那两处
+ * `50%`；没有第三方字体 / 图标 / 框架。
+ */
+
+/* ============ 稿子第一段 <style>（本页主样式，249 条） ============ */
+.mainlib{--bg:#FAF9F6; --ink:#191816; --ink-2:#3B3833; --muted:#6E6A62; --faint:#9A948A;
+    --rule:#E4DFD5; --rule-soft:#EFEBE3; --panel:#F5F2EA; --line2:#E8E2D6;
+    --yes:#2C5D4F; --no:#8E3B2C; --sel:#F3F0E8;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --qh:120px;}
+.mainlib *{box-sizing:border-box}
+.mainlib [hidden]{display:none !important}
+.mainlib, .mainlib{margin:0;padding:0;background:var(--bg)}
+.mainlib{color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.mainlib .nss{vector-effect:non-scaling-stroke}
+.mainlib .shell{max-width:1320px;margin:0 auto;background:var(--bg);border:1px solid var(--rule)}
+/* 顶栏 */
+.mainlib .topbar{display:flex;align-items:center;gap:14px;height:42px;padding:0 22px;background:#fff;
+    border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.mainlib .topbar .mark{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.mainlib .topbar .path{display:flex;gap:8px;align-items:center;color:var(--faint);white-space:nowrap}
+.mainlib .topbar .path b{color:var(--ink-2);font-weight:500}
+.mainlib .topbar .right{margin-left:auto;display:flex;gap:14px;align-items:center}
+.mainlib .topbar .right a{color:var(--muted);text-decoration:none;cursor:pointer}
+.mainlib .topbar .right a:hover{color:var(--ink)}
+.mainlib .adminlink{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink) !important;
+    border:1px solid var(--rule);padding:1px 9px;background:#fff}
+.mainlib .adminlink:hover{background:var(--panel);border-color:var(--ink)}
+.mainlib .demo{display:flex;align-items:center;gap:7px;margin-left:6px;padding-left:14px;border-left:1px solid var(--rule)}
+.mainlib .switch{display:flex;border:1px solid var(--rule);background:#fff;flex-shrink:0}
+.mainlib .switch button{font-family:var(--sans);font-size:10.5px;padding:1px 7px;border:none;background:none;
+    color:var(--muted);cursor:pointer;line-height:1.7}
+.mainlib .switch button.on{background:var(--ink);color:#FCFBF8}
+.mainlib .demohint{font-size:8px;color:var(--faint);letter-spacing:.08em;white-space:nowrap}
+/* 查询条（sticky，展开后整体吸顶） */
+.mainlib .qpanel{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--rule);
+    padding:11px 22px 11px;max-height:88vh;overflow-y:auto}
+.mainlib .btn{font-family:var(--sans);font-size:12px;padding:5px 13px;cursor:pointer;border:1px solid var(--ink);
+    background:#fff;color:var(--ink);line-height:1.5;white-space:nowrap}
+.mainlib .btn:hover{background:var(--bg)}
+.mainlib .btn.dark{background:var(--ink);color:#FCFBF8}
+.mainlib .btn.dark:hover{background:#000}
+.mainlib .btn.lite{border-color:var(--rule)}
+.mainlib .btn.lite:hover{border-color:var(--ink);background:#fff}
+.mainlib .btn.sm{font-size:11px;padding:3px 9px}
+.mainlib .qbar{display:flex;align-items:center;gap:12px;min-height:28px}
+.mainlib .qsum{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.02em;
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mainlib .qsum b{color:var(--ink);font-weight:500}
+.mainlib .qsum .sep{color:#CFC8BA}
+.mainlib .qsum .k{color:var(--faint)}
+.mainlib .qbar .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+/* 查 · 条件构建器 */
+.mainlib .qbuild{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
+.mainlib .brow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mainlib .brow + .brow{margin-top:8px}
+.mainlib .qlab{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--faint);
+    text-transform:uppercase;flex-shrink:0}
+.mainlib .qlab.cn{width:auto;min-width:52px;letter-spacing:.02em;text-transform:none;font-size:10.5px}
+.mainlib .mini{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.04em}
+.mainlib .mini b{color:var(--ink-2);font-weight:500}
+.mainlib .opt{font-size:11.5px;color:var(--ink-2);padding:3px 10px;border:1px solid var(--rule);
+    background:#fff;cursor:pointer;user-select:none;line-height:1.5}
+.mainlib .opt:hover{border-color:var(--ink)}
+.mainlib .opt.on{background:var(--ink);border-color:var(--ink);color:#FCFBF8}
+.mainlib .addcond{font-size:11.5px;color:var(--muted);border:1px dashed var(--rule);padding:2px 9px;
+    cursor:pointer;background:transparent}
+.mainlib .addcond:hover{border-color:var(--ink);color:var(--ink)}
+.mainlib .cnds{display:flex;flex-direction:column;gap:6px;margin-top:9px}
+.mainlib .cnd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#fff;
+    border:1px solid var(--rule);padding:4px 7px;min-height:30px}
+.mainlib .cnd.g{background:#FCFBF8;border-color:var(--line2)}
+.mainlib .cnd .sel.fl{width:158px;min-width:158px;max-width:158px;font-family:var(--mono);font-size:11px;
+    padding:3px 4px}
+.mainlib .sel{border:1px solid var(--rule);background:#fff;padding:2px 5px;font-family:var(--sans);
+    font-size:11px;color:var(--ink);cursor:pointer;outline:none}
+.mainlib .sel:hover{border-color:var(--ink)}
+.mainlib .cnd .sel{font-size:11.5px}
+.mainlib .cnd select:disabled{color:var(--faint);background:#F7F4EC;cursor:not-allowed}
+.mainlib .cnd .x{margin-left:auto;color:var(--faint);font-size:11px;line-height:1;padding:0 3px;
+    cursor:pointer;flex-shrink:0}
+.mainlib .cnd .x:hover{color:var(--no)}
+.mainlib .valbox{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.mainlib .numin{width:66px;border:1px solid var(--rule);background:#FCFBF8;padding:2px 6px;
+    font-family:var(--mono);font-size:11.5px;color:var(--ink);outline:none;font-variant-numeric:tabular-nums}
+.mainlib .numin:focus{border-color:var(--ink);background:#fff}
+.mainlib .numin.w{width:auto;flex:1;min-width:240px;max-width:560px;font-family:var(--sans)}
+.mainlib .dtin{border:1px solid var(--rule);background:#FCFBF8;padding:1px 4px;font-family:var(--mono);
+    font-size:11px;color:var(--ink);outline:none;font-variant-numeric:tabular-nums}
+.mainlib .dtin:focus{border-color:var(--ink);background:#fff}
+.mainlib .cnd-note{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.02em}
+.mainlib .cnd-warn{font-size:11px;color:var(--no);line-height:1.5;padding:1px 0 0 1px}
+.mainlib .cnd-sub{font-family:var(--mono);font-size:9.5px;color:var(--faint);padding:1px 0 0 1px}
+.mainlib .cnd-sub b{color:var(--ink-2);font-weight:500}
+.mainlib .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--ink);
+    padding:1px 4px 1px 8px;font-size:11.5px;color:var(--ink)}
+.mainlib .chip b{font-weight:500;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-right:2px}
+.mainlib .chip .x{color:var(--faint);font-size:11px;line-height:1;padding:0 3px;cursor:pointer}
+.mainlib .chip .x:hover{color:var(--no)}
+.mainlib .ogroup{border:1px solid #DED7C7;background:var(--panel);padding:3px 8px 7px;margin-top:2px}
+.mainlib .ogroup-h{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.06em;color:var(--muted);padding:2px 0 1px}
+.mainlib .ogroup-h .ln{flex:1;height:1px;background:#E2DCCD}
+.mainlib .ogroup .cnd{background:#fff}
+.mainlib .addrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.mainlib .popbox{display:block;background:#fff;border:1px solid var(--rule);
+    box-shadow:0 8px 22px rgba(25,24,22,.09);margin-top:5px;padding:5px;width:100%}
+.mainlib .popbox .psearch{width:100%;border:1px solid var(--rule);background:#FCFBF8;padding:3px 7px;
+    font-size:11.5px;font-family:var(--sans);color:var(--ink);outline:none}
+.mainlib .popbox .psearch:focus{border-color:var(--ink);background:#fff}
+.mainlib .plist{display:block;max-height:132px;overflow-y:auto;margin-top:4px}
+.mainlib .pi{padding:3px 7px;font-size:11.5px;color:var(--ink-2);cursor:pointer;display:flex;gap:8px;
+    align-items:baseline}
+.mainlib .pi:hover{background:var(--panel);color:var(--ink)}
+.mainlib .pi i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint);margin-left:auto}
+.mainlib input[type=range].semr{-webkit-appearance:none;appearance:none;width:220px;height:2px;
+    background:#DCD5C6;outline:none;cursor:pointer;margin:0 2px;flex-shrink:0}
+.mainlib input[type=range].semr::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;
+    background:var(--ink);border-radius:50%;cursor:pointer}
+.mainlib input[type=range].semr::-moz-range-thumb{width:11px;height:11px;background:var(--ink);border:none;
+    border-radius:50%;cursor:pointer}
+.mainlib .qfoot{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line2)}
+.mainlib .count{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.mainlib .count b{color:var(--ink);font-weight:500}
+.mainlib .count .arrow{color:var(--faint)}
+.mainlib .cmd{font-family:var(--mono);font-size:9.5px;color:var(--faint);cursor:pointer;letter-spacing:.04em}
+.mainlib .cmd:hover{color:var(--ink-2)}
+.mainlib .qfoot .run{margin-left:auto;display:flex;gap:8px;align-items:center}
+.mainlib .okmark{font-family:var(--mono);font-size:11.5px;color:var(--yes);opacity:0;
+    transition:opacity .2s ease;pointer-events:none;width:9px;text-align:left}
+.mainlib .okmark.on{opacity:1}
+.mainlib .cmdwrap{padding:9px 0 0}
+.mainlib .cmdbar{display:flex;align-items:center;gap:8px;padding-bottom:5px}
+.mainlib .cmdbar .mini{letter-spacing:.1em;text-transform:uppercase}
+.mainlib .cmdpre{font-family:var(--mono);font-size:11px;color:var(--ink-2);background:#fff;
+    border:1px solid var(--rule);padding:8px 10px;margin:0;white-space:pre-wrap;line-height:1.75;
+    overflow-x:auto}
+/* 主体：整页纵向滚动 */
+.mainlib .body{display:flex;align-items:flex-start;min-height:60vh}
+.mainlib .rail{width:196px;flex-shrink:0;border-right:1px solid var(--rule);background:#FCFBF8;
+    overflow-y:auto;padding:14px 0 16px;position:sticky;top:var(--qh);
+    max-height:calc(100vh - var(--qh));scrollbar-width:thin}
+.mainlib .rail-h{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);padding:0 15px 5px}
+.mainlib .rail-h.sec{margin-top:15px;padding-top:13px;border-top:1px solid var(--rule)}
+.mainlib .facet{padding:2px 15px;cursor:pointer}
+.mainlib .facet:hover{background:#fff}
+.mainlib .facet.on{background:#EDE8DC}
+.mainlib .facet .fh{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink-2)}
+.mainlib .facet .fh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mainlib .facet .fh i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint);
+    font-variant-numeric:tabular-nums;flex-shrink:0}
+.mainlib .fb{height:2px;background:var(--rule-soft);margin:2px 0 4px}
+.mainlib .fb i{display:block;height:100%;background:#C0B8A8}
+.mainlib .facet.on .fb i{background:var(--ink)}
+.mainlib .facet.on .fh i{color:var(--ink)}
+.mainlib .res{flex:1;min-width:0;background:var(--bg)}
+/* ---------- 四块构图 ---------- */
+.mainlib .frames{padding:0 24px 26px}
+/* 头带 */
+.mainlib .hdr{padding:11px 0 10px;border-bottom:1px solid var(--rule)}
+.mainlib .hdr-meta{display:flex;align-items:baseline;gap:0;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.mainlib .hdr-meta b{font-family:var(--mono);font-weight:500;color:var(--ink);font-size:12px}
+.mainlib .hdr-meta .s{color:#CFC8BA;margin:0 6px}
+.mainlib .hdr-meta .vec{color:var(--ink-2)}
+.mainlib .hdr-meta .rand{margin-left:auto;font-size:11.5px;white-space:nowrap}
+.mainlib .comp{display:flex;height:24px;margin-top:7px;background:var(--rule-soft);overflow:hidden}
+.mainlib .cseg{height:100%;display:flex;align-items:center;gap:8px;padding:0 8px;color:#FCFBF8;
+    cursor:pointer;overflow:hidden;white-space:nowrap;border-right:1px solid rgba(250,249,246,.45)}
+.mainlib .cseg:last-child{border-right:none}
+.mainlib .cseg b{font-weight:500;font-size:11px;letter-spacing:.02em}
+.mainlib .cseg i{font-style:normal;font-family:var(--mono);font-size:9.5px;opacity:.8}
+.mainlib .cseg:hover{filter:brightness(1.15)}
+.mainlib .cseg.thin{padding:0;min-width:3px}
+.mainlib .hdr-tail{margin-top:4px;text-align:right;font-family:var(--mono);font-size:9px;color:#C0B8A8;
+    letter-spacing:.02em}
+/* 块 */
+.mainlib .blk{padding:20px 0 22px;border-bottom:1px solid var(--rule)}
+.mainlib .blk:last-child{border-bottom:none;padding-bottom:6px}
+.mainlib .blkh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.mainlib .blkh b{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink);font-weight:500;
+    text-transform:uppercase}
+.mainlib .blkh span{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:#B3ACA0;letter-spacing:.02em}
+/* ① 时间 */
+.mainlib .tl{position:relative}
+.mainlib .tlrow{display:flex;gap:10px}
+.mainlib .tlyl{flex:0 0 58px;width:58px;text-align:right;font-family:var(--mono);font-size:9px;
+    color:var(--faint);position:relative;letter-spacing:.02em}
+.mainlib .tlyl .t, .mainlib .tlyl .m, .mainlib .tlyl .b{position:absolute;right:0;line-height:1}
+.mainlib .tlyl .t{top:0}
+.mainlib .tlyl .m{top:50%;transform:translateY(-50%)}
+.mainlib .tlyl .b{bottom:0}
+.mainlib .tlplot{flex:1;min-width:0;position:relative}
+.mainlib .tlplot svg{display:block;width:100%}
+.mainlib .tlsep{height:1px;background:var(--rule);margin:10px 0 10px 68px}
+.mainlib .tlyl2{flex:0 0 58px}
+.mainlib .xlabs{position:relative;height:15px;margin-top:5px}
+.mainlib .xlabs span{position:absolute;top:0;font-family:var(--mono);font-size:9px;color:var(--faint);
+    white-space:nowrap}
+.mainlib .obsmark{position:absolute;top:0;transform:translateX(-100%);padding-right:5px;font-family:var(--mono);
+    font-size:9px;color:var(--ink);white-space:nowrap;background:var(--bg);line-height:1.2}
+.mainlib .band-cap{display:flex;align-items:baseline;margin:6px 0 0 68px;font-size:11px;color:var(--muted)}
+.mainlib .band-cap .r{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--ink-2)}
+.mainlib .band-tag{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--faint);
+    text-transform:uppercase}
+/* 两栏 */
+.mainlib .two{display:grid;grid-template-columns:1fr 1fr}
+.mainlib .two > .cell{padding:0 22px;min-width:0}
+.mainlib .two > .cell:first-child{padding-left:0}
+.mainlib .two > .cell:last-child{padding-right:0;border-left:1px solid var(--rule)}
+.mainlib .plot{display:flex;gap:8px;height:150px}
+.mainlib .py{flex:0 0 34px;width:34px;position:relative;font-family:var(--mono);font-size:9px;
+    color:var(--faint);text-align:right;line-height:1}
+.mainlib .py.col{display:flex;flex-direction:column;justify-content:space-between}
+.mainlib .pv{flex:1;min-width:0;position:relative}
+.mainlib .pv svg{display:block;width:100%;height:100%}
+.mainlib .px{position:relative;height:14px;margin:5px 0 0 42px;font-family:var(--mono);font-size:9px;
+    color:var(--faint)}
+.mainlib .px .e{position:absolute;top:0;white-space:nowrap}
+.mainlib .cap{display:flex;align-items:baseline;gap:10px;margin-top:10px;padding-top:9px;
+    border-top:1px solid var(--rule-soft);font-size:11.5px;color:var(--ink-2)}
+.mainlib .cap b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.mainlib .cap .r{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--faint)}
+/* ③ 工作区 */
+.mainlib .ws{display:flex;align-items:flex-end;gap:1px;height:136px;padding-bottom:1px;
+    border-bottom:1px solid var(--rule)}
+.mainlib .wsb{flex:1;background:#C0B8A8;min-height:1px;cursor:default}
+.mainlib .wsb.zero{background:#CBC3B4;min-height:2px}
+.mainlib .wsb:first-child{background:var(--ink)}
+.mainlib .wsb:hover{background:var(--ink)}
+.mainlib .wslab{position:absolute;top:1px;left:36px;font-family:var(--mono);font-size:9.5px;color:var(--ink);
+    background:var(--bg);padding-right:3px}
+/* ③ 完好度 */
+.mainlib .mgrid{display:flex;flex-wrap:wrap;gap:2px 0}
+.mainlib .mi{width:20%;padding:7px 8px 6px 0;cursor:pointer}
+.mainlib .mi .l{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+.mainlib .mi b{display:block;font-family:var(--mono);font-weight:500;font-size:15px;color:var(--ink-2);
+    line-height:1.4;letter-spacing:.01em}
+.mainlib .mi:hover b{color:var(--ink)}
+.mainlib .mi.act b{border-bottom:1px solid #C0B8A8;display:inline-block;line-height:1.25}
+.mainlib .mi.act:hover b{border-bottom-color:var(--ink)}
+.mainlib .mi.act:hover .l{color:var(--ink)}
+.mainlib .msub{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint);
+    text-transform:uppercase;margin-top:12px;padding-top:11px;border-top:1px solid var(--rule-soft)}
+.mainlib .mnote{margin-top:11px;font-size:10.5px;color:var(--faint);line-height:1.6}
+.mainlib .frames-foot{display:flex;align-items:center;gap:10px;padding-top:16px;font-size:12px;
+    color:var(--muted);flex-wrap:wrap}
+.mainlib .linkbtn{font-family:var(--sans);font-size:12px;color:var(--ink);background:none;border:none;
+    border-bottom:1px solid var(--ink);padding:0 0 1px;cursor:pointer}
+.mainlib .linkbtn:hover{opacity:.65}
+.mainlib .frames-foot .dot{color:#CFC8BA}
+.mainlib .frames-foot .muted{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+/* 结果 */
+.mainlib .rhead{position:sticky;top:var(--qh);z-index:5;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+    padding:8px 22px;background:#FCFBF8;border-bottom:1px solid var(--rule);
+    font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.01em;
+    transition:background-color .18s ease}
+.mainlib .rhead.flash{background:#E3EFE8;box-shadow:inset 0 -2px 0 #C4D8CB}
+.mainlib #runq .rn{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.mainlib .rhead b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.mainlib .rhead .sep{color:#CFC8BA}
+.mainlib .rhead .idx{color:var(--faint)}
+.mainlib .rhead .arrow{color:var(--faint)}
+.mainlib .rlist{padding:0}
+.mainlib .row{padding:9px 22px;border-bottom:1px solid var(--rule-soft);cursor:pointer}
+.mainlib .row:hover{background:#fff}
+.mainlib .row .t1{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mainlib .row .t2{display:flex;align-items:center;gap:7px;margin-top:2px;font-family:var(--mono);
+    font-size:10px;color:var(--faint);white-space:nowrap;overflow:hidden}
+.mainlib .row .t2 .kk{font-family:var(--sans);font-size:10.5px;letter-spacing:.02em}
+.mainlib .row .t2 .kk.a{color:#2C5D4F}
+.mainlib .row .t2 .kk.b{color:#6B5A2E}
+.mainlib .row .t2 .kk.c{color:#4A4A6B}
+.mainlib .row .t2 .kk.d{color:#7A5230}
+.mainlib .row .t2 .kk.e{color:#3F5560}
+.mainlib .row .t2 .dot{color:#CFC8BA}
+.mainlib .rmore{padding:14px 22px 26px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule)}
+.mainlib .rmore .cnt{font-family:var(--mono);font-size:10px;color:var(--faint)}
+/* 悬停浮层 */
+.mainlib .tip{position:fixed;z-index:90;background:#fff;border:1px solid var(--rule);padding:2px 7px;
+    font-family:var(--mono);font-size:10.5px;color:var(--ink-2);line-height:1.65;white-space:nowrap;
+    pointer-events:none;box-shadow:0 2px 8px rgba(25,24,22,.07);letter-spacing:.01em}
+.mainlib .tip b{color:var(--ink);font-weight:500}
+/* 抽屉 */
+.mainlib .drawer{position:fixed;top:0;right:0;bottom:0;width:380px;border-left:1px solid var(--rule);
+    background:#fff;display:flex;flex-direction:column;min-height:0;z-index:60;
+    box-shadow:-14px 0 30px rgba(25,24,22,.06)}
+.mainlib .dr-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule);
+    flex:0 0 auto}
+.mainlib .dr-h .hr{margin-left:auto;display:flex;align-items:center;gap:11px}
+.mainlib .dr-id{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.02em}
+.mainlib .dr-h .x{color:var(--faint);cursor:pointer;font-size:13px;line-height:1;padding:2px 3px}
+.mainlib .dr-h .x:hover{color:var(--ink)}
+.mainlib .dr-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;
+    scrollbar-color:#CBC3B2 #FCFBF8}
+.mainlib .dr-scroll::-webkit-scrollbar{width:9px}
+.mainlib .dr-scroll::-webkit-scrollbar-track{background:#FCFBF8;border-left:1px solid #F0EBE1}
+.mainlib .dr-scroll::-webkit-scrollbar-thumb{background:#CBC3B2;border:2px solid #FCFBF8}
+.mainlib .dr-body{padding:0 16px 20px}
+.mainlib .sec{padding:13px 0 12px;border-bottom:1px solid var(--rule-soft)}
+.mainlib .sec.last{border-bottom:none;padding-bottom:6px}
+.mainlib .cw-title{font-size:15px;font-weight:600;line-height:1.5;margin:0;letter-spacing:-.005em}
+.mainlib .cw-auth{font-size:12.5px;line-height:1.5}
+.mainlib .romark{margin-top:6px;font-family:var(--mono);font-size:9px;line-height:1.7;color:#B3ACA0;
+    letter-spacing:.02em}
+.mainlib .cw-meta{font-size:11.5px;color:var(--muted);line-height:1.85}
+.mainlib .cw-meta b{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+.mainlib .cw-meta .sep{margin:0 5px;color:#CFC8BA}
+.mainlib .cw-meta .ann{color:var(--muted)}
+.mainlib .kv{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;font-size:11.5px}
+.mainlib .kv .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--faint);padding-top:2px}
+.mainlib .kv .v{color:var(--ink-2);line-height:1.6}
+.mainlib .kv .v b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.mainlib .sub{display:flex;align-items:baseline;margin:0 0 8px;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.12em;color:var(--faint)}
+.mainlib .sub i{font-style:normal;margin-left:auto;font-size:9px;letter-spacing:.04em;color:#B3ACA0}
+.mainlib .prose{font-size:13px;line-height:1.75;color:var(--ink-2);letter-spacing:.01em}
+.mainlib .prose p{margin:0 0 9px}
+.mainlib .prose p:last-child{margin-bottom:0}
+.mainlib .dr-foot{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:11px 16px 13px;
+    border-top:1px solid var(--rule);background:#fff}
+.mainlib .dr-foot .btn{padding:6px 12px;font-size:11.5px}
+/* 库的管理 占位层 */
+.mainlib .ovl{position:fixed;inset:0;z-index:80;background:rgba(25,24,22,.28);display:flex;
+    align-items:center;justify-content:center}
+.mainlib .ovl-p{width:440px;max-width:calc(100vw - 40px);background:#fff;border:1px solid var(--ink);
+    box-shadow:0 20px 60px rgba(25,24,22,.18)}
+.mainlib .ovl-h{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.mainlib .ovl-h b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.mainlib .ovl-h .x{margin-left:auto;color:var(--faint);cursor:pointer;font-size:13px;line-height:1}
+.mainlib .ovl-h .x:hover{color:var(--ink)}
+.mainlib .ovl-b{padding:16px}
+.mainlib .ovl-t{font-size:13px;color:var(--ink);margin-bottom:10px}
+.mainlib .ovl-list{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);line-height:2;
+    border:1px dashed var(--rule);padding:8px 11px;background:var(--bg);letter-spacing:.02em}
+.mainlib .ovl-f{margin-top:12px;font-size:11px;color:var(--faint);line-height:1.7}
+/* 类型标签 */
+.mainlib .kind{font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:1px 0;text-align:center;
+    border:1px solid var(--rule);color:var(--muted);background:#fff;width:46px;flex-shrink:0}
+.mainlib .kind.a{color:#2C5D4F;border-color:rgba(44,93,79,.28)}
+.mainlib .kind.b{color:#6B5A2E;border-color:rgba(107,90,46,.28)}
+.mainlib .kind.c{color:#4A4A6B;border-color:rgba(74,74,107,.28)}
+.mainlib .kind.d{color:#7A5230;border-color:rgba(122,82,48,.28)}
+.mainlib .kind.e{color:#3F5560;border-color:rgba(63,85,96,.28)}
+.mainlib .note{max-width:1320px;margin:0 auto;padding:22px 22px 44px;font-size:12.5px;color:var(--muted);
+    line-height:1.9}
+.mainlib .note b{color:var(--ink)}
+/* ============ 稿子第二段 <style>（导入 / 导出共用控件，40 条） ============ */
+/* 导出 = 结果头同一行右端的「导出 ▾」；导入 = 「要一批键」的输入处那个「导入名单」。
+     样式跟本页次级按钮一致，不做黑底主按钮；都不下载文件。 */
+.mainlib .xio{display:inline-flex;align-items:center;position:relative;white-space:nowrap;vertical-align:middle}
+.mainlib .xio-btn{font-family:var(--sans);font-size:11px;line-height:1.5;letter-spacing:.02em;
+    padding:3px 9px;cursor:pointer;border:1px solid #E4DFD5;background:#fff;color:#191816;
+    white-space:nowrap}
+.mainlib .xio-btn:hover{border-color:#191816}
+.mainlib .xio-btn.on{border-color:#191816;background:#F5F2EA}
+.mainlib .rhead > .xio, .mainlib .pthead > .xio, .mainlib .vh-r > .xio{margin-left:auto}
+.mainlib .rhead > .xio, .mainlib .pthead > .xio{justify-self:end;align-self:center}
+.mainlib .proj > .xio{flex:0 0 auto;margin-left:0}
+.mainlib .xio-pre{width:100%;font-family:var(--mono);font-size:9.5px;line-height:1.7;color:#9A948A;
+    letter-spacing:.02em;margin-top:5px}
+.mainlib .xio-mask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:900;background:transparent}
+.mainlib .xio-mask.dim{background:rgba(25,24,22,.06)}
+.mainlib .xio-menu{position:fixed;z-index:901;min-width:252px;background:#fff;border:1px solid #E4DFD5;
+    padding:3px 0;box-shadow:0 10px 26px rgba(25,24,22,.12)}
+.mainlib .xio-menu button{display:block;width:100%;text-align:left;font-family:var(--sans);font-size:12px;
+    color:#191816;background:none;border:none;padding:7px 13px;cursor:pointer;line-height:1.5}
+.mainlib .xio-menu button:hover{background:#F5F2EA}
+.mainlib .xio-dlg{position:fixed;z-index:902;width:404px;max-width:calc(100vw - 24px);background:#fff;
+    border:1px solid #E4DFD5;padding:15px 17px 13px;box-shadow:0 14px 40px rgba(25,24,22,.16)}
+.mainlib .xio-dlg h4{margin:0;font-size:13px;font-weight:600;letter-spacing:-.005em;color:#191816}
+.mainlib .xio-dlg .xio-sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:#9A948A;margin-top:3px}
+.mainlib .xio-dlg .xio-kv{margin-top:11px;font-size:11.5px;line-height:1.9;color:#3B3833}
+.mainlib .xio-dlg .xio-kv div{display:flex;gap:9px}
+.mainlib .xio-dlg .xio-kv i{font-style:normal;font-family:var(--mono);font-size:9.5px;color:#9A948A;
+    letter-spacing:.06em;min-width:46px;padding-top:2px;flex-shrink:0}
+.mainlib .xio-dlg .xio-kv b{font-family:var(--mono);font-weight:500;color:#191816}
+.mainlib .xio-dlg .xio-pin{margin-top:11px;padding:7px 9px;border:1px solid #EFEBE3;background:#FAF9F6;
+    font-family:var(--mono);font-size:10px;line-height:1.7;color:#3B3833;letter-spacing:.02em}
+.mainlib .xio-dlg .xio-pin b{font-weight:500;color:#191816}
+.mainlib .xio-dlg pre{margin:9px 0 0;padding:8px 9px;background:#FAF9F6;border:1px solid #EFEBE3;
+    font-family:var(--mono);font-size:10px;line-height:1.7;color:#3B3833;white-space:pre-wrap;
+    word-break:break-all}
+.mainlib .xio-dlg .xio-ent{display:flex;gap:10px;align-items:baseline;margin-top:11px}
+.mainlib .xio-dlg .xio-ent > span{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:#9A948A;
+    min-width:46px;flex-shrink:0}
+.mainlib .xio-dlg textarea{width:100%;height:112px;border:1px solid #E4DFD5;background:#FCFBF8;padding:6px 8px;
+    font-family:var(--mono);font-size:10.5px;line-height:1.8;color:#191816;resize:vertical;outline:none}
+.mainlib .xio-dlg textarea:focus{border-color:#191816;background:#fff}
+.mainlib .xio-dlg input[type=file]{font-family:var(--mono);font-size:10px;color:#3B3833;max-width:100%}
+.mainlib .xio-dlg .xio-line{font-family:var(--mono);font-size:10px;line-height:1.7;color:#9A948A;
+    letter-spacing:.02em;margin-top:9px}
+.mainlib .xio-dlg .xio-line b{color:#3B3833;font-weight:500}
+.mainlib .xio-dlg .xio-foot{display:flex;align-items:center;gap:8px;margin-top:13px;padding-top:11px;
+    border-top:1px solid #EFEBE3}
+.mainlib .xio-dlg .xio-hint{font-family:var(--mono);font-size:9px;color:#B3ACA0;margin-right:auto;
+    letter-spacing:.02em;line-height:1.6}
+.mainlib .xio-dlg .xio-b{font-family:var(--sans);font-size:11.5px;line-height:1.5;padding:4px 12px;
+    cursor:pointer;border:1px solid #E4DFD5;background:#fff;color:#191816;white-space:nowrap}
+.mainlib .xio-dlg .xio-b:hover{border-color:#191816}
+.mainlib .xio-dlg .xio-b.go{border-color:#191816}
+.mainlib .xio-dlg .xio-b[disabled]{opacity:.45;cursor:default;border-color:#E4DFD5}
+
+/* ============ 这一屏接管整页 ============
+   稿子是一张完整页面（body 背景 + 自己的 `.topbar`）。研究台外面还有一层全站
+   页头 / 页脚 / `main{max-width:1080px}`，那是别的屏的壳。这一屏要的是稿子的
+   那一整张，所以**用 `:has()` 判断**：`.mainlib` 一挂上，外面那层壳就收起来；
+   它被换掉（离开这一屏）时规则自动失效。**不靠 JS 挂/摘类**。
+
+   为什么不用 JS 加一个 body/html 类：`tests/js/dom_stub.js` 里
+   `window.addEventListener` 是**单槽**（`listeners.window[name] = handler`），
+   给 window 再挂一个 `hashchange` 会把 `app.js` 的 `route` 顶掉——实测后果是
+   加载本文件之后，除总库外的所有路由都渲染成空文本。`:has()` 没有这个副作用。 */
+html:has(.mainlib) body{background:#FAF9F6}
+html:has(.mainlib) body>header.topbar,
+html:has(.mainlib) body>footer.footer{display:none}
+html:has(.mainlib) main#app{max-width:none;margin:0;padding:0}
+

@@ -1,0 +1,27 @@
+{
+  "mainlib_global_header_heights": [
+    0
+  ],
+  "mainlib_topbar_text": "SENTIDB\n·\n总库\n·\n提交 #21\n·\n最后观测 2026-11-16\n去看我的区\nadmin\n库的管理\n普通用户\n管理员\n当前身份",
+  "visible_topbars": [
+    {
+      "cls": "topbar",
+      "h": 42,
+      "text": "SENTIDB · 库的管理 · 提交 #21 · 最后观测 2026-11-16 回总库 admin",
+      "parent": "shell"
+    }
+  ],
+  "admin_global_header_display": "none",
+  "admin_topbar_text": "SENTIDB · 库的管理 · 提交 #21 · 最后观测 2026-11-16 回总库 admin",
+  "admin_topbar_height": 42,
+  "admin_topbar_mark": "SENTIDB",
+  "admin_topbar_path": "·\n库的管理\n·\n提交 #21\n·\n最后观测 2026-11-16",
+  "admin_topbar_back_href": "#/mainlib",
+  "after_back_waited_ms": 500,
+  "after_back_url": "http://127.0.0.1:8081/#/mainlib",
+  "after_back_has_mainlib": true,
+  "after_back_global_header_display": "none",
+  "after_back_body_len": 1067,
+  "roundtrip_admin_ok": true,
+  "console_errors": []
+}

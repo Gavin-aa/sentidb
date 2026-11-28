@@ -1,0 +1,427 @@
+{
+  "real": [],
+  "layout": [
+    {
+      "group": "base",
+      "selector": ".phead",
+      "prop": "width",
+      "mockup": "1318px",
+      "impl": "1022px"
+    },
+    {
+      "group": "base",
+      "selector": ".phead .facts",
+      "prop": "width",
+      "mockup": "351.094px",
+      "impl": "437.656px"
+    },
+    {
+      "group": "base",
+      "selector": ".phead .upd",
+      "prop": "width",
+      "mockup": "85.9219px",
+      "impl": "66.5469px"
+    },
+    {
+      "group": "base",
+      "selector": ".phead .upd",
+      "prop": "margin",
+      "mockup": "0px 0px 0px 680.547px",
+      "impl": "0px 0px 0px 317.359px"
+    },
+    {
+      "group": "base",
+      "selector": ".phead .upd",
+      "prop": "marginLeft",
+      "mockup": "680.547px",
+      "impl": "317.359px"
+    },
+    {
+      "group": "base",
+      "selector": ".progress",
+      "prop": "width",
+      "mockup": "1318px",
+      "impl": "1022px"
+    },
+    {
+      "group": "base",
+      "selector": ".toolbar",
+      "prop": "width",
+      "mockup": "1318px",
+      "impl": "1022px"
+    },
+    {
+      "group": "base",
+      "selector": ".tright",
+      "prop": "margin",
+      "mockup": "0px 0px 0px 956.062px",
+      "impl": "0px 0px 0px 660.062px"
+    },
+    {
+      "group": "base",
+      "selector": ".tright",
+      "prop": "marginLeft",
+      "mockup": "956.062px",
+      "impl": "660.062px"
+    },
+    {
+      "group": "base",
+      "selector": ".qpanel",
+      "prop": "width",
+      "mockup": "1318px",
+      "impl": "1022px"
+    },
+    {
+      "group": "base",
+      "selector": ".qpanel",
+      "prop": "height",
+      "mockup": "282.562px",
+      "impl": "263.75px"
+    },
+    {
+      "group": "base",
+      "selector": ".qrow",
+      "prop": "width",
+      "mockup": "1274px",
+      "impl": "978px"
+    },
+    {
+      "group": "base",
+      "selector": ".qrow.mode",
+      "prop": "width",
+      "mockup": "1274px",
+      "impl": "978px"
+    },
+    {
+      "group": "base",
+      "selector": ".cnds",
+      "prop": "width",
+      "mockup": "1274px",
+      "impl": "978px"
+    },
+    {
+      "group": "base",
+      "selector": ".cnds",
+      "prop": "height",
+      "mockup": "73.3906px",
+      "impl": "54.5781px"
+    },
+    {
+      "group": "base",
+      "selector": ".addrow",
+      "prop": "width",
+      "mockup": "1274px",
+      "impl": "978px"
+    },
+    {
+      "group": "base",
+      "selector": ".qfoot",
+      "prop": "width",
+      "mockup": "1274px",
+      "impl": "978px"
+    },
+    {
+      "group": "base",
+      "selector": ".body",
+      "prop": "width",
+      "mockup": "1318px",
+      "impl": "1022px"
+    },
+    {
+      "group": "base",
+      "selector": ".body",
+      "prop": "height",
+      "mockup": "542.047px",
+      "impl": "760px"
+    },
+    {
+      "group": "base",
+      "selector": ".body",
+      "prop": "overflow",
+      "mockup": "hidden",
+      "impl": "visible"
+    },
+    {
+      "group": "base",
+      "selector": ".rail",
+      "prop": "height",
+      "mockup": "542.047px",
+      "impl": "760px"
+    },
+    {
+      "group": "base",
+      "selector": ".rail",
+      "prop": "maxHeight",
+      "mockup": "none",
+      "impl": "760px"
+    },
+    {
+      "group": "base",
+      "selector": ".res",
+      "prop": "width",
+      "mockup": "1122px",
+      "impl": "826px"
+    },
+    {
+      "group": "base",
+      "selector": ".res",
+      "prop": "height",
+      "mockup": "542.047px",
+      "impl": "760px"
+    },
+    {
+      "group": "base",
+      "selector": ".res",
+      "prop": "maxHeight",
+      "mockup": "none",
+      "impl": "760px"
+    },
+    {
+      "group": "base",
+      "selector": ".rhead.det",
+      "prop": "width",
+      "mockup": "1122px",
+      "impl": "826px"
+    },
+    {
+      "group": "base",
+      "selector": ".rhead.det",
+      "prop": "gridTemplateColumns",
+      "mockup": "16px 774.672px 190px 55.3281px",
+      "impl": "16px 478.672px 190px 55.3281px"
+    },
+    {
+      "group": "base",
+      "selector": ".row",
+      "prop": "width",
+      "mockup": "1122px",
+      "impl": "826px"
+    },
+    {
+      "group": "base",
+      "selector": ".row",
+      "prop": "gridTemplateColumns",
+      "mockup": "16px 1048px",
+      "impl": "16px 752px"
+    },
+    {
+      "group": "base",
+      "selector": ".row .t2",
+      "prop": "width",
+      "mockup": "1048px",
+      "impl": "752px"
+    },
+    {
+      "group": "base",
+      "selector": ".note",
+      "prop": "width",
+      "mockup": "1320px",
+      "impl": "1022px"
+    },
+    {
+      "group": "base",
+      "selector": ".note",
+      "prop": "margin",
+      "mockup": "0px 60px",
+      "impl": "0px"
+    },
+    {
+      "group": "base",
+      "selector": ".note",
+      "prop": "marginLeft",
+      "mockup": "60px",
+      "impl": "0px"
+    },
+    {
+      "group": "base",
+      "selector": ".note",
+      "prop": "minWidth",
+      "mockup": "0px",
+      "impl": "auto"
+    },
+    {
+      "group": "drawer",
+      "selector": ".drawer",
+      "prop": "height",
+      "mockup": "542.047px",
+      "impl": "760px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".drawer",
+      "prop": "display",
+      "mockup": "block",
+      "impl": "flex"
+    },
+    {
+      "group": "drawer",
+      "selector": ".drawer",
+      "prop": "maxWidth",
+      "mockup": "none",
+      "impl": "1440px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".drawer",
+      "prop": "maxHeight",
+      "mockup": "none",
+      "impl": "760px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".drawer",
+      "prop": "overflow",
+      "mockup": "auto",
+      "impl": "hidden auto"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-h",
+      "prop": "minWidth",
+      "mockup": "0px",
+      "impl": "auto"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-id",
+      "prop": "width",
+      "mockup": "45.0781px",
+      "impl": "56.3438px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-id",
+      "prop": "maxWidth",
+      "mockup": "none",
+      "impl": "118px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-id",
+      "prop": "minWidth",
+      "mockup": "auto",
+      "impl": "0px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-id",
+      "prop": "overflow",
+      "mockup": "visible",
+      "impl": "hidden"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-id",
+      "prop": "whiteSpace",
+      "mockup": "normal",
+      "impl": "nowrap"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-title",
+      "prop": "height",
+      "mockup": "21.75px",
+      "impl": "43.5px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-body .kv",
+      "prop": "height",
+      "mockup": "37.5px",
+      "impl": "157.5px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-body .kv .k",
+      "prop": "height",
+      "mockup": "18.5px",
+      "impl": "18px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-body .kv .v",
+      "prop": "height",
+      "mockup": "18.5px",
+      "impl": "18px"
+    },
+    {
+      "group": "drawer",
+      "selector": ".dr-ex",
+      "prop": "height",
+      "mockup": "65.625px",
+      "impl": "21.875px"
+    },
+    {
+      "group": "modal",
+      "selector": ".modal.add",
+      "prop": "maxWidth",
+      "mockup": "none",
+      "impl": "1416px"
+    },
+    {
+      "group": "modal",
+      "selector": ".m-h",
+      "prop": "height",
+      "mockup": "49.7969px",
+      "impl": "52.3906px"
+    },
+    {
+      "group": "modal",
+      "selector": ".addbody",
+      "prop": "height",
+      "mockup": "520.203px",
+      "impl": "517.609px"
+    },
+    {
+      "group": "modal",
+      "selector": ".addmain",
+      "prop": "height",
+      "mockup": "519.203px",
+      "impl": "516.609px"
+    },
+    {
+      "group": "modal",
+      "selector": ".addside",
+      "prop": "height",
+      "mockup": "519.203px",
+      "impl": "516.609px"
+    },
+    {
+      "group": "modal",
+      "selector": ".cart",
+      "prop": "height",
+      "mockup": "479.016px",
+      "impl": "476.422px"
+    },
+    {
+      "group": "modal",
+      "selector": ".frow",
+      "prop": "height",
+      "mockup": "27px",
+      "impl": "92px"
+    }
+  ],
+  "missing": [
+    "base:.band（实现没有）",
+    "base:.rfoot（稿子没有）",
+    "base:.empty（稿子没有）",
+    "base:.tip（实现没有）",
+    "drawer:.projd（稿子没有）",
+    "picker:.pk（稿子没有）",
+    "picker:.pk-h（稿子没有）",
+    "picker:.pk-q input（稿子没有）",
+    "picker:.pk-list（稿子没有）",
+    "picker:.pk-row（稿子没有）",
+    "picker:.pk-row .nm（稿子没有）",
+    "picker:.pk-row .tk（稿子没有）",
+    "picker:.pk-row .mt（稿子没有）",
+    "picker:.pk-row .en（稿子没有）",
+    "picker:.pk-foot（稿子没有）",
+    "cluster:.clwrap（稿子没有）",
+    "cluster:.clg（稿子没有）",
+    "cluster:.cl-face（稿子没有）",
+    "cluster:.cl-dot（稿子没有）",
+    "cluster:.cl-lab（稿子没有）",
+    "cluster:.clnote（稿子没有）"
+  ]
+}

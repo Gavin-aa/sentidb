@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentidb"
+version = "0.1.0"
+description = "社交平台研究数据库：多模型（行/图/向量）统一提交点的样本库"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.scripts]
+# 装好之后可以直接敲 `sentidb ...`；
+# 不用入口点也能跑（`python -m sentidb.cli`），这里只是少打字。
+# 研究台是它的子命令：`sentidb mm-ui --store … --app-db … --port 8080`。
+sentidb = "sentidb.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+# transformers 上界是刻意的：`.[embed]` 若不约束，pip 会把共享环境里的 transformers 升到 5.x，
+# 破坏同环境中的 chromadb / marker-pdf / magic-pdf（它们都要求 transformers<5）
+embed = ["sentence-transformers>=2.7", "transformers<5"]
+# C 批删旧线时移除了两个只为旧线存在的 extra：
+# * `demo`（matplotlib）：唯一的用户 `scripts/demo_2d_events.py` 已随旧线删除；
+# * `eval`（scikit-learn）：`scripts/eval_grid.py` / `eval_real_events.py` 已删除。
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "network: 需要下载模型权重（默认不跑；显式启用用 pytest -m network，或设 SENTIDB_TEST_BGE=1）",
+]
+# 默认**不跑联网测试**：`pip install -e ".[dev]"` 装不上模型权重，而这些测试会去
+# huggingface.co 下载，在没有外网/证书受限的机器上表现为"5 次重试后失败"，
+# 让 README 里 `python -m pytest` 这条命令在干净环境里是红的（实测 1 failed, 500 passed）。
+# 命令行给出的 -m 会覆盖这里的值，所以 `pytest -m network` 仍然能跑它们。
+addopts = "-m 'not network'"

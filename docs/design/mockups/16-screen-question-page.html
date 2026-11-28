@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentidb · 问题的完整页 · 一屏设计稿</title>
+<style>
+  :root{
+    --bg:#FAF9F6; --ink:#191816; --ink-2:#3B3833; --muted:#6E6A62; --faint:#9A948A;
+    --rule:#E4DFD5; --rule-soft:#EFEBE3; --panel:#F5F2EA;
+    --yes:#2C5D4F; --no:#8E3B2C; --sel:#F3F0E8;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg)}
+  body{color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+
+  .frame{max-width:1180px;margin:0 auto}
+  .frame + .frame{margin-top:36px}
+  .screentag{background:#191816;color:#FCFBF8;font-family:var(--mono);font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;padding:9px 20px;display:flex;gap:14px;
+    align-items:baseline}
+  .screentag b{font-weight:500}
+  .screentag span{color:#8F887C;letter-spacing:.04em;text-transform:none;font-size:11px}
+
+  .page{background:var(--bg);border:1px solid var(--rule);border-top:none}
+
+  /* 返回 */
+  .back{display:flex;align-items:center;gap:9px;padding:13px 30px;border-bottom:1px solid var(--rule);
+    font-size:12px;color:var(--muted);cursor:pointer}
+  .back .ar{font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .back:hover{color:var(--ink)}
+  .back:hover .ar{color:var(--ink)}
+
+  /* 名头 */
+  .pheader{border-bottom:1px solid var(--rule)}
+  .phead{display:flex;align-items:flex-start;gap:12px;padding:24px 30px 0}
+  .pname{margin:0;font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.012em;
+    display:flex;align-items:baseline;gap:10px}
+  .inst{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--yes);
+    border:1px solid rgba(44,93,79,.25);padding:0 4px;vertical-align:2px}
+  .pacts{margin-left:auto;display:flex;gap:8px}
+  .phandle{padding:6px 30px 18px;font-family:var(--mono);font-size:11.5px;color:var(--faint);
+    letter-spacing:.02em}
+  .phandle .ext{color:#B3ACA0}
+
+  .btn{font-family:var(--sans);font-size:12px;padding:6px 14px;border:1px solid var(--rule);
+    background:#fff;color:var(--ink);cursor:pointer;line-height:1.5}
+  .btn:hover{border-color:var(--ink)}
+  .btn.dark{background:var(--ink);color:#FCFBF8;border-color:var(--ink)}
+  .btn.dark:hover{background:#000}
+  .btn.more{width:32px;padding:6px 0;font-family:var(--mono);font-size:13px;color:var(--muted);
+    text-align:center;line-height:1.5}
+  .btn.more:hover{color:var(--ink)}
+
+  /* 三行标签栅格 */
+  .kv{display:grid;grid-template-columns:44px 1fr;gap:7px 16px;padding:16px 30px 18px;
+    border-bottom:1px solid var(--rule);font-size:13px}
+  .kv .k{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--faint);
+    padding-top:2px}
+  .kv .v{color:var(--ink-2);line-height:1.5}
+  .kv .v b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .kv .ann{color:var(--muted)}
+
+  /* 区内 / 库里 */
+  .pos{padding:16px 30px 18px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;
+    gap:4px;font-size:14px;color:var(--ink-2);line-height:1.6}
+  .pos b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .pos .range{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+  /* 页签 */
+  .tabs{display:flex;gap:32px;padding:0 30px;border-bottom:1px solid var(--rule)}
+  .tab{padding:13px 0 12px;font-size:13.5px;color:var(--muted);cursor:pointer;
+    border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
+  .tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+
+  /* 他说了什么 */
+  .pthead,.ptrow{display:grid;grid-template-columns:16px 1fr 110px 92px 76px;gap:14px;
+    align-items:center;padding:0 30px}
+  .pthead{height:33px;background:#FCFBF8;border-bottom:1px solid var(--rule);
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint)}
+  .pthead .e{text-align:right}
+  .pthead .c{text-align:center}
+  .ptrow{padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--rule-soft);cursor:pointer}
+  .ptrow:hover{background:#fff}
+  .ptable .ptrow:last-child{border-bottom:none}
+  .ptrow .ttl{font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap}
+  .ptrow .mt{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;
+    font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .ptrow .num{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);text-align:right;
+    font-variant-numeric:tabular-nums}
+
+  .kind{font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:1px 0;text-align:center;
+    border:1px solid var(--rule);color:var(--muted);background:#fff;width:46px;flex-shrink:0}
+  .kind.a{color:#2C5D4F;border-color:rgba(44,93,79,.28)}
+  .kind.b{color:#6B5A2E;border-color:rgba(107,90,46,.28)}
+  .cb{width:13px;height:13px;border:1px solid #C6BFB0;background:#fff;flex-shrink:0}
+  .ptrow:hover .cb{border-color:#9A948A}
+
+  .proj{display:flex;align-items:center;gap:16px;padding:13px 30px;border-top:1px solid var(--rule);
+    background:#FCFBF8}
+  .proj .t{font-size:12.5px;color:var(--muted)}
+  .proj .t b{font-family:var(--mono);font-weight:500;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .proj .btn{margin-left:auto}
+
+  /* 关系 */
+  .net{display:grid;grid-template-columns:1fr 1fr;padding:24px 30px 34px}
+  .netcol:first-child{padding-right:44px}
+  .netcol:last-child{border-left:1px solid var(--rule);padding-left:44px}
+  .neth{margin:0 0 3px;font-size:13.5px;font-weight:600;letter-spacing:-.005em}
+  .netsum{font-size:11.5px;color:var(--faint);margin-bottom:12px;line-height:1.6}
+  .netsum b{font-family:var(--mono);font-weight:500;color:var(--ink-2);
+    font-variant-numeric:tabular-nums}
+  .nrow{display:grid;grid-template-columns:1fr 118px 78px;gap:14px;align-items:baseline;
+    padding:9px 0;border-bottom:1px solid var(--rule-soft)}
+  .nrow:last-child{border-bottom:none}
+  .person{justify-self:start;font-size:13.5px;color:var(--ink);cursor:pointer;
+    border-bottom:1px solid transparent;padding-bottom:1px}
+  .person:hover{border-bottom-color:var(--ink)}
+  .nfans{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;
+    font-variant-numeric:tabular-nums}
+  .nst{font-family:var(--mono);font-size:10.5px;text-align:right;letter-spacing:.02em}
+  .nst.in{color:var(--ink)}
+  .nst.lib{color:var(--muted)}
+  .nst.none{color:var(--faint)}
+
+  /* 事件 · 空着 */
+  .empty{padding:104px 30px 116px;text-align:center}
+  .empty p{margin:0}
+  .empty .l1{font-size:14px;color:var(--no);margin-bottom:10px;letter-spacing:.01em}
+  .empty .l2{font-size:11.5px;color:rgba(142,59,44,.82);line-height:1.7}
+  .empty code{font-family:var(--mono);font-size:11px;background:rgba(142,59,44,.07);
+    padding:1px 5px;color:var(--no)}
+
+  /* 时间 */
+  .viz{padding:22px 30px 32px}
+  .vizhead{display:flex;align-items:baseline;margin-bottom:20px}
+  .vizcap{font-size:12.5px;color:var(--muted)}
+  .vizcap b{font-family:var(--mono);font-weight:500;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .legend{margin-left:auto;display:flex;gap:20px;font-size:11px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:8px;height:8px;display:inline-block}
+  .legend .lz{background:var(--ink)}
+  .legend .ll{background:#C0B8A8}
+  .plot{display:grid;grid-template-columns:repeat(96,1fr);align-items:end;height:150px;
+    border-bottom:1px solid var(--rule-soft)}
+  .bcol{display:flex;align-items:flex-end;justify-content:center}
+  .bar{width:5px;display:flex;flex-direction:column}
+  .bar i{display:block;width:100%}
+  .bar .lib{background:#C0B8A8}
+  .bar .zone{background:var(--ink)}
+  .axis{display:grid;grid-template-columns:repeat(8,1fr);margin-top:7px}
+  .axis span{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.04em}
+
+  .note{max-width:1180px;margin:0 auto;padding:28px 0 52px;font-size:12.5px;color:var(--muted);
+    line-height:1.9}
+  .note b{color:var(--ink)}
+  .note code{font-family:var(--mono);font-size:11px;background:#EFEBE2;padding:1px 5px}
+
+  /* 问题页 */
+  .pmeta{display:flex;align-items:center;gap:10px;padding:10px 30px 18px}
+  .pmeta .pacts{margin-left:auto}
+  .qid{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.02em}
+  .ik{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em;margin-right:4px}
+  .ptrow .au2{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 回答者 */
+  .ahead{padding:20px 30px 14px}
+  .ahead .l1{font-size:13.5px;color:var(--ink-2)}
+  .ahead .l2{font-size:11.5px;color:var(--faint);margin-top:3px}
+  .ahead b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .arow{display:grid;grid-template-columns:1fr 120px 120px 90px;gap:14px;align-items:baseline;
+    padding:11px 30px;border-bottom:1px solid var(--rule-soft)}
+  .arow.h{padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--rule);
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint)}
+  .arow .r{text-align:right}
+  .aname{justify-self:start;font-size:13.5px;color:var(--ink);cursor:pointer;
+    border-bottom:1px solid transparent;padding-bottom:1px}
+  .aname:hover{border-bottom-color:var(--ink)}
+  .afans{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;
+    font-variant-numeric:tabular-nums}
+  .alike{font-family:var(--mono);font-size:11px;color:var(--ink-2);text-align:right;
+    font-variant-numeric:tabular-nums}
+  .ast{font-family:var(--mono);font-size:10.5px;text-align:right;letter-spacing:.02em;color:var(--muted)}
+  .ast.in{color:var(--ink)}
+  .ast.none{color:var(--faint)}
+  .amore{padding:12px 30px 16px;font-family:var(--mono);font-size:10px;color:var(--faint)}
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <div class="screentag"><b>问题的完整页 · 回答</b><span>默认档 · 区内 8 条全列 · 79 条在库里等一个动作</span></div>
+  <div class="page">
+    <div class="back"><span class="ar">←</span>返回「内卷研究」</div>
+
+    <div class="pheader">
+      <div class="phead">
+        <h1 class="pname">如何看待「内卷」成为流行语？</h1>
+      </div>
+      <div class="pmeta">
+        <span class="kind d">问题</span>
+        <span class="qid">#123456789</span>
+        <div class="pacts">
+          <button class="btn">只看这个问题</button>
+          <button class="btn more">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kv">
+      <span class="k">提问于</span>
+      <span class="v"><b>2020-11-05</b></span>
+      <span class="k">观测</span>
+      <span class="v"><b>2026-11-08</b><span class="ann">（第 2 次提交）</span><span class="sep">·</span><span class="ik">抓取</span>问题页 + 回答首屏</span>
+    </div>
+
+    <div class="pos">
+      <div>你在区里收了它的 <b>8</b> 个回答 · <span class="range">2020-11 → 2021-07</span></div>
+      <div>在库里共 <b>87</b> 个回答</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab on">回答</div>
+      <div class="tab">回答者</div>
+      <div class="tab">时间</div>
+    </div>
+    <div class="ptable">
+      <div class="pthead">
+        <span></span><span>标题</span><span>作者</span>
+        <span class="e">时间</span><span class="e">赞</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">为什么年轻人越来越「卷」？</span>
+        <span class="au2">张三</span><span class="mt">2021-03</span><span class="num">1,204</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">绩点为王：一场没有退出机制的比赛</span>
+        <span class="au2">张三</span><span class="mt">2020-12</span><span class="num">614</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">内卷和躺平是一枚硬币吗</span>
+        <span class="au2">张三</span><span class="mt">2021-07</span><span class="num">288</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">努力为什么会通胀</span>
+        <span class="au2">李四</span><span class="mt">2021-01</span><span class="num">265</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">内卷不是竞争，是分配</span>
+        <span class="au2">王五</span><span class="mt">2020-11</span><span class="num">233</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">没有退出机制的比赛，怎么停下来</span>
+        <span class="au2">陈默</span><span class="mt">2021-05</span><span class="num">197</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">从「奋斗」到「内卷」，中间发生了什么</span>
+        <span class="au2">孙七</span><span class="mt">2021-02</span><span class="num">158</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">为什么越努力越焦虑</span>
+        <span class="au2">周八</span><span class="mt">2020-12</span><span class="num">96</span>
+      </div>
+    </div>
+
+    <div class="proj">
+      <span class="t">在库里还有 <b>79</b> 个回答不在你的区里</span>
+      <button class="btn dark">全部投影进来</button>
+    </div>
+  </div>
+</div>
+<div class="frame">
+  <div class="screentag"><b>问题的完整页 · 回答者</b><span>按赞排，不按谁答得多 · 87 回答 = 87 答主</span></div>
+  <div class="page">
+    <div class="back"><span class="ar">←</span>返回「内卷研究」</div>
+
+    <div class="pheader">
+      <div class="phead">
+        <h1 class="pname">如何看待「内卷」成为流行语？</h1>
+      </div>
+      <div class="pmeta">
+        <span class="kind d">问题</span>
+        <span class="qid">#123456789</span>
+        <div class="pacts">
+          <button class="btn">只看这个问题</button>
+          <button class="btn more">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kv">
+      <span class="k">提问于</span>
+      <span class="v"><b>2020-11-05</b></span>
+      <span class="k">观测</span>
+      <span class="v"><b>2026-11-08</b><span class="ann">（第 2 次提交）</span><span class="sep">·</span><span class="ik">抓取</span>问题页 + 回答首屏</span>
+    </div>
+
+    <div class="pos">
+      <div>你在区里收了它的 <b>8</b> 个回答 · <span class="range">2020-11 → 2021-07</span></div>
+      <div>在库里共 <b>87</b> 个回答</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab">回答</div>
+      <div class="tab on">回答者</div>
+      <div class="tab">时间</div>
+    </div>
+    <div class="ahead">
+      <div class="l1"><b>87</b> 个回答 · <b>87</b> 位答主</div>
+      <div class="l2">前 3 条回答合计占 <b>12%</b> 的赞</div>
+    </div>
+
+    <div class="alist">
+      <div class="arow h">
+        <span>答主</span><span class="r">粉丝</span><span class="r">他那条的赞</span><span class="r">状态</span>
+      </div>
+      <div class="arow">
+        <span class="aname">张三</span><span class="afans">1.2万</span>
+        <span class="alike">1,204</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">李四</span><span class="afans">2.6万</span>
+        <span class="alike">265</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">王五</span><span class="afans">5,200</span>
+        <span class="alike">233</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">陈默</span><span class="afans">5,100</span>
+        <span class="alike">197</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">孙七</span><span class="afans">2.6万</span>
+        <span class="alike">158</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">周八</span><span class="afans">3,470</span>
+        <span class="alike">96</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">沈知白</span><span class="afans">1,200</span>
+        <span class="alike">95</span><span class="ast lib">在库里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">陆晓涛</span><span class="afans">472</span>
+        <span class="alike">90</span><span class="ast none">没有记录</span>
+      </div>
+      <div class="amore">还有 79 位</div>
+    </div>
+  </div>
+</div>
+<div class="frame">
+  <div class="screentag"><b>问题的完整页 · 时间</b><span>87 条按月 · 区里 8 条深色、其余 79 条浅色</span></div>
+  <div class="page">
+    <div class="back"><span class="ar">←</span>返回「内卷研究」</div>
+
+    <div class="pheader">
+      <div class="phead">
+        <h1 class="pname">如何看待「内卷」成为流行语？</h1>
+      </div>
+      <div class="pmeta">
+        <span class="kind d">问题</span>
+        <span class="qid">#123456789</span>
+        <div class="pacts">
+          <button class="btn">只看这个问题</button>
+          <button class="btn more">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kv">
+      <span class="k">提问于</span>
+      <span class="v"><b>2020-11-05</b></span>
+      <span class="k">观测</span>
+      <span class="v"><b>2026-11-08</b><span class="ann">（第 2 次提交）</span><span class="sep">·</span><span class="ik">抓取</span>问题页 + 回答首屏</span>
+    </div>
+
+    <div class="pos">
+      <div>你在区里收了它的 <b>8</b> 个回答 · <span class="range">2020-11 → 2021-07</span></div>
+      <div>在库里共 <b>87</b> 个回答</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab">回答</div>
+      <div class="tab">回答者</div>
+      <div class="tab on">时间</div>
+    </div>
+    <div class="viz">
+      <div class="vizhead">
+        <div class="vizcap"><b>87</b> 条 · <b>2020-11</b> 起 · <b>2021-08</b> 之后没有新回答</div>
+        <div class="legend"><span><i class="lz"></i>区里 8 条</span><span><i class="ll"></i>库里 79 条</span></div>
+      </div>
+      <div class="plot">
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:66px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:103px"></i><i class="zone" style="height:19px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:94px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:75px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:122px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:94px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:66px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:56px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:28px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:38px"></i></div></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      </div>
+      <div class="axis"><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>问题没有提问者。</b>它只有编号、标题、提问时间、更新时间四个字段。这一页除了这四个，其余全是派生出来的：87 个回答是从回答那边数的，87 位答主也是，前 3 条占 12% 是拿赞算的。
+  <br><b>一个问题下，一个人只有一条回答。</b>所以「87 个回答」和「87 位答主」是同一个数；也正因为如此，「回答者」这一档按赞排，不按谁答得多排——那种头部集中度，只有在一个人能在多个问题下反复发言时才成立。
+  <br><b>79 不是一个遗憾，是一个动作。</b>区里 8 条、库里 87 条，差的那 79 条落在「全部投影进来」上，而不是落在一声叹气上。
+  <br><b>抽屉只读，页面可点。</b>答主的名字在这里可以点开——点开的是那个人的抽屉，不换页；抽屉里的人名则不可点。
+</div>
+
+</body>
+</html>

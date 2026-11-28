@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SentiDB · 研究台</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/screens/mainlib.css">
+  <link rel="stylesheet" href="/static/screens/workspace.css">
+  <link rel="stylesheet" href="/static/screens/reader.css">
+  <link rel="stylesheet" href="/static/screens/admin.css">
+  <!-- 全站反馈层：只含 #gbar 与 .fb-*，不覆盖任何屏选择器（docs/21 §3.4） -->
+  <link rel="stylesheet" href="/static/feedback.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">SentiDB<span class="brand-sub">研究台</span></div>
+    <div class="meta" id="meta">
+      <span class="meta-item"><span class="meta-key">store</span><span class="meta-val" id="meta-store">—</span></span>
+      <span class="meta-item"><span class="meta-key">head</span><span class="meta-val" id="meta-head">—</span></span>
+      <span class="meta-item"><span class="meta-key">身份</span><span class="meta-val" id="meta-who">—</span></span>
+    </div>
+    <nav class="nav">
+      <a href="#/" data-nav="landing">门口</a>
+      <a href="#/mainlib" data-nav="mainlib">总库</a>
+      <a href="#/workspace/main" data-nav="workspace">区</a>
+      <a href="#/admin" data-nav="admin">管理</a>
+      <button id="logout" class="link-button" hidden>登出</button>
+    </nav>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <footer class="footer">
+    <span id="footer-source">每个数字来自一次真实命令（`mm-* --json`）；页面本身不做任何查询。</span>
+  </footer>
+
+  <!-- 五个脚本都 `defer`：**按顺序执行，且都在 `DOMContentLoaded` 之前跑完**。
+       `app.js` 的首屏 `route()` 挂在 `DOMContentLoaded` 上，所以它一定看得见
+       下面四个屏文件注册的 `SCREENS`——不会再出现"`route()` 抢在屏脚本前面跑、
+       屏幕静默变回旧实现"这种赛跑（实测 1/8 的首屏因此变成旧式表单页）。
+       一屏一个文件（`screens/README.md` 写了接口）：谁也不必碰别人的 js/css。
+       **没有对应文件的路由不会回退到旧实现**：屏幕上会是明确的错误页。 -->
+  <!-- 反馈层必须在 app.js **之前**：否则首屏那次 /api/whoami 已发出、不会被计数（docs/21 §8.1-2） -->
+  <script defer src="/static/feedback.js"></script>
+  <script defer src="/static/app.js"></script>
+  <script defer src="/static/screens/xio.js"></script>
+  <script defer src="/static/screens/mainlib.js"></script>
+  <script defer src="/static/screens/workspace.js"></script>
+  <script defer src="/static/screens/reader.js"></script>
+  <script defer src="/static/screens/admin.js"></script>
+</body>
+</html>

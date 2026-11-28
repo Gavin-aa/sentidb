@@ -1,0 +1,238 @@
+{
+  "total": 46,
+  "passed": 46,
+  "failed": 0,
+  "console_errors": [],
+  "checks": [
+    {
+      "check": "导航恰好 5 项",
+      "ok": true,
+      "detail": "['守门1', '写库', '维护⚠ 6', '记账', '危险区']"
+    },
+    {
+      "check": "五组标签照稿子",
+      "ok": true,
+      "detail": "['守门1', '写库', '维护⚠ 6', '记账', '危险区']"
+    },
+    {
+      "check": "『审批』不是导航项",
+      "ok": true,
+      "detail": "['守门1', '写库', '维护⚠ 6', '记账', '危险区']"
+    },
+    {
+      "check": "rail-h 写『五组』",
+      "ok": true,
+      "detail": "五组"
+    },
+    {
+      "check": "危险区不是红的（稿子不加类）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "守门表 7 列",
+      "ok": true,
+      "detail": "['', '申请人', '申请的是哪一条', '进哪个区', '申请时间', '状态', '']"
+    },
+    {
+      "check": "列名照稿子",
+      "ok": true,
+      "detail": "['', '申请人', '申请的是哪一条', '进哪个区', '申请时间', '状态', '']"
+    },
+    {
+      "check": "四个筛选片",
+      "ok": true,
+      "detail": "['待批\\n1', '已批\\n0', '已拒\\n0', '失败\\n0']"
+    },
+    {
+      "check": "平台链接存在且是外链",
+      "ok": true,
+      "detail": "[['平台链接 ↗', 'https://www.zhihu.com/answer/990157047']]"
+    },
+    {
+      "check": "平台链接文案",
+      "ok": true,
+      "detail": "[['平台链接 ↗', 'https://www.zhihu.com/answer/990157047']]"
+    },
+    {
+      "check": "驳回弹层第 1 次打开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "取消后弹层关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "取消后能再点开（第 2 次）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "空理由被挡住（弹层还开着）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "空理由给了提示",
+      "ok": true,
+      "detail": "得写一句理由"
+    },
+    {
+      "check": "Esc 关弹层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "『全部通过』弹层打开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "『全部通过』取消后关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "『恢复』不是灰的",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "维护有 快照 / 恢复 两行",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "check": "恢复有 --from / --to 两个输入",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "check": "恢复有三个开关（force/no-rebuild/dry-run）",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "check": "恢复弹层第 1 次打开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "恢复取消后能再点开（第 2 次）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "记账三页签",
+      "ok": true,
+      "detail": "['审计', '配额', '账号']"
+    },
+    {
+      "check": "账号表 4 列（名字/角色/状态/动作）",
+      "ok": true,
+      "detail": "['名字', '角色', '状态', '']"
+    },
+    {
+      "check": "有『状态』列",
+      "ok": true,
+      "detail": "['名字', '角色', '状态', '']"
+    },
+    {
+      "check": "状态列有真读数",
+      "ok": true,
+      "detail": "['正常', '正常']"
+    },
+    {
+      "check": "每个账号两颗灰按钮（改角色 / 改口令）且都带原因",
+      "ok": true,
+      "detail": "[['改角色', 'B-13：`mm-account --role` 只配 `--add`（改角色还没有命令）'], ['改口令', 'mm-account --passwd 是交互式读口令的：页面替它填会把口令留在进程环境 / 日志里'], ['改角色', 'B-13：`mm-account --role` 只配 `--add`（改角色还没有命令）'], ['改口令', 'mm-account --passwd 是交互式读口令的：页面替它填会把口令留在进程环境 / 日志里']]"
+    },
+    {
+      "check": "未选对象时按钮是灰的",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "临时账号出现在危险区下拉里",
+      "ok": true,
+      "detail": "[['', '选一个账号 ▾'], ['1', 'admin（admin）'], ['7', 'tmp_gate_probe（user）'], ['', '选一个区 ▾'], ['ws_c862ef9c', '内卷研究（199 条）']]"
+    },
+    {
+      "check": "已选对象但没敲名字：按钮仍灰",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "名字不对时按钮仍灰",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "敲对名字（tmp_gate_probe）后按钮点亮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "危险区弹层打开（第三道门）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "危险区取消后关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "取消后名字还在、按钮仍可点",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "危险区取消后能再点开（第 2 次）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "危险区 Esc 关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "删除后出收条",
+      "ok": true,
+      "detail": "删除账号 tmp_gate_probe：完成（退出码 0）"
+    },
+    {
+      "check": "临时账号已从下拉里消失（等了 5000ms）",
+      "ok": true,
+      "detail": "['选一个账号 ▾', 'admin（admin）', '选一个区 ▾', '内卷研究（199 条）']"
+    },
+    {
+      "check": "删区：没敲名字时按钮灰",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "删区：敲对名字后按钮点亮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "删区弹层说的是『区』且声明读不回来",
+      "ok": true,
+      "detail": "删掉区 内卷研究。\n会物理删除成员行与区行，并清掉别人「当前区」的指针。没有墓碑，读不回来。"
+    },
+    {
+      "check": "删区弹层取消后关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "守门 listfoot 有文案",
+      "ok": true,
+      "detail": "这一类共 1 条 · 批准会先抓一次，抓不到就是失败，不记录原因"
+    }
+  ]
+}

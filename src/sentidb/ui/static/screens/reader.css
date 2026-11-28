@@ -1,0 +1,1338 @@
+/* reader 屏：内容抽屉 + 人的完整页 + 问题的完整页（D-04 的两级）。
+ *
+ * 规矩见 screens/README.md：
+ *   1. 只写这一屏的类；完整页的规则收在 `.reader-page` 下，抽屉收在 `.drawer` 下。
+ *   2. 不改 app.css 的公共变量 / 通用组件；这里只覆盖本屏自己的节点。
+ *   3. 稿子的类名原样保留：drawer / dr-h / dr-scroll / dr-foot / phead / qhead /
+ *      facts / tab / kv / ptrow / net / rel / q-a / kind / prose ……
+ *      （`.drawer` 与 app.css 里的旧实现同名，本文件在 app.css 之后加载，按稿子覆盖。）
+ */
+
+.reader-page,
+.drawer {
+  --r-bg: #FAF9F6;
+  --r-ink: #191816;
+  --r-ink-2: #3B3833;
+  --r-muted: #6E6A62;
+  --r-faint: #9A948A;
+  --r-rule: #E4DFD5;
+  --r-rule-soft: #EFEBE3;
+  --r-panel: #F5F2EA;
+  --r-yes: #2C5D4F;
+  --r-no: #8E3B2C;
+  --r-mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+  --r-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  color: var(--r-ink);
+  font-family: var(--r-sans);
+  font-size: 13.5px;
+  line-height: 1.6;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================================================ 完整页外壳 */
+
+.reader-page.page {
+  background: var(--r-bg);
+  border: 1px solid var(--r-rule);
+  border-radius: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.reader-page .back {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 30px;
+  border-bottom: 1px solid var(--r-rule);
+  font-size: 12px;
+  color: var(--r-muted);
+  cursor: pointer;
+}
+.reader-page .back .ar {
+  font-family: var(--r-mono);
+  font-size: 12px;
+  color: var(--r-faint);
+}
+.reader-page .back:hover { color: var(--r-ink); }
+.reader-page .back:hover .ar { color: var(--r-ink); }
+
+/* 名头 */
+.reader-page .pheader { border-bottom: 1px solid var(--r-rule); }
+.reader-page .phead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px 30px 0;
+}
+.reader-page .pname {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.012em;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reader-page .inst {
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  letter-spacing: .08em;
+  color: var(--r-yes);
+  border: 1px solid rgba(44, 93, 79, .25);
+  padding: 0 4px;
+  vertical-align: 2px;
+}
+.reader-page .pacts { margin-left: auto; display: flex; gap: 8px; }
+.reader-page .phandle {
+  padding: 6px 30px 18px;
+  font-family: var(--r-mono);
+  font-size: 11.5px;
+  color: var(--r-faint);
+  letter-spacing: .02em;
+  overflow-wrap: anywhere;
+}
+.reader-page .phandle .ext { color: #B3ACA0; }
+
+/* 标签栅格 */
+.reader-page .kv {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 7px 16px;
+  padding: 16px 30px 18px;
+  border-bottom: 1px solid var(--r-rule);
+  font-size: 13px;
+}
+.reader-page .kv .k {
+  font-family: var(--r-mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--r-faint);
+  padding-top: 2px;
+}
+.reader-page .kv .v { color: var(--r-ink-2); line-height: 1.5; }
+.reader-page .kv .v b {
+  font-family: var(--r-mono);
+  font-weight: 500;
+  color: var(--r-ink);
+  font-variant-numeric: tabular-nums;
+}
+.reader-page .kv .ann { color: var(--r-muted); }
+
+/* 区内 / 库里 */
+.reader-page .pos {
+  padding: 16px 30px 18px;
+  border-bottom: 1px solid var(--r-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--r-ink-2);
+  line-height: 1.6;
+}
+.reader-page .pos b {
+  font-family: var(--r-mono);
+  font-weight: 500;
+  color: var(--r-ink);
+  font-variant-numeric: tabular-nums;
+}
+.reader-page .pos .range {
+  font-family: var(--r-mono);
+  font-size: 12.5px;
+  color: var(--r-muted);
+  white-space: nowrap;
+}
+
+/* 页签 */
+.reader-page .tabs {
+  display: flex;
+  gap: 32px;
+  padding: 0 30px;
+  border-bottom: 1px solid var(--r-rule);
+}
+.reader-page .tab {
+  padding: 13px 0 12px;
+  font-size: 13.5px;
+  color: var(--r-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.reader-page .tab:hover { color: var(--r-ink); }
+.reader-page .tab.on {
+  color: var(--r-ink);
+  font-weight: 600;
+  border-bottom-color: var(--r-ink);
+}
+
+/* ================================================================ 表（他说了什么 / 回答） */
+
+.reader-page table.ptable {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  border-collapse: collapse;
+  background: transparent;
+  overflow: visible;
+}
+.reader-page .ptable thead,
+.reader-page .ptable tbody { display: block; }
+.reader-page .ptable th,
+.reader-page .ptable td {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+}
+.reader-page .ptable th { font-weight: inherit; }
+
+.reader-page .pthead,
+.reader-page .ptrow {
+  display: grid;
+  gap: 14px;
+  align-items: center;
+  padding-left: 30px;
+  padding-right: 30px;
+}
+.reader-page .pthead {
+  min-height: 33px;
+  background: #FCFBF8;
+  border-bottom: 1px solid var(--r-rule);
+  font-family: var(--r-mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--r-faint);
+}
+.reader-page .pthead .e { text-align: right; }
+.reader-page .pthead .c { text-align: center; }
+.reader-page .ptrow {
+  padding-top: 11px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--r-rule-soft);
+  cursor: pointer;
+}
+.reader-page .ptrow:hover { background: #fff; }
+/* 稿子 `.ptable .ptrow:last-child{border-bottom:none}`：最后一行不留线 */
+.reader-page .ptable .ptrow:last-child { border-bottom: none; }
+/* 公共 clickableRows 会给行加 `.row-link`，app.css 对它有暖色底；这里按稿子回到白。 */
+.reader-page tr.row-link:hover td { background: transparent; }
+.reader-page .ptable tbody tr:last-child { border-bottom: none; }
+.reader-page .ptrow td,
+.reader-page .pthead th { min-width: 0; }
+.reader-page .ptrow .ttl {
+  font-size: 13.5px;
+  color: var(--r-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+  display: block;
+}
+.reader-page .ptrow .mt {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  color: var(--r-faint);
+  text-align: right;
+  letter-spacing: .02em;
+}
+.reader-page .ptrow .num,
+.reader-page .ptrow .e {
+  font-family: var(--r-mono);
+  font-size: 11.5px;
+  color: var(--r-ink-2);
+  text-align: right;
+}
+.reader-page .ptrow .au2 {
+  font-size: 12px;
+  color: var(--r-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 人的「他说了什么」（`22` L81）：
+   勾选 / 类型 46 / 标题 / 时间 92 / 赞 76 / 导出（auto，XIO 挂在这一格）
+   ⚠️ `.person-page` 与 `.reader-page` 是**同一个元素**，必须写 `.reader-page.person-page`；
+   写成后代选择器永远匹配不到（栅格会退回单列，整行竖着叠）。 */
+.reader-page.person-page .pthead,
+.reader-page.person-page .ptrow { grid-template-columns: 16px 46px 1fr 92px 76px auto; }
+
+/* 问题页的「回答」（`23` L178 同结构，但第二列是标题、第三列是答主 110）：
+   勾选 / 标题 / 答主 110 / 时间 92 / 赞 76 / 导出（auto） */
+.reader-page.question-page .pthead,
+.reader-page.question-page .ptrow { grid-template-columns: 16px 1fr 110px 92px 76px auto; }
+.reader-page .q-a .ttl { font-size: 13.5px; }
+.reader-page .q-a .au2 { justify-self: start; }
+
+/* 类型章 */
+.reader-page .kind,
+.drawer .kind {
+  font-family: var(--r-mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  padding: 1px 0;
+  text-align: center;
+  border: 1px solid var(--r-rule);
+  color: var(--r-muted);
+  background: #fff;
+  width: 46px;
+  flex-shrink: 0;
+}
+.reader-page .kind.a,
+.drawer .kind.a { color: #2C5D4F; border-color: rgba(44, 93, 79, .28); }
+.reader-page .kind.b,
+.drawer .kind.b { color: #6B5A2E; border-color: rgba(107, 90, 46, .28); }
+.reader-page .kind.c,
+.drawer .kind.c { color: #4A4A6B; border-color: rgba(74, 74, 107, .28); }
+.reader-page .kind.d,
+.drawer .kind.d { color: #7A5230; border-color: rgba(122, 82, 48, .28); }
+
+.reader-page .cb {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #C6BFB0;
+  background: #fff;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.reader-page .ptrow:hover .cb { border-color: #9A948A; }
+/* 选中的这一格：不出现批量条（稿子在这一格也是「零变化」），只把这一格点亮。 */
+.reader-page .cb.on,
+.reader-page .cb[aria-checked="true"] {
+  background: #191816;
+  border-color: #191816;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+/* 底部投影条（本页没有写动作，只保留版式） */
+.reader-page .proj {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 30px;
+  border-top: 1px solid var(--r-rule);
+  background: #FCFBF8;
+}
+.reader-page .proj .t { font-size: 12.5px; color: var(--r-muted); }
+.reader-page .proj .t b {
+  font-family: var(--r-mono);
+  font-weight: 500;
+  color: var(--r-ink);
+  font-variant-numeric: tabular-nums;
+}
+.reader-page .proj .btn { margin-left: auto; }
+
+/* ================================================================ 关系（关注他的人 / 他关注的人） */
+
+/* 稿子 `22` L112-130：两栏等宽，左栏右内边距 44，右栏左边线 + 左内边距 44。 */
+.reader-page .net {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 24px 30px 34px;
+}
+.reader-page .netcol:first-child { padding-right: 44px; }
+.reader-page .netcol:last-child {
+  border-left: 1px solid var(--r-rule);
+  padding-left: 44px;
+}
+.reader-page .neth {
+  margin: 0 0 3px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+}
+.reader-page .netsum {
+  font-size: 11.5px;
+  color: var(--r-faint);
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+.reader-page .netsum b {
+  font-family: var(--r-mono);
+  font-weight: 500;
+  color: var(--r-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.reader-page .nrow {
+  display: grid;
+  grid-template-columns: 1fr 118px 78px;
+  gap: 14px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--r-rule-soft);
+}
+.reader-page .nrow:last-child { border-bottom: none; }
+.reader-page .person {
+  justify-self: start;
+  font-size: 13.5px;
+  color: var(--r-ink);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+  text-decoration: none;
+}
+.reader-page .person:hover { border-bottom-color: var(--r-ink); }
+.reader-page .nfans {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  color: var(--r-faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.reader-page .nst {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  text-align: right;
+  letter-spacing: .02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader-page .nst.in { color: var(--r-ink); }
+.reader-page .nst.lib { color: var(--r-muted); }
+.reader-page .nst.none { color: var(--r-faint); }
+
+/* ================================================================ 事件页签 */
+
+.reader-page .evlist { padding: 20px 30px 34px; }
+.reader-page .evrow {
+  display: grid;
+  grid-template-columns: 1fr 72px 1fr 84px;
+  gap: 14px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--r-rule-soft);
+  font-size: 13px;
+}
+.reader-page .evhead {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--r-rule);
+  font-family: var(--r-mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--r-faint);
+}
+.reader-page .evid {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  color: var(--r-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader-page .evv,
+.reader-page .evs {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  color: var(--r-faint);
+}
+.reader-page .evs { text-align: right; }
+
+/* 事件 · 空着 */
+.reader-page .empty { padding: 104px 30px 116px; text-align: center; }
+.reader-page .empty p { margin: 0; }
+.reader-page .empty .l1 {
+  font-size: 14px;
+  color: var(--r-no);
+  margin-bottom: 10px;
+  letter-spacing: .01em;
+}
+.reader-page .empty .l2 {
+  font-size: 11.5px;
+  color: rgba(142, 59, 44, .82);
+  line-height: 1.7;
+}
+.reader-page .empty code {
+  font-family: var(--r-mono);
+  font-size: 11px;
+  background: rgba(142, 59, 44, .07);
+  padding: 1px 5px;
+  color: var(--r-no);
+}
+
+/* ================================================================ 问题页 · 回答者 */
+
+/* 问题页 · 名头（`.qhead` 是问题页的头，结构沿用 `.phead`；字号与 `22` 一致，26/1.25） */
+.reader-page .qhead { align-items: baseline; }
+
+.reader-page .pmeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 30px 18px;
+}
+.reader-page .pmeta .pacts { margin-left: auto; }
+.reader-page .qid {
+  font-family: var(--r-mono);
+  font-size: 11px;
+  color: var(--r-faint);
+  letter-spacing: .02em;
+}
+.reader-page .ik {
+  font-family: var(--r-mono);
+  font-size: 10px;
+  color: var(--r-faint);
+  letter-spacing: .06em;
+  margin-right: 4px;
+}
+.reader-page .ahead { padding: 20px 30px 14px; }
+.reader-page .ahead .l1 { font-size: 13.5px; color: var(--r-ink-2); }
+.reader-page .ahead .l2 { font-size: 11.5px; color: var(--r-faint); margin-top: 3px; }
+.reader-page .ahead b {
+  font-family: var(--r-mono);
+  font-weight: 500;
+  color: var(--r-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* 稿子 `23` L178：人名 / 粉丝 120 / 赞 120 / 状态 90 */
+.reader-page .arow {
+  display: grid;
+  grid-template-columns: 1fr 120px 120px 90px;
+  gap: 14px;
+  align-items: baseline;
+  padding: 11px 30px;
+  border-bottom: 1px solid var(--r-rule-soft);
+}
+.reader-page .arow.h {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--r-rule);
+  font-family: var(--r-mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--r-faint);
+}
+.reader-page .arow .r { text-align: right; }
+.reader-page .aname {
+  justify-self: start;
+  font-size: 13.5px;
+  color: var(--r-ink);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.reader-page .aname:hover { border-bottom-color: var(--r-ink); }
+.reader-page .afans {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  color: var(--r-faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.reader-page .alike {
+  font-family: var(--r-mono);
+  font-size: 11px;
+  color: var(--r-ink-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.reader-page .ast {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  text-align: right;
+  letter-spacing: .02em;
+  color: var(--r-muted);
+}
+.reader-page .ast.in { color: var(--r-ink); }
+.reader-page .ast.none { color: var(--r-faint); }
+.reader-page .amore {
+  padding: 12px 30px 16px;
+  font-family: var(--r-mono);
+  font-size: 10px;
+  color: var(--r-faint);
+}
+
+/* ================================================================ 按钮 / 做不了的 */
+
+.reader-page .btn,
+.drawer .btn {
+  font-family: var(--r-sans);
+  font-size: 12px;
+  padding: 6px 14px;
+  border: 1px solid var(--r-rule);
+  background: #fff;
+  color: var(--r-ink);
+  cursor: pointer;
+  line-height: 1.5;
+  text-decoration: none;
+  display: inline-block;
+}
+.reader-page .btn:hover,
+.drawer .btn:hover { border-color: var(--r-ink); }
+.reader-page .btn.dark,
+.drawer .btn.dark { background: var(--r-ink); color: #FCFBF8; border-color: var(--r-ink); }
+.reader-page .btn.dark:hover,
+.drawer .btn.dark:hover { background: #000; }
+.reader-page .btn.lite,
+.drawer .btn.lite { background: #fff; color: var(--r-ink); border-color: var(--r-rule); }
+.reader-page .btn.lite:hover,
+.drawer .btn.lite:hover { border-color: var(--r-ink); }
+.reader-page .btn.ghost,
+.drawer .btn.ghost { background: #fff; color: var(--r-ink); border-color: var(--r-rule); }
+.reader-page .btn[disabled],
+.drawer .btn[disabled] {
+  background: var(--r-bg);
+  color: var(--r-faint);
+  border-color: var(--r-rule);
+  cursor: not-allowed;
+}
+.reader-page .btn.more,
+.drawer .btn.more {
+  width: 32px;
+  padding: 6px 0;
+  font-family: var(--r-mono);
+  font-size: 13px;
+  color: var(--r-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+.reader-page .btn.more:hover,
+.drawer .btn.more:hover { color: var(--r-ink); }
+
+.reader-page .reader-disabled,
+.drawer .reader-disabled {
+  margin: 18px 30px 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--r-rule);
+}
+.drawer .reader-disabled { margin: 14px 0 6px; }
+.reader-page .rd-h,
+.drawer .rd-h {
+  font-family: var(--r-mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--r-faint);
+  margin-bottom: 9px;
+}
+.disabled-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--r-rule-soft);
+}
+.disabled-note:last-child { border-bottom: none; }
+.disabled-note .btn { flex: 0 0 auto; }
+.disabled-note .dn-reason {
+  font-size: 11.5px;
+  color: var(--r-muted);
+  line-height: 1.65;
+  flex: 1 1 220px;
+}
+
+/* ================================================================ 内容抽屉（340 · 三段式） */
+
+/* 稿子 `12` L117：340 · 左边一条发丝线 · 白底 · 竖三段。**无圆角、无阴影、无过渡。**
+   （本实现以覆盖层挂载——四个屏共用这一颗抽屉，改成稿子的"挤占列表"会和其它三屏的
+   布局耦合；340 / 发丝线 / 三段 / 无圆角这些看得见的值一律照稿子。） */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  width: 340px;
+  max-width: 100vw;
+  z-index: 40;
+  padding: 0;
+  background: #fff;
+  border-left: 1px solid var(--r-rule);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 1 · 头部固定 */
+.drawer .dr-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--r-rule);
+  flex: 0 0 auto;
+  background: #fff;
+}
+/* 稿子 `12` L106-107：`.kind{width:34px;padding:1px 0}` —— 抽屉头这一颗是**定宽 34**，
+   和页面表格里的 46 不是同一个数（那一套在 `.reader-page .kind` 上）。 */
+.drawer .dr-h .kind { width: 34px; padding: 1px 0; }
+.drawer .dr-id {
+  font-family: var(--r-mono);
+  font-size: 10px;
+  color: var(--r-faint);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.drawer .dr-h .hr {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.drawer .dr-h .x {
+  color: var(--r-faint);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 3px;
+  background: none;
+  border: 0;
+  font-family: var(--r-sans);
+}
+.drawer .dr-h .x:hover { color: var(--r-ink); }
+
+/* 2 · 中间滚动：定高 + 可见细滚动条 */
+.drawer .dr-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #CBC3B2 #FCFBF8;
+  overscroll-behavior: contain;
+}
+.drawer .dr-scroll::-webkit-scrollbar { width: 9px; }
+.drawer .dr-scroll::-webkit-scrollbar-track {
+  background: #FCFBF8;
+  border-left: 1px solid #F0EBE1;
+}
+.drawer .dr-scroll::-webkit-scrollbar-thumb {
+  background: #CBC3B2;
+  border: 2px solid #FCFBF8;
+  min-height: 44px;
+}
+.drawer .dr-scroll::-webkit-scrollbar-thumb:hover { background: #B3AB99; }
+
+.drawer .dr-body { padding: 0 16px 20px; }
+.drawer .sec {
+  padding: 13px 0 12px;
+  border-bottom: 1px solid var(--r-rule-soft);
+}
+.drawer .sec.last { border-bottom: none; padding-bottom: 6px; }
+
+.drawer .cw-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0;
+  letter-spacing: -.005em;
+  color: var(--r-ink);
+}
+.drawer .cw-auth {
+  font-size: 12.5px;
+  color: var(--r-ink);
+  line-height: 1.5;
+  word-break: break-all;
+}
+.drawer .cw-auth .inst {
+  font-family: var(--r-mono);
+  font-size: 8.5px;
+  letter-spacing: .08em;
+  color: var(--r-yes);
+  border: 1px solid rgba(44, 93, 79, .25);
+  padding: 0 3px;
+  margin-left: 6px;
+  vertical-align: 1.5px;
+}
+.drawer .romark {
+  margin-top: 6px;
+  font-family: var(--r-mono);
+  font-size: 9px;
+  line-height: 1.7;
+  color: #B3ACA0;
+  letter-spacing: .02em;
+}
+
+/* 元数据：同一张标签栅格（发布 / 赞同 / 评论 / 事件 / 其余列） */
+.drawer .kv {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 6px 10px;
+  font-size: 11.5px;
+}
+.drawer .kv .k {
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  letter-spacing: .06em;
+  color: var(--r-faint);
+  padding-top: 2px;
+}
+.drawer .kv .v {
+  color: var(--r-ink-2);
+  line-height: 1.6;
+  word-break: break-word;
+}
+.drawer .kv .v b {
+  font-family: var(--r-mono);
+  font-weight: 500;
+  color: var(--r-ink);
+  font-variant-numeric: tabular-nums;
+}
+.drawer .kv .sep { margin: 0 5px; color: #CFC8BA; }
+.drawer .kv .nf { color: var(--r-faint); }
+.drawer .kv .ann { color: var(--r-muted); }
+
+.drawer .sub {
+  display: flex;
+  align-items: baseline;
+  margin: 0 0 8px;
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  color: var(--r-faint);
+}
+.drawer .sub i {
+  font-style: normal;
+  margin-left: auto;
+  font-size: 9px;
+  letter-spacing: .04em;
+  color: #B3ACA0;
+}
+
+/* 正文：340 宽 · 13px / 1.75 · 全文不截断 */
+.drawer .prose {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--r-ink-2);
+  letter-spacing: .01em;
+}
+.drawer .prose p { margin: 0 0 9px; }
+.drawer .prose p:last-child { margin-bottom: 0; }
+
+.drawer .dr-events { margin-top: 8px; }
+.drawer .dr-event {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  color: var(--r-ink-2);
+  margin: 3px 0;
+  word-break: break-all;
+}
+/* 一栏"我不显示内容、只告诉你它有多大"的说明（原始 HTML 那种）。
+   类名不叫 `.note`：稿子的 `.note` 是页脚批注（不上页面），同名会让尺子误判。 */
+.drawer .dr-note {
+  font-size: 11px;
+  color: var(--r-faint);
+  margin-top: 8px;
+  line-height: 1.7;
+}
+.drawer .dr-note.error { color: var(--r-no); }
+
+/* 3 · 底栏固定：唯一出口（容器）/ 只读说明（末梢） */
+.drawer .dr-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px 13px;
+  border-top: 1px solid var(--r-rule);
+  background: #fff;
+}
+.drawer .dr-foot .ro-note {
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  color: var(--r-faint);
+  line-height: 1.6;
+  margin-right: auto;
+  letter-spacing: .02em;
+}
+.drawer .dr-foot .btn:first-child:not(.ro-note) { margin-right: auto; }
+/* 底栏那行说明会很长（"移出没有落点：…"），让按钮定宽不折、说明自己换行。 */
+.drawer .dr-foot .btn { white-space: nowrap; flex: 0 0 auto; }
+.drawer .dr-foot .dr-note { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+
+  /* 一栏"我不显示内容、只告诉你它有多大"的说明（原始 HTML 那种）。 */
+  .dr-screen .kv .v.dim{color:var(--muted);font-style:italic}
+
+/* 底栏的危险动作（稿子 `12` L172-174）：`移出这个区` 是写关系，不是写内容 ⇒ 用 warn 色 */
+.drawer .dr-foot .btn.warn {
+  font-size: 11.5px;
+  padding: 6px 12px;
+  color: var(--r-no);
+  border-color: rgba(142, 59, 44, .38);
+  background: #FBF4F0;
+}
+.drawer .dr-foot .btn.warn:hover {
+  background: #F7ECE6;
+  border-color: var(--r-no);
+}
+
+/* ================================================================ 页宽（稿子 `.frame`） */
+
+/* 人页 / 问题页都在 `.frame{max-width:1180px;margin:0 auto}` 里（`22` L12 / `23` L12）。
+   抽屉那张稿子的 `.frame` 是 1320，**两者不是同一个数**，别串。 */
+.reader-page .frame {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* ================================================================ 时间页签 · 柱图（`22` L140-159） */
+
+/* 96 列 = 8 年 × 12 月；每列一条 5px 柱，区里深色压在库里浅色上面。 */
+.reader-page .viz { padding: 22px 30px 32px; }
+.reader-page .vizhead {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 20px;
+}
+.reader-page .vizcap { font-size: 12.5px; color: var(--r-muted); }
+.reader-page .vizcap b {
+  font-family: var(--r-mono);
+  font-weight: 500;
+  color: var(--r-ink);
+  font-variant-numeric: tabular-nums;
+}
+.reader-page .legend {
+  margin-left: auto;
+  display: flex;
+  gap: 20px;
+  font-size: 11px;
+  color: var(--r-muted);
+}
+.reader-page .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.reader-page .legend i { width: 8px; height: 8px; display: inline-block; }
+.reader-page .legend .lz { background: var(--r-ink); }
+.reader-page .legend .ll { background: #C0B8A8; }
+
+.reader-page .plot {
+  display: grid;
+  grid-template-columns: repeat(96, 1fr);
+  align-items: end;
+  height: 150px;
+  border-bottom: 1px solid var(--r-rule-soft);
+}
+.reader-page .bcol {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.reader-page .bar {
+  width: 5px;
+  display: flex;
+  flex-direction: column;
+}
+.reader-page .bar i { display: block; width: 100%; }
+.reader-page .bar .lib { background: #C0B8A8; }
+.reader-page .bar .zone { background: var(--r-ink); }
+
+.reader-page .axis {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin-top: 7px;
+}
+.reader-page .axis span {
+  font-family: var(--r-mono);
+  font-size: 9px;
+  color: var(--r-faint);
+  letter-spacing: .04em;
+}
+
+/* ================================================================ 导入 / 导出 · XIO（`22` L196-222）
+ *
+ * 稿子原话：一处定义、四处同一套（同一个类名、同一个菜单结构）。
+ * 导出 = 结果头同一行右端的「导出 ▾」；导入 = 「要一批键」的输入处那个「导入名单」。
+ * 样式跟本页次级按钮一致，**不做黑底主按钮**；**都不下载文件**。
+ * 这一段稿子用的是硬编码 hex（没用 var），照抄。
+ */
+
+.reader-page .xio,
+.drawer .xio {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.reader-page .xio-btn,
+.drawer .xio-btn {
+  font-family: var(--r-sans);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  padding: 3px 9px;
+  cursor: pointer;
+  border: 1px solid #E4DFD5;
+  background: #fff;
+  color: #191816;
+  white-space: nowrap;
+}
+.reader-page .xio-btn:hover,
+.drawer .xio-btn:hover { border-color: #191816; }
+.reader-page .xio-btn.on,
+.drawer .xio-btn.on { border-color: #191816; background: #F5F2EA; }
+
+/* 四个挂载位：结果头 / 人页表头 / 问题页表头 / 投影条 */
+.reader-page .rhead > .xio,
+.reader-page .pthead > .xio,
+.reader-page .vh-r > .xio { margin-left: auto; }
+.reader-page .rhead > .xio,
+.reader-page .pthead > .xio { justify-self: end; align-self: center; }
+.reader-page .proj > .xio { flex: 0 0 auto; margin-left: 0; }
+
+.reader-page .xio-pre {
+  width: 100%;
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  line-height: 1.7;
+  color: #9A948A;
+  letter-spacing: .02em;
+  margin-top: 5px;
+}
+
+.reader-page .xio-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  background: transparent;
+}
+.reader-page .xio-mask.dim { background: rgba(25, 24, 22, .06); }
+
+.reader-page .xio-menu {
+  position: fixed;
+  z-index: 901;
+  min-width: 252px;
+  background: #fff;
+  border: 1px solid #E4DFD5;
+  padding: 3px 0;
+  box-shadow: 0 10px 26px rgba(25, 24, 22, .12);
+}
+.reader-page .xio-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--r-sans);
+  font-size: 12px;
+  color: #191816;
+  background: none;
+  border: none;
+  padding: 7px 13px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.reader-page .xio-menu button:hover { background: #F5F2EA; }
+
+.reader-page .xio-dlg {
+  position: fixed;
+  z-index: 902;
+  width: 404px;
+  max-width: calc(100vw - 24px);
+  background: #fff;
+  border: 1px solid #E4DFD5;
+  padding: 15px 17px 13px;
+  box-shadow: 0 14px 40px rgba(25, 24, 22, .16);
+}
+.reader-page .xio-dlg h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  color: #191816;
+}
+.reader-page .xio-dlg .xio-sub {
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #9A948A;
+  margin-top: 3px;
+}
+.reader-page .xio-dlg .xio-kv {
+  margin-top: 11px;
+  font-size: 11.5px;
+  line-height: 1.9;
+  color: #3B3833;
+}
+.reader-page .xio-dlg .xio-kv div { display: flex; gap: 9px; }
+.reader-page .xio-dlg .xio-kv i {
+  font-style: normal;
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  color: #9A948A;
+  letter-spacing: .06em;
+  min-width: 46px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+.reader-page .xio-dlg .xio-kv b {
+  font-family: var(--r-mono);
+  font-weight: 500;
+  color: #191816;
+}
+.reader-page .xio-dlg .xio-pin {
+  margin-top: 11px;
+  padding: 7px 9px;
+  border: 1px solid #EFEBE3;
+  background: #FAF9F6;
+  font-family: var(--r-mono);
+  font-size: 10px;
+  line-height: 1.7;
+  color: #3B3833;
+  letter-spacing: .02em;
+}
+.reader-page .xio-dlg .xio-pin b { font-weight: 500; color: #191816; }
+.reader-page .xio-dlg pre {
+  margin: 9px 0 0;
+  padding: 8px 9px;
+  background: #FAF9F6;
+  border: 1px solid #EFEBE3;
+  font-family: var(--r-mono);
+  font-size: 10px;
+  line-height: 1.7;
+  color: #3B3833;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.reader-page .xio-dlg .xio-ent {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-top: 11px;
+}
+.reader-page .xio-dlg .xio-ent > span {
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  letter-spacing: .06em;
+  color: #9A948A;
+  min-width: 46px;
+  flex-shrink: 0;
+}
+.reader-page .xio-dlg textarea {
+  width: 100%;
+  height: 112px;
+  border: 1px solid #E4DFD5;
+  background: #FCFBF8;
+  padding: 6px 8px;
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  line-height: 1.8;
+  color: #191816;
+  resize: vertical;
+  outline: none;
+}
+.reader-page .xio-dlg textarea:focus { border-color: #191816; background: #fff; }
+.reader-page .xio-dlg input[type=file] {
+  font-family: var(--r-mono);
+  font-size: 10px;
+  color: #3B3833;
+  max-width: 100%;
+}
+.reader-page .xio-dlg .xio-line {
+  font-family: var(--r-mono);
+  font-size: 10px;
+  line-height: 1.7;
+  color: #9A948A;
+  letter-spacing: .02em;
+  margin-top: 9px;
+}
+.reader-page .xio-dlg .xio-line b { color: #3B3833; font-weight: 500; }
+.reader-page .xio-dlg .xio-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid #EFEBE3;
+}
+.reader-page .xio-dlg .xio-hint {
+  font-family: var(--r-mono);
+  font-size: 9px;
+  color: #B3ACA0;
+  margin-right: auto;
+  letter-spacing: .02em;
+  line-height: 1.6;
+}
+.reader-page .xio-dlg .xio-b {
+  font-family: var(--r-sans);
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 4px 12px;
+  cursor: pointer;
+  border: 1px solid #E4DFD5;
+  background: #fff;
+  color: #191816;
+  white-space: nowrap;
+}
+.reader-page .xio-dlg .xio-b:hover { border-color: #191816; }
+.reader-page .xio-dlg .xio-b.go { border-color: #191816; }
+.reader-page .xio-dlg .xio-b[disabled] {
+  opacity: .45;
+  cursor: default;
+  border-color: #E4DFD5;
+}
+
+/* ── 抽屉 ·「这一版是怎么来的」（`mm-version`：列值 + 与上一版的差异）─────────
+   与上面那几格（观测 / 版本 / 出处）同一套标签栅格；这一节只负责把**一版的全部
+   列值**与**逐列差异**摊开。切换版本的那一排按钮用 `.dv-v`，选中态 `.on`。 */
+.drawer .dr-version { padding-bottom: 14px; }
+.drawer .dr-version .dv-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 9px;
+}
+.drawer .dr-version .dv-v {
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  padding: 2px 7px;
+  border: 1px solid var(--r-rule);
+  background: #fff;
+  color: var(--r-ink-2);
+  cursor: pointer;
+}
+.drawer .dr-version .dv-v:hover { border-color: var(--r-ink); color: var(--r-ink); }
+.drawer .dr-version .dv-v.on {
+  border-color: var(--r-ink);
+  background: #F5F2EA;
+  color: var(--r-ink);
+}
+.drawer .dr-version .dv-body { font-size: 11.5px; }
+.drawer .dr-version .dv-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 5px;
+  color: var(--r-ink);
+}
+.drawer .dr-version .dv-head b {
+  font-family: var(--r-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+.drawer .dr-version .dv-at {
+  font-family: var(--r-mono);
+  font-size: 9px;
+  color: var(--r-muted);
+  letter-spacing: .02em;
+}
+.drawer .dr-version .dv-tag {
+  font-family: var(--r-mono);
+  font-size: 8.5px;
+  letter-spacing: .08em;
+  padding: 0 4px;
+  border: 1px solid var(--r-rule);
+  color: var(--r-muted);
+}
+.drawer .dr-version .dv-state {
+  margin: 0 0 7px;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.drawer .dr-version .dv-state.ok { color: var(--r-muted); }
+.drawer .dr-version .dv-state.dead { color: var(--r-no); }
+.drawer .dr-version .dv-count {
+  margin: 0 0 5px;
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  letter-spacing: .04em;
+  color: var(--r-faint);
+}
+.drawer .dr-version .dv-none {
+  margin: 0 0 7px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--r-muted);
+}
+.drawer .dr-version .dv-rows {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 5px;
+}
+.drawer .dr-version .dv-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 8px;
+  word-break: break-word;
+}
+.drawer .dr-version .dv-k {
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  letter-spacing: .04em;
+  color: var(--r-faint);
+  padding-top: 1px;
+}
+.drawer .dr-version .dv-change { color: var(--r-ink-2); line-height: 1.55; }
+.drawer .dr-version .dv-old { color: var(--r-no); text-decoration: line-through; }
+.drawer .dr-version .dv-new { color: var(--r-ink); }
+.drawer .dr-version .dv-word { color: var(--r-muted); }
+.drawer .dr-version .dv-hint {
+  margin: 0 0 8px;
+  font-family: var(--r-mono);
+  font-size: 8.5px;
+  letter-spacing: .02em;
+  color: #B3ACA0;
+}
+.drawer .dr-version .dv-colwrap {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--r-rule-soft);
+}
+.drawer .dr-version .dv-colh {
+  margin: 0 0 6px;
+  font-family: var(--r-mono);
+  font-size: 9px;
+  letter-spacing: .06em;
+  color: var(--r-faint);
+}
+.drawer .dr-version .dv-cols {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 5px 8px;
+  font-size: 11px;
+}
+.drawer .dr-version .dv-col { display: contents; }
+.drawer .dr-version .dv-cell { word-break: break-word; }
+.drawer .dr-version .dv-empty { color: var(--r-faint); }
+.drawer .dr-version .dv-long summary {
+  cursor: pointer;
+  font-family: var(--r-mono);
+  font-size: 9px;
+  color: var(--r-muted);
+}
+.drawer .dr-version .dv-long pre {
+  margin: 4px 0 0;
+  max-height: 220px;
+  overflow: auto;
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--r-ink-2);
+}
+.drawer .dr-version .dv-loading {
+  margin: 0;
+  font-family: var(--r-mono);
+  font-size: 9.5px;
+  color: var(--r-faint);
+}

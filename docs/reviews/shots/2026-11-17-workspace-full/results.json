@@ -1,0 +1,279 @@
+{
+  "results": [
+    {
+      "block": "页头",
+      "name": "切换区 ▾（开/关/开）",
+      "ok": true,
+      "evidence": "开 → 关（#ws-zones 的个数 0）",
+      "note": ""
+    },
+    {
+      "block": "页头",
+      "name": "检查更新",
+      "ok": true,
+      "evidence": "动作有反应（回执：无）",
+      "note": ""
+    },
+    {
+      "block": "工具栏",
+      "name": "查（收起/展开）",
+      "ok": true,
+      "evidence": "变了 / 回到第一拍",
+      "note": ""
+    },
+    {
+      "block": "工具栏",
+      "name": "视图·分布",
+      "ok": false,
+      "evidence": "点一下生效 / **再点一下又变了（单选被做成开关）**",
+      "note": ""
+    },
+    {
+      "block": "工具栏",
+      "name": "视图·时间",
+      "ok": true,
+      "evidence": "点一下生效 / 再点一下不动",
+      "note": ""
+    },
+    {
+      "block": "工具栏",
+      "name": "视图·关系",
+      "ok": true,
+      "evidence": "点一下生效 / 再点一下不动",
+      "note": ""
+    },
+    {
+      "block": "工具栏",
+      "name": "视图·表",
+      "ok": true,
+      "evidence": "已在这一档（无变化） / 再点一下不动",
+      "note": ""
+    },
+    {
+      "block": "查·模式",
+      "name": "人",
+      "ok": true,
+      "evidence": "点一下生效 / 再点一下不动",
+      "note": ""
+    },
+    {
+      "block": "查·类",
+      "name": "文章",
+      "ok": false,
+      "evidence": "变了 / **没回到第一拍** · q@33: …'b36d&limit=50&kind=answer&sort=-created_at' → …'b36d&limit=50&kind=article&sort=-created_at' ‖ qcount@3: …'命中 684 条' → …'命中 794 条' ‖ res@45: …'ted_at ▾ 赞同 加入 导出 ▾ 回答 持有茅台10年以上，它的年收益率是可以达到10%的。 手握柔荑 · 2026-10-01 · 赞 61 · 评 2' → …'ted_at ▾ 赞同 加入 导出 ▾ 文章 （这一行没有正文） 孤奕 · 2026-10-03 文章 （这一行没有正文） 孤奕 · 2026-10-02 文章'",
+      "note": ""
+    },
+    {
+      "block": "查·类",
+      "name": "想法",
+      "ok": false,
+      "evidence": "变了 / **没回到第一拍** · q@32: …'cb36d&limit=50&kind=article&sort=-created_at' → …'cb36d&limit=50&kind=pin&sort=-created_at' ‖ qcount@3: …'命中 794 条' → …'命中 1,331 条' ‖ res@45: …'ted_at ▾ 赞同 加入 导出 ▾ 文章 （这一行没有正文） 孤奕 · 2026-10-03 文章 （这一行没有正文） 孤奕 · 2026-10-02 文章' → …'ted_at ▾ 赞同 加入 导出 ▾ 想法 学习笔记，记录感悟思考。关于擅长的事情或者是天赋的事情的一些思考。<br>1、他为什么对这篇内容吸引了呢？他这条昨'",
+      "note": ""
+    },
+    {
+      "block": "查·类",
+      "name": "问题",
+      "ok": false,
+      "evidence": "变了 / **没回到第一拍** · q@32: …'cb36d&limit=50&kind=pin&sort=-created_at' → …'cb36d&limit=50&kind=question&sort=-created_at' ‖ qcount@3: …'命中 1,331 条' → …'命中 628 条' ‖ res@45: …'ted_at ▾ 赞同 加入 导出 ▾ 想法 学习笔记，记录感悟思考。关于擅长的事情或者是天赋的事情的一些思考。<br>1、他为什么对这篇内容吸引了呢？他这条昨' → …'ted_at ▾ 赞同 加入 导出 ▾ 问题 （这一行没有正文） undefine · 2026-09-30 问题 （这一行没有正文） undefine · 2'",
+      "note": ""
+    },
+    {
+      "block": "查·类",
+      "name": "评论",
+      "ok": false,
+      "evidence": "变了 / **没回到第一拍** · q@32: …'cb36d&limit=50&kind=question&sort=-created_at' → …'cb36d&limit=50&kind=comment&sort=-created_at' ‖ qcount@3: …'命中 628 条' → …'命中 329 条' ‖ res@45: …'ted_at ▾ 赞同 加入 导出 ▾ 问题 （这一行没有正文） undefine · 2026-09-30 问题 （这一行没有正文） undefine · 2' → …'ted_at ▾ 赞同 加入 导出 ▾ 评论 利兹与青鸟好[赞同] Future战士韭留美 · 2026-10-02 评论 西医治病就像盲人摸象 zol146 '",
+      "note": ""
+    },
+    {
+      "block": "查·类",
+      "name": "用户",
+      "ok": false,
+      "evidence": "变了 / **没回到第一拍** · q@32: …'cb36d&limit=50&kind=comment&sort=-created_at' → …'cb36d&limit=50&kind=user' ‖ qcount@3: …'命中 329 条' → …'命中 10,144 条' ‖ res@45: …'ted_at ▾ 赞同 加入 导出 ▾ 评论 利兹与青鸟好[赞同] Future战士韭留美 · 2026-10-02 评论 西医治病就像盲人摸象 zol146 ' → …'ted_at ▾ 赞同 加入 导出 ▾ 用户 nnbzz @nnbzz-75 用户 小虾汉斯 @xiao-xia-yi-si 用户 知乎用户章 @95-71-4'",
+      "note": ""
+    },
+    {
+      "block": "查·条件",
+      "name": "+ 字段条件",
+      "ok": true,
+      "evidence": "动作有反应（回执：无）",
+      "note": ""
+    },
+    {
+      "block": "查·条件",
+      "name": "+ 关系条件",
+      "ok": true,
+      "evidence": "动作有反应（回执：无）",
+      "note": ""
+    },
+    {
+      "block": "查·条件",
+      "name": "+ 语义条件",
+      "ok": true,
+      "evidence": "动作有反应（回执：无）",
+      "note": ""
+    },
+    {
+      "block": "查·条件",
+      "name": "+ 或组",
+      "ok": true,
+      "evidence": "动作有反应；控件用完即收起（稿子同款）· 回执：无",
+      "note": ""
+    },
+    {
+      "block": "查·条件",
+      "name": "⊕ 混合模板",
+      "ok": true,
+      "evidence": "动作有反应；控件用完即收起（稿子同款）· 回执：无",
+      "note": ""
+    },
+    {
+      "block": "查·算",
+      "name": "按 作者",
+      "ok": true,
+      "evidence": "变了 / 回到第一拍",
+      "note": ""
+    },
+    {
+      "block": "查·算",
+      "name": "聚类",
+      "ok": true,
+      "evidence": "变了 / 回到第一拍",
+      "note": ""
+    },
+    {
+      "block": "查·算",
+      "name": "按 月分桶",
+      "ok": true,
+      "evidence": "变了 / 回到第一拍",
+      "note": ""
+    },
+    {
+      "block": "查·命令",
+      "name": "看这条件等于什么命令",
+      "ok": true,
+      "evidence": "变了 / 回到第一拍",
+      "note": ""
+    },
+    {
+      "block": "查·Foot",
+      "name": "应用",
+      "ok": true,
+      "evidence": "没有未应用的变化（应用本就没反应） · 回执：无",
+      "note": ""
+    },
+    {
+      "block": "左栏",
+      "name": "类·文章（分面）",
+      "ok": false,
+      "evidence": "变了 / **没回到第一拍** · q@32: …'cb36d&limit=50&kind=user' → …'cb36d&limit=50&kind=article&sort=-created_at' ‖ qcount@3: …'命中 10,144 条' → …'命中 794 条' ‖ res@45: …'ted_at ▾ 赞同 加入 导出 ▾ 用户 nnbzz @nnbzz-75 用户 小虾汉斯 @xiao-xia-yi-si 用户 知乎用户章 @95-71-4' → …'ted_at ▾ 赞同 加入 导出 ▾ 文章 （这一行没有正文） 顺其自然 · 2016-11-21 文章 （这一行没有正文） 柳如婳 · 2017-03-09'",
+      "note": ""
+    },
+    {
+      "block": "左栏",
+      "name": "年份 2023",
+      "ok": false,
+      "evidence": "变了 / **没回到第一拍** · res@58: …'入 导出 ▾ 文章 （这一行没有正文） 顺其自然 · 2016-11-21 文章 （这一行没有正文） 柳如婳 · 2017-03-09 文章 （这一行没有正文）' → …'入 导出 ▾ 文章 （这一行没有正文） 孤奕 · 2026-10-03 文章 （这一行没有正文） 孤奕 · 2026-10-02 文章 （这一行没有正文） 孤奕'",
+      "note": ""
+    },
+    {
+      "block": "左栏",
+      "name": "作者（第一位）",
+      "ok": false,
+      "evidence": "脚本异常：Page.evaluate: SyntaxError: Invalid or unexpected token",
+      "note": ""
+    },
+    {
+      "block": "结果",
+      "name": "排序·赞同",
+      "ok": true,
+      "evidence": "点一下换档 / 再点一下翻方向",
+      "note": ""
+    },
+    {
+      "block": "结果",
+      "name": "排序·加入",
+      "ok": true,
+      "evidence": "点一下换档 / 再点一下翻方向",
+      "note": ""
+    },
+    {
+      "block": "结果",
+      "name": "导出 ▾",
+      "ok": true,
+      "evidence": "开 → 关（.xio-menu 的个数 0）",
+      "note": ""
+    },
+    {
+      "block": "结果",
+      "name": "行·选中方框",
+      "ok": true,
+      "evidence": "变了 / 回到第一拍",
+      "note": ""
+    },
+    {
+      "block": "结果",
+      "name": "行·点开抽屉",
+      "ok": true,
+      "evidence": "开 → 关（#ws-drawer 的个数 0）",
+      "note": ""
+    },
+    {
+      "block": "批量",
+      "name": "加进区 ▾",
+      "ok": false,
+      "evidence": "找不到这个控件：.batch .btn:has-text('加进区') · 屏面：mode=内容 rows=50 ppl=0 qpanel=查什么 内容 人 查哪些类 回答 文章 想法 问题 评论 用户 还没有条件，命中就是整个区。 + 字段条件 + 关系条件",
+      "note": ""
+    },
+    {
+      "block": "批量",
+      "name": "命名（灰·有 reason）",
+      "ok": false,
+      "evidence": "找不到这个控件：.batch .btn:has-text('命名') · 屏面：mode=内容 rows=50 ppl=0 qpanel=查什么 内容 人 查哪些类 回答 文章 想法 问题 评论 用户 还没有条件，命中就是整个区。 + 字段条件 + 关系条件",
+      "note": ""
+    },
+    {
+      "block": "批量",
+      "name": "导出（灰·有 reason）",
+      "ok": false,
+      "evidence": "找不到这个控件：.batch .btn:has-text('导出') · 屏面：mode=内容 rows=50 ppl=0 qpanel=查什么 内容 人 查哪些类 回答 文章 想法 问题 评论 用户 还没有条件，命中就是整个区。 + 字段条件 + 关系条件",
+      "note": ""
+    },
+    {
+      "block": "抽屉",
+      "name": "移出这个区",
+      "ok": false,
+      "evidence": "找不到这个控件：#ws-drawer .dr-act .btn:has-text('移出这个区') · 屏面：mode=内容 rows=50 ppl=0 qpanel=查什么 内容 人 查哪些类 回答 文章 想法 问题 评论 用户 还没有条件，命中就是整个区。 + 字段条件 + 关系条件",
+      "note": ""
+    },
+    {
+      "block": "抽屉",
+      "name": "加进另一个区 ▾",
+      "ok": false,
+      "evidence": "找不到这个控件：#ws-drawer .dr-act .btn:has-text('加进另一个区') · 屏面：mode=内容 rows=50 ppl=0 qpanel=查什么 内容 人 查哪些类 回答 文章 想法 问题 评论 用户 还没有条件，命中就是整个区。 + 字段条件 + 关系条件",
+      "note": ""
+    },
+    {
+      "block": "加东西",
+      "name": "+ 加东西",
+      "ok": true,
+      "evidence": "开 → 关（#modalhost 的个数 0）",
+      "note": ""
+    },
+    {
+      "block": "全局",
+      "name": "全程无 JS 报错",
+      "ok": true,
+      "evidence": "0 条",
+      "note": ""
+    },
+    {
+      "block": "全局",
+      "name": "全程 /api/workspace 无非 200",
+      "ok": true,
+      "evidence": "0 条",
+      "note": ""
+    }
+  ],
+  "pass": 25,
+  "fail": 14
+}

@@ -1,0 +1,504 @@
+/* admin 屏（库的管理）—— 稿子：docs/design/mockups/24-screen-admin-v3.html
+
+   规矩见 screens/README.md：
+   1. **类名照抄稿子**，不另发明一套：adminrail / navlist / navitem / rail-h / rail-foot /
+      run-t / run-meta / pulse / vhead / filters / fw / batchbar / gatebatch / tbl / kind /
+      st / stnote / listfoot / blk / blkh / rowin / rd3 / rd / concl / readings / tabs /
+      tab / tabcap / actsline / danger / drow / dlab / dinput / dhit / dacts / receipt /
+      rcline / batchcard / bc-h / bc-r / bc-f / path / done / acct / pgo / plink；
+   2. 每条规则都收在 `.admin-screen` 下：稿子的 `.btn` / `.tbl` / `.note` / `.mono`
+      这些词 app.css 里也有（`.panel .row` / `.note` / `.cell`）。**类名保留语义、
+      作用域挂屏根**，既不漏到别的屏，也不改 `app.css`（规则 2）；
+   3. 稿子的 `:root` 变量在这里**同名**重挂在 `.admin-screen` 上——与 `mainlib.css`
+      一致，不覆盖公共变量。
+
+   ## 没有照抄的两处（结构之外）
+   * 稿子的 `.topbar`（提交号 / 最后观测）：页面外面已经有全站页头，而且 D-100 说
+     界面上不出现版本号 ⇒ 这一屏不画第二个顶栏，版本号也不出现。
+   * 稿子的 `.ovl` 弹层：这一屏的确认是「第一次点变『再点一次确认』、第二次才发」
+     （总纲：无 alert / confirm），**不用 modal**，所以那组规则不抄。 */
+.admin-screen {
+  --bg: #FAF9F6;
+  --ink: #191816;
+  --ink-2: #3B3833;
+  --muted: #6E6A62;
+  --faint: #9A948A;
+  --rule: #E4DFD5;
+  --rule-soft: #EFEBE3;
+  --panel: #F5F2EA;
+  --line2: #E8E2D6;
+  --yes: #2C5D4F;
+  --no: #8E3B2C;
+  --sel: #EDE8DC;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+}
+.admin-screen * { box-sizing: border-box; }
+.admin-screen [hidden] { display: none !important; }
+.admin-screen input[type=checkbox] { accent-color: #191816; width: 12px; height: 12px;
+  margin: 0; cursor: pointer; }
+
+/* 稿子把 `.shell` 钉在 100vh 的 flex 列里；这里是真页面（外面还有全站页头页脚），
+   改成正常流 + 每一栏自己的滚动容器。结构不变，只是高度不再写死。 */
+.admin-screen .shell { max-width: 1320px; margin: 0 auto; background: var(--bg);
+  border-left: 1px solid var(--rule); border-right: 1px solid var(--rule);
+  display: flex; flex-direction: column; min-height: 0; }
+
+/* 主体 */
+.admin-screen .body { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; }
+
+/* 稿子的左栏是**整列通高**的：`.body` 是 flex、`.adminrail` 默认 stretch，
+   所以 `#FCFBF8` 的底与右边那条发丝线一直画到内容底部，`.rail-foot` 用
+   `margin-top:auto` 压在末尾（「进行中」「最近批次」在左下角）。
+   上一版加过 `align-self:flex-start` 让它变矮了——与稿子不符，已去掉。 */
+.admin-screen .adminrail { width: 212px; flex: 0 0 auto; border-right: 1px solid var(--rule);
+  background: #FCFBF8; }
+.admin-screen .navlist { display: flex; flex-direction: column; min-height: 100%;
+  padding: 14px 0 0; }
+.admin-screen .rail-h { font-family: var(--mono); font-size: 9px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--faint); padding: 0 15px 7px; }
+.admin-screen .navitem { display: flex; align-items: center; gap: 8px; padding: 6px 15px;
+  font-size: 12.5px; color: var(--ink-2); cursor: pointer; border-left: 2px solid transparent;
+  user-select: none; }
+.admin-screen .navitem:hover { background: #fff; color: var(--ink); }
+.admin-screen .navitem.on { background: var(--sel); color: var(--ink); border-left-color: var(--ink); }
+.admin-screen .nn { font-family: var(--mono); font-size: 10px; color: var(--faint);
+  margin-left: auto; font-variant-numeric: tabular-nums; }
+.admin-screen .nn.red { color: var(--no); background: rgba(142,59,44,.055);
+  border: 1px solid rgba(142,59,44,.18); padding: 0 5px; font-size: 9.5px;
+  letter-spacing: .02em; line-height: 1.6; }
+.admin-screen .navitem.on .nn { color: var(--ink); }
+.admin-screen .rail-foot { margin-top: auto; border-top: 1px solid var(--rule);
+  padding: 11px 15px 16px; background: #FCFBF8; }
+.admin-screen .rail-foot .rail-h { padding: 0 0 6px; }
+.admin-screen .rail-sep { height: 1px; background: var(--rule-soft); margin: 10px 0 9px; }
+.admin-screen .run-empty { font-size: 11px; color: var(--faint); }
+.admin-screen .run-t { font-size: 12px; color: var(--ink); display: flex;
+  align-items: center; gap: 6px; }
+.admin-screen .run-meta { font-family: var(--mono); font-size: 9.5px; color: var(--faint);
+  letter-spacing: .02em; line-height: 1.7; margin-top: 1px; }
+.admin-screen .pulse { display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--yes); flex-shrink: 0; animation: admin-pulse 1.9s ease-in-out infinite; }
+@keyframes admin-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+
+.admin-screen .adminmain { flex: 1; min-width: 0; background: var(--bg);
+  display: flex; flex-direction: column; }
+.admin-screen .pane { padding: 22px 30px 26px; max-width: 960px; flex: 0 0 auto; }
+
+/* 视图头 */
+.admin-screen .vhead { display: flex; align-items: flex-start; gap: 14px;
+  padding: 0 0 13px; border-bottom: 1px solid var(--rule); }
+.admin-screen .vhead h1 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.4;
+  letter-spacing: -.005em; }
+.admin-screen .vhead p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted);
+  line-height: 1.7; }
+.admin-screen .vhead-r { margin-left: auto; flex-shrink: 0; display: flex;
+  align-items: center; gap: 8px; }
+
+/* 按钮 */
+.admin-screen .btn { font-family: var(--sans); font-size: 12px; padding: 5px 13px;
+  cursor: pointer; border: 1px solid var(--ink); background: #fff; color: var(--ink);
+  line-height: 1.5; white-space: nowrap; }
+.admin-screen .btn:hover { background: var(--bg); }
+.admin-screen .btn.dark { background: var(--ink); color: #FCFBF8; }
+.admin-screen .btn.dark:hover { background: #000; }
+.admin-screen .btn.lite { border-color: var(--rule); color: var(--ink-2); }
+.admin-screen .btn.lite:hover { border-color: var(--ink); background: #fff; color: var(--ink); }
+.admin-screen .btn.sm { font-size: 11px; padding: 3px 9px; }
+.admin-screen .btn.no { border-color: rgba(142,59,44,.4); color: var(--no); background: #fff; }
+.admin-screen .btn.no:hover { border-color: var(--no); background: rgba(142,59,44,.045); }
+.admin-screen .btn[disabled] { opacity: .42; cursor: not-allowed; border-color: var(--rule);
+  background: #fff; color: var(--faint); }
+.admin-screen .btn[disabled]:hover { background: #fff; border-color: var(--rule); }
+.admin-screen .btn.dark[disabled] { background: #fff; color: var(--faint);
+  border-color: var(--rule); }
+/* 二次确认的"已上膛"态：同一个按钮变成红的、文案变成「再点一次确认：…」 */
+.admin-screen .btn.armed { background: var(--no); border-color: var(--no); color: #fff; }
+.admin-screen .btn.armed:hover { background: #7A2F22; border-color: #7A2F22; }
+
+.admin-screen .mono { font-family: var(--mono); letter-spacing: .02em; }
+.admin-screen .dim { color: var(--faint); }
+.admin-screen .mnote { font-size: 10.5px; color: var(--faint); line-height: 1.7; }
+.admin-screen .mnote.wide { margin-top: 10px; }
+.admin-screen .warnline { font-size: 11.5px; color: var(--no); line-height: 1.7; }
+
+/* 守门 · 筛选 */
+.admin-screen .filters { display: flex; align-items: baseline; gap: 20px;
+  padding: 11px 0 9px; border-bottom: 1px solid var(--rule-soft); flex-wrap: wrap; }
+.admin-screen .fw { display: flex; align-items: baseline; gap: 6px; font-size: 11.5px;
+  color: var(--muted); cursor: pointer; border-bottom: 1px solid transparent;
+  padding-bottom: 1px; }
+.admin-screen .fw b { font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+  color: var(--ink-2); }
+.admin-screen .fw:hover { color: var(--ink); }
+.admin-screen .fw.on { color: var(--ink); border-bottom-color: var(--ink); }
+.admin-screen .fw.on b { color: var(--ink); }
+.admin-screen .filters .fr { margin-left: auto; font-family: var(--mono); font-size: 9.5px;
+  color: var(--faint); letter-spacing: .02em; }
+.admin-screen .filters .passall { margin-left: 14px; }
+.admin-screen .gatebatch { margin-top: 11px; border: 1px solid var(--rule);
+  border-left: 2px solid var(--yes); background: #fff; padding: 6px 10px;
+  font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); line-height: 1.8;
+  letter-spacing: .01em; }
+
+.admin-screen .batchbar { display: flex; align-items: center; gap: 10px;
+  background: var(--sel); border: 1px solid var(--rule); padding: 6px 10px; margin-top: 9px;
+  font-size: 11.5px; color: var(--ink-2); flex-wrap: wrap; }
+.admin-screen .batchbar b { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+.admin-screen .batchbar .bx { margin-left: auto; color: var(--faint); cursor: pointer;
+  font-size: 11px; }
+.admin-screen .batchbar .bx:hover { color: var(--ink); }
+
+/* 表 */
+.admin-screen .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.admin-screen .tbl th { font-family: var(--mono); font-size: 9px; letter-spacing: .11em;
+  color: var(--faint); font-weight: 400; text-align: left; padding: 7px 12px 6px 0;
+  border-bottom: 1px solid var(--rule); white-space: nowrap; text-transform: uppercase; }
+.admin-screen .tbl td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top; color: var(--ink-2); }
+.admin-screen .tbl tr:hover td { background: #fff; }
+.admin-screen .tbl th:last-child, .admin-screen .tbl td:last-child { padding-right: 0; }
+.admin-screen .tbl td.c, .admin-screen .tbl th.c { text-align: center; }
+.admin-screen .tbl .nowrap { white-space: nowrap; }
+.admin-screen .tbl td.who { color: var(--ink); font-size: 12.5px; white-space: nowrap; }
+.admin-screen .tbl td.acts { text-align: right; white-space: nowrap; }
+.admin-screen .tbl td.ws { font-size: 11.5px; color: var(--ink-2); }
+.admin-screen .tbl td.tm { font-family: var(--mono); font-size: 9.5px; color: var(--faint);
+  white-space: nowrap; letter-spacing: .02em; padding-top: 10px; }
+.admin-screen .ttl { font-size: 12.5px; color: var(--ink); line-height: 1.5; }
+.admin-screen .rid { font-family: var(--mono); font-size: 9.5px; color: var(--faint);
+  letter-spacing: .02em; margin-top: 1px; }
+
+.admin-screen .kind { display: inline-block; font-family: var(--mono); font-size: 9px;
+  letter-spacing: .06em; text-align: center; border: 1px solid var(--rule);
+  color: var(--muted); background: #fff; width: 36px; line-height: 1.55;
+  vertical-align: 1px; margin-right: 7px; }
+.admin-screen .kind.a { color: #2C5D4F; border-color: rgba(44,93,79,.28); }
+.admin-screen .kind.b { color: #6B5A2E; border-color: rgba(107,90,46,.28); }
+.admin-screen .kind.c { color: #4A4A6B; border-color: rgba(74,74,107,.28); }
+.admin-screen .kind.d { color: #7A5230; border-color: rgba(122,82,48,.28); }
+.admin-screen .kind.e { color: #3F5560; border-color: rgba(63,85,96,.28); }
+
+.admin-screen .st { font-family: var(--mono); font-size: 10px; letter-spacing: .04em;
+  white-space: nowrap; }
+.admin-screen .st.pending { color: var(--muted); }
+.admin-screen .st.approved { color: var(--yes); }
+.admin-screen .st.rejected { color: var(--ink-2); }
+.admin-screen .st.failed { color: var(--no); }
+.admin-screen .st.busy { color: var(--muted); }
+/* `interrupted` 与 `failed` **不是同一件事**（前者是叫停/硬杀/崩溃）：颜色也就不能同一个 */
+.admin-screen .st.interrupted { color: #7A2F22; }
+.admin-screen .stnote { font-size: 9.5px; color: var(--faint); line-height: 1.55;
+  margin-top: 2px; font-family: var(--mono); letter-spacing: .01em;
+  white-space: normal; max-width: 170px; }
+
+.admin-screen .listfoot { padding: 10px 0 0; font-family: var(--mono); font-size: 9.5px;
+  color: var(--faint); letter-spacing: .02em; }
+
+/* 扩库 · 表单（备份目标目录 / 恢复源目录用同一套 .frow） */
+.admin-screen .form { border-top: 1px solid var(--rule); margin-top: 2px; }
+.admin-screen .frow { display: grid; grid-template-columns: 66px 1fr; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--rule-soft); }
+.admin-screen .flab { font-size: 11px; color: var(--muted); padding-top: 6px;
+  letter-spacing: .04em; }
+.admin-screen .fval { min-width: 0; }
+.admin-screen .fhint { font-family: var(--mono); font-size: 9.5px; color: var(--faint);
+  letter-spacing: .02em; margin-top: 4px; }
+.admin-screen .in { width: 100%; border: 1px solid var(--rule); background: #fff;
+  padding: 5px 9px; font-family: var(--sans); font-size: 12px; color: var(--ink);
+  outline: none; line-height: 1.5; }
+.admin-screen .in:focus { border-color: var(--ink); }
+.admin-screen .in.m { font-family: var(--mono); font-size: 11.5px; }
+.admin-screen .ck-in { display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+  color: var(--ink-2); white-space: nowrap; }
+
+.admin-screen .receipt { margin-top: 16px; border: 1px solid var(--rule); background: #fff;
+  padding: 11px 13px; max-width: 640px; }
+.admin-screen .receipt .rc-h { font-size: 12.5px; font-weight: 600; color: var(--ink);
+  margin-bottom: 3px; }
+.admin-screen .receipt .rc-row { font-size: 11.5px; color: var(--ink-2); line-height: 1.85;
+  display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.admin-screen .receipt .rc-k { font-family: var(--mono); font-size: 9px; letter-spacing: .08em;
+  color: var(--faint); min-width: 26px; }
+.admin-screen .receipt .rc-f { font-size: 10.5px; color: var(--faint); margin-top: 6px;
+  line-height: 1.7; }
+.admin-screen .rcline { margin-top: 12px; border: 1px solid var(--rule);
+  border-left: 2px solid var(--yes); background: #fff; padding: 7px 10px; font-size: 11.5px;
+  color: var(--ink-2); line-height: 1.7; }
+
+/* 维护 */
+.admin-screen .blk { padding: 18px 0 20px; border-bottom: 1px solid var(--rule); }
+.admin-screen .blk:last-child { border-bottom: none; }
+.admin-screen .blkh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 11px; }
+.admin-screen .blkh b { font-family: var(--mono); font-size: 10px; letter-spacing: .15em;
+  color: var(--ink); font-weight: 500; }
+.admin-screen .blkh span { margin-left: auto; font-family: var(--mono); font-size: 9.5px;
+  color: #B3ACA0; letter-spacing: .02em; }
+.admin-screen .rowin { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.admin-screen .rd3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  margin-top: 14px; border-top: 1px solid var(--rule-soft); }
+.admin-screen .rd { padding: 10px 14px 2px 0; min-width: 0; }
+.admin-screen .rd .rl { display: block; font-size: 10px; color: var(--muted);
+  letter-spacing: .04em; }
+.admin-screen .rd b { display: block; font-family: var(--mono); font-weight: 500;
+  font-size: 14.5px; color: var(--ink); line-height: 1.5; }
+.admin-screen .rd .rs { font-family: var(--mono); font-size: 9.5px; color: var(--faint);
+  letter-spacing: .02em; }
+.admin-screen .concl { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--rule-soft);
+  font-size: 11.5px; color: var(--ink-2); }
+.admin-screen .done { font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+  letter-spacing: .02em; margin-top: 10px; }
+.admin-screen .done em { font-style: normal; color: var(--faint); }
+.admin-screen .path { font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+  letter-spacing: .02em; word-break: break-all; }
+.admin-screen .readings { margin-top: 4px; padding: 16px 0 0; border-top: 1px solid var(--rule);
+  font-family: var(--mono); font-size: 10px; color: var(--faint); letter-spacing: .02em;
+  line-height: 1.9; }
+.admin-screen .readings b { font-weight: 500; color: var(--ink-2); }
+.admin-screen .readings .s { color: #CFC8BA; margin: 0 5px; }
+
+/* 记账 · 页签 / 配额 */
+.admin-screen .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--rule);
+  margin: 2px 0 0; }
+.admin-screen .tab { padding: 8px 0 7px; font-size: 12.5px; color: var(--muted);
+  cursor: pointer; border-bottom: 1px solid transparent; margin-bottom: -1px; }
+.admin-screen .tab:hover { color: var(--ink); }
+.admin-screen .tab.on { color: var(--ink); border-bottom-color: var(--ink); }
+.admin-screen .tabcap { display: flex; align-items: baseline; gap: 10px;
+  padding: 12px 0 4px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+.admin-screen .tabcap .t-mono { font-family: var(--mono); font-size: 10px; color: var(--faint);
+  letter-spacing: .02em; }
+.admin-screen .quota td.book { font-family: var(--mono); font-size: 10px; color: var(--ink-2); }
+.admin-screen .state { font-family: var(--mono); font-size: 10px; color: var(--ink-2); }
+.admin-screen .state.off { color: var(--faint); }
+.admin-screen .actsline { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* 改盘 / 危险区 */
+.admin-screen .danger .blkh b { color: var(--no); }
+.admin-screen .drow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 9px; }
+.admin-screen .dlab { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em;
+  color: var(--faint); min-width: 34px; }
+.admin-screen .dinput { width: 280px; }
+.admin-screen .dhit { margin: 4px 0 10px; border: 1px dashed var(--rule); background: #FCFBF8;
+  padding: 8px 11px; font-size: 11.5px; color: var(--ink-2); line-height: 1.75;
+  max-width: 620px; }
+.admin-screen .dhit.miss { color: var(--faint); }
+.admin-screen .dhit .hk { font-family: var(--mono); font-size: 10px; color: var(--faint);
+  letter-spacing: .02em; }
+.admin-screen .dhit .ht { color: var(--ink); font-size: 12px; }
+.admin-screen .dacts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-screen .sel { border: 1px solid var(--rule); background: #fff; padding: 4px 6px;
+  font-family: var(--sans); font-size: 12px; color: var(--ink); cursor: pointer;
+  outline: none; max-width: 280px; }
+.admin-screen .sel:hover { border-color: var(--ink); }
+.admin-screen .sel:focus { border-color: var(--ink); }
+.admin-screen pre.pk { margin: 6px 0 0; white-space: pre-wrap; }
+/* 「危险区」在稿子里就是**普通 navitem**（`navHTML` 不加额外类）：
+   稿子把"红"留给危险区**块内**的 `.danger .blkh b` / `.warnline` / `.btn.no`，
+   导航那一格不红。上一版把它画成红的，与稿子不符，已按稿子改回。 */
+
+/* 写库 · 批次 / 采集 */
+.admin-screen .sec-h { display: flex; align-items: center; gap: 9px; margin: 18px 0 8px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; color: var(--faint); }
+.admin-screen .sec-h .n { color: var(--ink); font-size: 10px; }
+.admin-screen .sec-h .ln { flex: 1; height: 1px; background: var(--rule-soft); }
+.admin-screen .srcrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 8px; }
+.admin-screen .srcrow .mnote { margin-left: 2px; }
+.admin-screen .pgo { margin-left: auto; font-family: var(--mono); font-size: 9.5px;
+  color: var(--muted); cursor: pointer; letter-spacing: .02em;
+  border-bottom: 1px solid var(--rule); }
+.admin-screen .pgo:hover { color: var(--ink); border-bottom-color: var(--ink); }
+.admin-screen .psum { display: flex; align-items: baseline; font-size: 12px; color: var(--ink-2);
+  margin: 12px 0 6px; }
+.admin-screen .psum b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+.admin-screen .psum .s { color: #CFC8BA; margin: 0 6px; }
+.admin-screen .fate { font-family: var(--mono); font-size: 9.5px; letter-spacing: .05em;
+  padding: 0 5px; border: 1px solid var(--rule); background: #fff; white-space: nowrap; }
+.admin-screen .fate.ok { color: var(--yes); border-color: rgba(44,93,79,.3); }
+.admin-screen .fate.lib { color: var(--ink-2); border-color: var(--rule); }
+.admin-screen .fate.bad { color: var(--no); border-color: rgba(142,59,44,.3); }
+.admin-screen .batchcard { border: 1px solid var(--rule); background: #fff;
+  padding: 11px 13px; margin-top: 15px; max-width: 660px; }
+.admin-screen .batchcard.running { border-left: 2px solid var(--muted); }
+.admin-screen .batchcard.done { border-left: 2px solid var(--yes); }
+.admin-screen .batchcard.bad { border-left: 2px solid var(--no); }
+.admin-screen .bc-h { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+  margin-bottom: 3px; }
+.admin-screen .bc-h b { font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--ink); letter-spacing: .04em; }
+.admin-screen .bc-h .bc-dot { color: #CFC8BA; font-size: 11px; }
+.admin-screen .bc-h .bs { font-size: 12.5px; color: var(--ink); }
+.admin-screen .bc-h .bs em { font-style: normal; font-family: var(--mono); color: var(--ink); }
+.admin-screen .bc-r { font-size: 11.5px; color: var(--muted); line-height: 1.85; }
+.admin-screen .bc-f { font-size: 10.5px; color: var(--faint); line-height: 1.7; margin-top: 5px; }
+.admin-screen .plink { color: var(--muted); text-decoration: none;
+  border-bottom: 1px solid var(--rule); cursor: pointer; }
+.admin-screen .plink:hover { color: var(--ink); border-bottom-color: var(--ink); }
+.admin-screen .acct { font-family: var(--mono); font-size: 11px; color: var(--ink);
+  letter-spacing: .01em; white-space: nowrap; }
+.admin-screen .pk { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2);
+  word-break: break-all; letter-spacing: .01em; line-height: 1.7; }
+
+/* 页底说明 */
+.admin-screen .note { max-width: 860px; margin: auto 0 0 0; padding: 8px 30px 40px;
+  font-size: 12.5px; color: var(--muted); line-height: 1.95; }
+.admin-screen .note p { margin: 0 0 11px; }
+.admin-screen .note p:last-child { margin-bottom: 0; }
+.admin-screen .note b { color: var(--ink); font-weight: 600; }
+
+/* 每一组一处自己的落脚点（结构上是同一个 `.pane`，语义上各是一组） */
+.admin-screen .pane.gate .filters { padding-top: 0; }
+.admin-screen .pane.maint .blk:last-child { border-bottom: none; }
+.admin-screen .pane.ledger .tabs { margin-bottom: 2px; }
+
+/* ============================================================ 补齐稿子的组件块
+
+   下面这一段的每一条都是**稿子里有、上一版没抄**的规则（交接尺子 `scripts/mockup_diff.py`
+   量出来的 33 个缺块）。值一律照抄稿子，只把作用域收进 `.admin-screen`。
+
+   ## 页面顶栏（`.topbar` 这一组）**要渲染**，并且是全站壳收起来之后唯一的那一条
+   稿子 24 的 `L339-345` 里 `.topbar` 是 `.shell` 的第一个孩子（42px 的身份条）。
+   一开始我按"这一屏嵌在全站页头下面"把它跳过了——**那是个错误判断**：稿子确实画了它，
+   而"两条页头"的问题有解，就是下面那段 `html:has(.admin-screen)`（与 `mainlib.css`
+   的 `html:has(.mainlib)` 同一个做法）。现在屏幕上只有稿子那一条。
+
+   ## 其余全是真组件，已同步接进 `admin.js`
+   * `.ovl*` 确认弹层（驳回要理由、全部通过、改盘四样、危险区两样）
+   * `.ptbl` / `.actgrid` / `.actcard` / `.ad` / `.dis`：写库·处理的三个动作卡
+   * `.kin` / `.kinfoot` / `.fcap` / `.fopts` / `.ck` / `.numin` / `.estimate` / `.over`
+     / `.ty` / `.abil` / `.none` / `.fhint2` / `.startrow`：写库表单
+   * `.q` / `.hint` / `.x`：弹层里的问句、左下提示、右上关闭
+   ============================================================ */
+
+/* —— 页面顶栏（稿子 `.topbar`：`.shell` 的第一个孩子，42px） ——
+   稿子 24 的 `L339-345` 是真的有这么一条：`mark`（Sentidb）+ `path`（· 库的管理 ·
+   提交 #N · 最后观测 …）+ `right`（回总库 / 身份）。
+   全站那层壳由下面 `html:has(.admin-screen)` 收起来，所以屏幕上只有这一条。
+   app.css 的 `.topbar`（全站壳）带 `position:sticky` + `z-index:5`：这一条是画在**屏内**
+   的，必须压回普通流，否则它会跟着页面滚、还会盖在 `position:fixed` 的弹层上面。 */
+.admin-screen .topbar { display: flex; align-items: center; gap: 14px; height: 42px;
+  flex: 0 0 auto; padding: 0 22px; background: #fff; border-bottom: 1px solid var(--rule);
+  font-size: 12px; color: var(--muted); position: static; top: auto; z-index: auto; }
+.admin-screen .topbar .mark { font-family: var(--mono); font-size: 11px;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+.admin-screen .topbar .path { display: flex; gap: 8px; align-items: center;
+  color: var(--faint); white-space: nowrap;
+  /* 稿子的 `.path` 是 10.5px 的 mono（备份目录那处用），顶栏里继承 `.topbar` 的 12px；
+     这里把字号与折行还原成顶栏该有的样子。 */
+  font-size: 12px; word-break: normal; }
+.admin-screen .topbar .path b { color: var(--ink-2); font-weight: 500; }
+.admin-screen .topbar .right { margin-left: auto; display: flex; gap: 14px;
+  align-items: center; }
+.admin-screen .topbar .right a { color: var(--muted); text-decoration: none;
+  cursor: pointer; }
+.admin-screen .topbar .right a:hover { color: var(--ink); }
+.admin-screen .adminlink { font-family: var(--mono); font-size: 10.5px;
+  letter-spacing: .06em; color: var(--ink) !important; border: 1px solid var(--rule);
+  padding: 1px 9px; background: #fff; }
+.admin-screen .adminlink:hover { background: var(--panel); border-color: var(--ink); }
+
+/* —— 屏在时，把全站那层壳收起来（纯 CSS，**不用 JS 挂 hashchange**） ——
+   与 `mainlib.css` 的 `html:has(.mainlib)` 同一套做法：`.admin-screen` 一挂上，
+   外层 `header.topbar` / `footer.footer` 就不显示，`main#app` 去掉内边距；
+   这一屏被换掉时规则自动失效，不需要任何人记得还原。
+   为什么不用 JS 加/摘类：`tests/js/dom_stub.js` 的 `window.addEventListener` 是**单槽**
+   （`listeners.window[name] = handler`），再挂一个 `hashchange` 会把 `app.js` 的 `route`
+   顶掉——那样 `#/mainlib` 之后所有路由都会渲染成空文本。`:has()` 没有这个副作用。 */
+html:has(.admin-screen) body { background: #FAF9F6; }
+html:has(.admin-screen) body > header.topbar,
+html:has(.admin-screen) body > footer.footer { display: none; }
+html:has(.admin-screen) main#app { max-width: none; margin: 0; padding: 0; }
+
+/* —— 确认弹层（`.ovl`）—— */
+.admin-screen .ovl { position: fixed; inset: 0; z-index: 80;
+  background: rgba(25,24,22,.28); display: flex; align-items: center; justify-content: center;
+  padding: 20px; }
+.admin-screen .ovl-p { width: 440px; max-width: 100%; background: #fff;
+  border: 1px solid var(--ink); box-shadow: 0 20px 60px rgba(25,24,22,.18); }
+.admin-screen .ovl-h { display: flex; align-items: center; padding: 11px 15px;
+  border-bottom: 1px solid var(--rule); }
+.admin-screen .ovl-h b { font-family: var(--mono); font-size: 10px; letter-spacing: .15em;
+  color: var(--ink); font-weight: 500; }
+.admin-screen .ovl-h .x { margin-left: auto; color: var(--faint); cursor: pointer;
+  font-size: 12px; line-height: 1; padding: 2px; }
+.admin-screen .ovl-h .x:hover { color: var(--ink); }
+.admin-screen .ovl-b { padding: 14px 15px 4px; }
+.admin-screen .ovl-t { font-size: 12.5px; color: var(--ink-2); line-height: 1.8; }
+.admin-screen .ovl-t b { color: var(--ink); font-weight: 600; }
+.admin-screen .ovl-t .q { color: var(--ink); }
+.admin-screen .ovl-in { width: 100%; margin-top: 10px; border: 1px solid var(--rule);
+  background: #FCFBF8; padding: 5px 9px; font-family: var(--sans); font-size: 12px;
+  color: var(--ink); outline: none; }
+.admin-screen .ovl-in:focus { border-color: var(--ink); background: #fff; }
+.admin-screen .ovl-hint { font-size: 10.5px; color: var(--faint); line-height: 1.7;
+  margin-top: 7px; min-height: 17px; }
+.admin-screen .ovl-a { display: flex; gap: 8px; justify-content: flex-end;
+  padding: 10px 15px 14px; }
+.admin-screen .ovl-a .hint { margin-right: auto; font-family: var(--mono);
+  font-size: 9.5px; color: var(--faint); letter-spacing: .02em; align-self: center; }
+
+/* —— 写库 · 处理（三个动作共用一套壳） —— */
+.admin-screen .actgrid { display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin-top: 8px; }
+.admin-screen .actcard { border: 1px solid var(--rule-soft); background: #fff;
+  padding: 10px 11px 11px; }
+.admin-screen .actcard .ad { font-size: 10px; color: var(--faint); line-height: 1.7;
+  margin-top: 8px; }
+.admin-screen .actcard.dis { background: #FCFBF8; }
+.admin-screen .ptbl td { padding-top: 7px; padding-bottom: 7px; }
+.admin-screen .startrow { display: flex; justify-content: flex-end; padding: 12px 0 0; }
+
+/* —— 写库 · 表单 —— */
+.admin-screen .numin { width: 74px; border: 1px solid var(--rule); background: #fff;
+  padding: 4px 7px; font-family: var(--mono); font-size: 11.5px; color: var(--ink);
+  outline: none; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.admin-screen .numin:focus { border-color: var(--ink); }
+.admin-screen .fopts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  font-size: 12px; color: var(--ink-2); padding-top: 3px; }
+.admin-screen .ck { display: inline-flex; align-items: center; gap: 6px;
+  cursor: pointer; white-space: nowrap; }
+.admin-screen .ck input { accent-color: #191816; margin: 0; width: 12px; height: 12px;
+  cursor: pointer; }
+.admin-screen .fcap { display: flex; align-items: center; gap: 7px; font-size: 12px;
+  color: var(--ink-2); flex-wrap: wrap; padding-top: 2px; }
+.admin-screen .estimate { font-size: 12px; color: var(--ink-2); line-height: 1.7;
+  padding-top: 3px; }
+.admin-screen .estimate b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+.admin-screen .estimate.over { color: var(--no); }
+.admin-screen .estimate.over b { color: var(--no); }
+.admin-screen .fhint2 { font-size: 10px; color: var(--faint); line-height: 1.65;
+  margin-top: 3px; }
+.admin-screen .abil { display: inline-block; font-size: 10px; color: var(--ink-2);
+  border: 1px solid var(--rule); background: #fff; padding: 0 6px; margin: 0 5px 2px 0;
+  line-height: 1.7; white-space: nowrap; }
+/* 稿子 `24:279` 的 `.abil.on`：这一行**能**用于这个动作，所以字重一档（ink + 深一点的边）。
+   另外两颗 `.none`（那一行没有可用动作）的样式在下一行。 */
+.admin-screen .abil.on { color: var(--ink); border-color: #CFC8BA; }
+.admin-screen .abil.none { color: var(--faint); border-color: transparent; background: none;
+  padding-left: 0; }
+.admin-screen .ty { font-family: var(--mono); font-size: 10px; letter-spacing: .06em;
+  color: var(--ink-2); }
+.admin-screen .kin { width: 100%; min-height: 152px; resize: vertical;
+  border: 1px solid var(--rule); background: #fff; padding: 7px 9px;
+  font-family: var(--mono); font-size: 11px; line-height: 1.9; color: var(--ink);
+  outline: none; letter-spacing: .01em; scrollbar-width: thin; }
+.admin-screen .kin:focus { border-color: var(--ink); }
+.admin-screen .kinfoot { display: flex; align-items: center; gap: 12px; margin-top: 7px;
+  flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .admin-screen .adminrail { width: 172px; }
+  .admin-screen .pane { padding: 18px 18px 22px; }
+  .admin-screen .dinput { width: 100%; }
+  .admin-screen .rd3 { grid-template-columns: 1fr; }
+}

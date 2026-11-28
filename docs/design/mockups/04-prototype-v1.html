@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentidb · 工作区原型</title>
+<style>
+  :root{
+    --bg:#FAF9F6; --ink:#191816; --ink-2:#3B3833; --muted:#6E6A62; --faint:#9A948A;
+    --rule:#E4DFD5; --rule-soft:#EFEBE3; --panel:#F5F2EA;
+    --yes:#2C5D4F; --no:#8E3B2C; --sel:#F3F0E8;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0;background:var(--bg)}
+  body{color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+
+  .screentag{background:#191816;color:#FCFBF8;font-family:var(--mono);font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;padding:9px 0}
+  .screentag .w{display:flex;gap:14px;align-items:baseline;max-width:1320px;margin:0 auto;padding:0 20px}
+  .screentag b{font-weight:500}
+  .screentag span{color:#8F887C;letter-spacing:.04em;text-transform:none;font-size:11px}
+
+  .shell{max-width:1320px;margin:0 auto;background:var(--bg);border-left:1px solid var(--rule);
+    border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);
+    display:flex;flex-direction:column;height:832px;overflow:hidden}
+
+  .topbar{display:flex;align-items:center;gap:14px;height:42px;padding:0 22px;background:#fff;
+    border-bottom:1px solid var(--rule);flex-shrink:0;font-size:12px;color:var(--muted)}
+  .topbar .mark{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+  .topbar .path{display:flex;gap:8px;align-items:center;color:var(--faint)}
+  .topbar .path b{color:var(--ink-2);font-weight:500}
+  .topbar .right{margin-left:auto;display:flex;gap:14px;align-items:center}
+  .topbar .right a{color:var(--muted);text-decoration:none;cursor:pointer}
+  .topbar .right a:hover{color:var(--ink)}
+
+  /* 页面头 */
+  .phead{padding:18px 22px 16px;border-bottom:1px solid var(--rule);flex-shrink:0;display:flex;
+    align-items:baseline;gap:11px}
+  .phead h1{font-size:19px;font-weight:600;letter-spacing:-.005em;margin:0}
+  .lock{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:1px 6px;
+    border:1px solid var(--rule);color:var(--faint)}
+  .phead .facts{margin-left:14px;font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:8px}
+  .phead .facts b{color:var(--ink-2);font-weight:500}
+  .phead .facts .dot{color:#C9C2B2}
+  .phead .upd{margin-left:auto;font-size:11.5px;color:var(--no);border:1px solid rgba(142,59,44,.3);
+    background:#FBF4F0;padding:3px 9px;cursor:pointer;font-family:var(--mono);transition:background .13s}
+  .phead .upd:hover{background:#F7ECE6}
+  .phead .upd.busy{color:var(--faint);border-color:var(--rule);background:#FCFBF8;cursor:default}
+
+  /* 反馈带 */
+  .band{display:flex;align-items:center;gap:12px;padding:8px 22px;background:var(--panel);
+    border-bottom:1px solid var(--rule);font-size:12px;color:var(--ink-2);flex-shrink:0;
+    opacity:1;transition:opacity .38s}
+  .band.fade{opacity:0}
+  .band b{font-weight:500;color:var(--ink)}
+  .band .undo{margin-left:auto;font-size:11.5px;color:var(--ink);background:none;
+    border:none;border-bottom:1px solid var(--ink);padding:0 0 1px;cursor:pointer;
+    font-family:var(--sans);transition:opacity .13s}
+  .band .undo:hover{opacity:.6}
+
+  /* 加载条 */
+  .progress{height:2px;background:transparent;flex-shrink:0;overflow:hidden;opacity:0;transition:opacity .13s}
+  .progress.on{opacity:1}
+  .progress i{display:block;height:100%;width:0;background:var(--no)}
+
+  /* 工具条 */
+  .toolbar{display:flex;align-items:center;gap:14px;height:44px;padding:0 22px;background:#fff;
+    border-bottom:1px solid var(--rule);flex-shrink:0}
+  .views{display:flex;gap:1px}
+  .view{font-size:12.5px;color:var(--muted);padding:4px 10px;border:1px solid transparent;
+    cursor:pointer;transition:background .13s,border-color .13s,color .13s}
+  .view:hover{color:var(--ink);background:var(--bg);border-color:var(--rule)}
+  .view.on{color:var(--ink);background:var(--bg);border-color:var(--rule);font-weight:600}
+  .tright{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative}
+  .btn{font-size:12px;padding:5px 13px;cursor:pointer;border:1px solid var(--ink);font-family:var(--sans);
+    transition:background .13s,border-color .13s,color .13s}
+  .btn.dark{background:var(--ink);color:#FCFBF8}
+  .btn.dark:hover{background:#000}
+  .btn.lite{background:#fff;color:var(--ink);border-color:var(--rule)}
+  .btn.lite:hover{border-color:var(--ink)}
+  .batch{display:flex;align-items:center;gap:7px;position:relative}
+  .selcount{font-family:var(--mono);font-size:11.5px;color:var(--ink);background:#fff;
+    border:1px solid var(--ink);padding:3px 9px;font-variant-numeric:tabular-nums}
+  .clr{color:var(--faint);cursor:pointer;font-size:11px;padding:0 3px}
+  .clr:hover{color:var(--no)}
+  .menu{position:absolute;right:0;top:32px;z-index:40;background:#fff;border:1px solid var(--rule);
+    box-shadow:0 8px 22px rgba(25,24,22,.09);min-width:172px;padding:4px 0}
+  .menu .mi{padding:5px 13px;font-size:12px;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+    display:flex;gap:8px;align-items:baseline}
+  .menu .mi:hover{background:var(--panel);color:var(--ink)}
+  .menu .mi i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint);margin-left:auto}
+  .menu.pad{padding:10px 11px;min-width:212px}
+  .tin{width:100%;border:1px solid var(--rule);background:#FCFBF8;padding:5px 8px;
+    font-family:var(--mono);font-size:11.5px;color:var(--ink);outline:none}
+  .tin:focus{border-color:var(--ink);background:#fff}
+  .mrow{display:flex;gap:6px;margin-top:7px}
+
+  /* 查 面板 */
+  .qpanel{background:var(--panel);border-bottom:1px solid var(--rule);flex-shrink:0;padding:14px 22px 12px}
+  .qrow{display:flex;align-items:center;gap:10px;min-height:30px;flex-wrap:wrap}
+  .qrow + .qrow{margin-top:8px;padding-top:10px;border-top:1px solid #E8E2D6}
+  .qlab{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);width:34px;flex-shrink:0}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--rule);
+    padding:2px 4px 2px 8px;font-size:11.5px;color:var(--ink-2)}
+  .chip:hover{border-color:var(--ink)}
+  .chip b{font-weight:500;color:var(--ink)}
+  .chip .x{color:var(--faint);font-size:11px;line-height:1;padding:0 3px;cursor:pointer}
+  .chip .x:hover{color:var(--no)}
+  .addcond{font-size:11.5px;color:var(--muted);border:1px dashed var(--rule);padding:2px 9px;
+    cursor:pointer;background:#fff;transition:border-color .13s,color .13s}
+  .addcond:hover{border-color:var(--ink);color:var(--ink)}
+  .pickrow{padding-top:6px !important;border-top:none !important;margin-top:2px !important;min-height:24px}
+  .pickwrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pick-h{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em}
+  .opt{font-size:11.5px;color:var(--ink-2);padding:3px 10px;border:1px solid var(--rule);
+    background:#fff;cursor:pointer;transition:background .13s,border-color .13s,color .13s}
+  .opt:hover{border-color:var(--ink)}
+  .opt.on{background:var(--ink);border-color:var(--ink);color:#FCFBF8}
+  .opt.dim{color:var(--faint);border-color:#E8E2D6;background:transparent;cursor:default}
+  .sel{font-size:11.5px;color:var(--ink);border:1px solid var(--rule);background:#fff;padding:3px 6px;
+    cursor:pointer;font-family:var(--sans);outline:none}
+  .sel:hover{border-color:var(--ink)}
+  .mini{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.04em}
+
+  .stmt{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);flex:1;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;background:#fff;border:1px solid transparent;
+    padding:3px 8px;cursor:text;transition:border-color .13s}
+  .stmt:hover{border-color:var(--rule)}
+  .stmt b{font-weight:600;color:var(--ink)}
+  .stmt .kw{color:#7A5230}
+  .stmtin{flex:1;font-family:var(--mono);font-size:11.5px;color:var(--ink-2);background:#fff;
+    border:1px solid var(--ink);padding:3px 8px;outline:none;min-width:200px}
+  .edit{font-family:var(--mono);font-size:10px;color:var(--faint);cursor:pointer;flex-shrink:0}
+  .edit:hover{color:var(--ink)}
+  .stmt-err{font-size:11px;color:var(--no);padding:3px 0 0 44px}
+
+  .qfoot{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:9px;border-top:1px solid #E8E2D6}
+  .count{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .count b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+  .count .arrow{color:var(--faint)}
+  .dirty{color:var(--no);font-size:10px;letter-spacing:.02em}
+  .run{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .cmd{font-family:var(--mono);font-size:9.5px;color:var(--faint);max-width:560px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .cmd:hover{color:var(--ink-2)}
+  .cmd.done{color:var(--yes)}
+
+  /* 主体 */
+  .body{flex:1;display:flex;min-height:0;overflow:hidden}
+  .rail{width:196px;flex-shrink:0;border-right:1px solid var(--rule);background:#FCFBF8;
+    overflow-y:auto;padding:14px 0 16px}
+  .rail-h{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);padding:0 15px 5px}
+  .rail-h.sec{margin-top:15px;padding-top:13px;border-top:1px solid var(--rule)}
+  .facet{padding:2px 15px;cursor:pointer;transition:background .12s}
+  .facet:hover{background:#fff}
+  .facet.on{background:#EDE8DC}
+  .facet .fh{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink-2)}
+  .facet .fh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .facet .fh i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint);
+    font-variant-numeric:tabular-nums;flex-shrink:0}
+  .fb{height:2px;background:var(--rule-soft);margin:2px 0 4px}
+  .fb i{display:block;height:100%;background:#C0B8A8}
+  .facet.on .fb i{background:var(--ink)}
+  .more{padding:3px 15px 2px;font-size:10.5px;color:var(--faint)}
+
+  /* 结果 */
+  .res{flex:1;overflow-y:auto;min-width:0;position:relative}
+  .rhead{display:grid;gap:14px;padding:7px 22px;border-bottom:1px solid var(--rule);background:#FCFBF8;
+    position:sticky;top:0;z-index:3;font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--faint);align-items:center}
+  .rhead.det{grid-template-columns:16px 1fr 190px}
+  .rhead.grp{grid-template-columns:16px 1fr 56px 68px 1fr 42px}
+  .rhead .r{text-align:right}
+  .sorts{display:flex;gap:13px;justify-content:flex-end;font-family:var(--mono);font-size:9px}
+  .sorts .sk{cursor:pointer;font-weight:400;color:var(--faint);letter-spacing:.06em;
+    border-bottom:1px solid transparent;padding-bottom:1px;transition:color .12s}
+  .sorts .sk:hover{color:var(--ink-2)}
+  .sorts .sk.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+  .row{display:grid;grid-template-columns:16px 1fr;gap:14px;align-items:center;padding:8px 22px;
+    border-bottom:1px solid var(--rule-soft);cursor:pointer;position:relative;transition:background .12s}
+  .row:hover{background:#fff}
+  .row.sel{background:var(--sel)}
+  .row.focus{box-shadow:inset 2px 0 0 var(--ink);background:#fff}
+  .row .content{min-width:0}
+  .row .t1{display:flex;align-items:center;gap:7px;min-width:0}
+  .row .ttl{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .t2{display:flex;gap:7px;align-items:center;margin-top:1px;font-family:var(--mono);
+    font-size:10px;color:var(--faint);white-space:nowrap;overflow:hidden}
+  .row .t2 .sep{color:#D5CFC2}
+  .row .rowout{display:none;color:var(--no);cursor:pointer;margin-left:4px;
+    border-bottom:1px solid rgba(142,59,44,.35)}
+  .row:hover .rowout{display:inline}
+  .row .rowout:hover{color:#6B2A1F}
+
+  .kind{font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:1px 0;text-align:center;
+    border:1px solid var(--rule);color:var(--muted);background:#fff;flex-shrink:0;width:34px}
+  .kind.a{color:#2C5D4F;border-color:rgba(44,93,79,.28)}
+  .kind.b{color:#6B5A2E;border-color:rgba(107,90,46,.28)}
+  .kind.c{color:#4A4A6B;border-color:rgba(74,74,107,.28)}
+  .kind.d{color:#7A5230;border-color:rgba(122,82,48,.28)}
+
+  .cb{width:13px;height:13px;border:1px solid #C6BFB0;background:#fff;position:relative;flex-shrink:0;
+    transition:background .12s,border-color .12s}
+  .row:hover .cb,.grow:hover .cb{border-color:#9A948A}
+  .row.sel .cb,.grow.sel .cb{background:var(--ink);border-color:var(--ink)}
+  .row.sel .cb:after,.grow.sel .cb:after{content:"";position:absolute;left:3.5px;top:1px;width:4px;
+    height:8px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(40deg)}
+
+  .grow{display:grid;grid-template-columns:16px 1fr 56px 68px 1fr 42px;gap:14px;align-items:center;
+    padding:9px 22px;border-bottom:1px solid var(--rule-soft);cursor:pointer;position:relative;
+    transition:background .12s}
+  .grow:hover{background:#fff}
+  .grow.sel{background:var(--sel)}
+  .gname{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gname .inst{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--yes);
+    border:1px solid rgba(44,93,79,.25);padding:0 3px;margin-left:6px;vertical-align:1px}
+  .num{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);text-align:right;
+    font-variant-numeric:tabular-nums}
+  .num.big{color:var(--ink);font-weight:500}
+  .span{font-family:var(--mono);font-size:10.5px;color:var(--faint);white-space:nowrap}
+  .bar{height:2px;background:var(--rule-soft);margin-top:5px}
+  .bar i{display:block;height:100%;background:#B8AF9E}
+  .grow:hover .bar i{background:var(--ink)}
+  .drill{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:none;
+    font-size:10.5px;color:var(--ink);background:#fff;border:1px solid var(--rule);padding:1px 7px;
+    cursor:pointer;white-space:nowrap}
+  .grow:hover .drill{display:block}
+  .rfoot{padding:10px 22px;font-family:var(--mono);font-size:10.5px;color:var(--faint);
+    border-top:1px solid var(--rule);background:#FCFBF8;position:sticky;bottom:0}
+
+  .empty{padding:58px 22px;text-align:center}
+  .empty p{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .clearall{font-size:11.5px;color:var(--ink);border-bottom:1px solid var(--ink);cursor:pointer;
+    padding-bottom:1px}
+  .clearall:hover{opacity:.65}
+
+  /* 视图 */
+  .vizhead{display:flex;align-items:baseline;gap:12px;padding:11px 22px 2px;font-family:var(--mono);
+    font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .vizhead .note2{letter-spacing:.02em;text-transform:none;font-size:10px}
+  .legend{display:flex;gap:14px;padding:2px 22px 6px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;
+    vertical-align:1px}
+  .vizbody{padding:2px 14px 16px}
+  svg.viz{width:100%;height:auto;display:block}
+  text.axis{font-family:var(--mono);font-size:9px;fill:#9A948A;letter-spacing:.04em}
+  text.axis2{font-family:var(--mono);font-size:9px;fill:#6E6A62}
+  text.nlabel{font-family:var(--sans);font-size:10px;fill:#6E6A62}
+  circle.dot{cursor:pointer}
+  circle.dot:hover{fill-opacity:.95}
+  .tip{position:fixed;z-index:80;background:#fff;border:1px solid var(--ink);padding:6px 9px;
+    max-width:280px;pointer-events:none;box-shadow:0 6px 18px rgba(25,24,22,.13)}
+  .tip b{display:block;font-size:11.5px;color:var(--ink);font-weight:500;line-height:1.45}
+  .tip span{display:block;font-family:var(--mono);font-size:9.5px;color:var(--faint);margin-top:3px}
+
+  /* 抽屉 */
+  .drawer{width:326px;flex-shrink:0;border-left:1px solid var(--rule);background:#fff;
+    overflow-y:auto;position:relative}
+  .drawer.slide{animation:drawerin .15s ease-out}
+  @keyframes drawerin{from{transform:translateX(100%);opacity:.35}to{transform:translateX(0);opacity:1}}
+  .dr-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+  .dr-h .kind{flex-shrink:0}
+  .dr-id{font-family:var(--mono);font-size:10px;color:var(--faint)}
+  .dr-h .x{margin-left:auto;color:var(--faint);cursor:pointer;font-size:13px;line-height:1;
+    padding:2px 3px}
+  .dr-h .x:hover{color:var(--ink)}
+  .dr-body{padding:14px 16px 20px}
+  .dr-title{font-size:14.5px;font-weight:600;line-height:1.5;margin:0 0 12px;letter-spacing:-.005em}
+  .kv{display:grid;grid-template-columns:52px 1fr;gap:6px 10px;font-size:12px;padding:9px 0;
+    border-top:1px solid var(--rule-soft)}
+  .kv .k{color:var(--faint);font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding-top:2px}
+  .kv .v{color:var(--ink-2);line-height:1.5}
+  .kv .v b{font-weight:500;color:var(--ink);font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .unproj{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--no);
+    border:1px dashed rgba(142,59,44,.4);padding:0 6px;cursor:pointer;transition:background .13s}
+  .unproj:hover{background:#FAF2EE}
+  .projd{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--yes);
+    border:1px solid rgba(44,93,79,.25);padding:0 6px}
+  .dr-act{display:flex;flex-direction:column;gap:7px;margin-top:16px;padding-top:14px;
+    border-top:1px solid var(--rule);position:relative}
+  .dr-act .btn{text-align:center}
+  .dr-note{font-size:11px;color:var(--faint);line-height:1.6;margin:12px 0 0}
+  .dr-note b{color:var(--ink-2);font-weight:500}
+  .sub{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--rule-soft);
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .dr-ex{font-size:12.5px;color:var(--ink-2);line-height:1.75;margin:8px 0 0}
+
+  /* 加东西 */
+  .overlay{position:fixed;inset:0;background:rgba(25,24,22,.26);z-index:60;display:flex;
+    align-items:center;justify-content:center}
+  .modal{width:566px;background:#fff;border:1px solid var(--ink-2);
+    box-shadow:0 22px 60px rgba(25,24,22,.2)}
+  .m-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+  .m-h b{font-size:13.5px;font-weight:600}
+  .m-h .x{margin-left:auto;cursor:pointer;color:var(--faint);font-size:13px;padding:2px 3px}
+  .m-h .x:hover{color:var(--ink)}
+  .tabs{display:flex;padding:0 12px;border-bottom:1px solid var(--rule);gap:2px}
+  .tab{padding:9px 11px;font-size:12px;color:var(--muted);cursor:pointer;
+    border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .13s}
+  .tab:hover{color:var(--ink)}
+  .tab.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+  .m-body{padding:16px;min-height:150px}
+  .m-body input[type=text],.m-body textarea{width:100%;border:1px solid var(--rule);background:#FCFBF8;
+    padding:7px 9px;font-family:var(--mono);font-size:12px;color:var(--ink);outline:none;
+    transition:border-color .13s,background .13s}
+  .m-body input[type=text]:focus,.m-body textarea:focus{border-color:var(--ink);background:#fff}
+  .m-body textarea{resize:vertical;min-height:112px;line-height:1.7}
+  .hint{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px;min-height:18px}
+  .hint b{color:var(--ink);font-weight:500}
+  .hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:12px;
+    padding:9px 11px;background:var(--panel);border:1px solid var(--rule)}
+  .hintline b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+  .mact{display:flex;justify-content:flex-end;margin-top:14px}
+  .m-foot{padding:10px 16px;border-top:1px solid var(--rule);background:#FCFBF8;
+    font-family:var(--mono);font-size:10px;color:var(--faint);display:flex;gap:8px}
+
+  .note{max-width:1320px;margin:0 auto;padding:14px 22px 34px;font-size:12.5px;color:var(--muted);
+    line-height:1.8}
+  .note b{color:var(--ink)}
+  .note code{font-family:var(--mono);font-size:11px;background:#EFEBE2;padding:1px 5px}
+</style>
+</head>
+<body>
+
+<div class="screentag"><div class="w"><b>工作区 · 可交互原型</b><span>查 = 范围 + 算；点下去都有反应</span></div></div>
+
+<div class="shell" id="shell">
+
+  <div class="topbar">
+    <div class="mark">Sentidb</div>
+    <div class="path">· <span>我的区</span> · <b>内卷研究</b></div>
+    <div class="right"><a data-act="noop">去看总库</a><a data-act="noop">切换区</a><a data-act="noop">zhang</a></div>
+  </div>
+
+  <div class="phead" id="phead"></div>
+  <div class="band" id="band" hidden></div>
+  <div class="progress" id="progress"><i></i></div>
+
+  <div class="toolbar">
+    <div class="views" id="views"></div>
+    <div class="tright" id="tright"></div>
+  </div>
+
+  <div class="qpanel" id="qpanel"></div>
+
+  <div class="body">
+    <div class="rail" id="rail"></div>
+    <div class="res" id="res"></div>
+    <aside class="drawer" id="drawer" hidden></aside>
+  </div>
+</div>
+
+<div class="modalhost" id="modalhost" hidden></div>
+<div class="tip" id="tip" hidden></div>
+
+<div class="note">
+  <b>这一屏是可点的。</b>范围（chip / 语句）、算（分组 / 聚类 / 月桶）、视图（表 / 场 / 图 / 时间线）、左栏分面、行选中、批量移出、加东西、更新、抽屉，都接着同一个内存状态。
+  <br><b>假的只在于后端：</b>检索命中数、更新条数、正文节选是按规则编的；条数、分面计数、分组度量、时间跨度都是从 412 条真实算出来的。
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1 · 数据生成
+   ============================================================ */
+
+var KIND_ORDER = ['answer','article','idea','question'];
+var KIND_META = {
+  answer:   {label:'回答', cls:'a', color:'#2C5D4F'},
+  article:  {label:'文章', cls:'b', color:'#6B5A2E'},
+  idea:     {label:'想法', cls:'c', color:'#4A4A6B'},
+  question: {label:'问题', cls:'d', color:'#7A5230'}
+};
+var GROUP_LABEL = {author:'作者', year:'年份', kind:'类型'};
+
+var NAMES = ['张三','李四','王五','赵六','孙七','周八','吴九','郑十','冯远','陈默','褚云','卫然',
+  '蒋澄','沈括之','韩叙','杨砺','朱潜','秦望','尤知','许集','何晏','吕忱','施泠','张野','孔昼',
+  '曹植言','严牧','华潜','金砚','魏迟','陶粟','姜屿','戚岑','谢临'];
+var ORG_IDX = {0:true, 13:true, 30:true};
+
+var FIELDS = ['教育','职场','大厂','学术','考公','考研','中学','婚恋','外卖','设计','医疗','科研',
+  '创业','留学','编程','短视频'];
+
+var XS = ['这两年','2021 年前后','最近','疫情之后','从去年开始','这一年'];
+
+var TPL = {
+  answer: [
+    '{x}，为什么{field}越来越卷',
+    '「内卷」这个词是怎么被用坏的',
+    '内卷和躺平是一枚硬币吗',
+    '绩点为王：一场没有退出机制的比赛',
+    '{field}里，努力为什么会通胀',
+    '{x}再看：{field}的边际收益为什么在下降',
+    '当所有人都在加班，谁真的赢了',
+    '为什么我们一边反内卷一边继续卷',
+    '内卷算不算一种囚徒困境',
+    '{x}，{field}的门槛为什么又高了',
+    '在{field}里，谁在定义「正常水平」',
+    '从「奋斗」到「内卷」，中间发生了什么',
+    '没有退出机制的比赛，怎么停下来',
+    '{field}的竞争为什么停不下来',
+    '努力还能换来什么',
+    '{x}的{field}：一场没有终点的排队',
+    '{field}的规则为什么越改越细',
+    '为什么越努力越焦虑',
+    '「卷不动了」是一种什么状态',
+    '{x}，我把{field}的规则重读了一遍'
+  ],
+  article: [
+    '从绩点到工时：内卷的三次转义',
+    '内卷的语义史：一个学术词的通俗化',
+    '{year}年内卷观察',
+    '论内卷：低水平重复的制度根源',
+    '溢出与拥挤：{field}的竞争结构',
+    '内卷的四种解释，以及它们的问题',
+    '{x}，{field}的规则为什么越改越细',
+    '增长的尽头：{field}的零和化',
+    '重读《农业内卷化》',
+    '内卷不是竞争，是分配',
+    '把「卷」当作一种治理术',
+    '{field}的隐形门槛：{year}年的观察'
+  ],
+  idea: [
+    '今天又被卷到了',
+    '地铁上想：卷是一种时间税',
+    '{x}，看到{field}的同事十点还在群里回消息',
+    '所谓的团队协作，最后都变成比谁晚走',
+    '卷到最后，只有房东是赢家',
+    '突然理解了「低水平重复」这五个字',
+    '开会两小时，结论是下周再开一次',
+    '{field}的打卡机比 KPI 更懂内卷',
+    '{x}，{field}的会开完只是排下一次',
+    '内卷的反面不是躺平',
+    '在{field}里，{x}的会议纪要只有一句：继续跟进',
+    '{x}，开始怀疑{field}里的「优化」这个词'
+  ],
+  question: [
+    '如何看待「内卷」成为流行语？',
+    '内卷到底是经济学问题还是文化问题？',
+    '为什么{field}的内卷比其它行业更严重？',
+    '有哪些反内卷的真实案例？',
+    '{field}的内卷会自己停下来吗？',
+    '{x}，内卷和过度竞争是一回事吗？',
+    '为什么{field}的反内卷，最后都变成了新内卷？',
+    '{x}，{field}的内卷有解吗？'
+  ]
+};
+
+var YEAR_PLAN = [[2019,0.040],[2020,0.250],[2021,0.320],[2022,0.220],
+                 [2023,0.075],[2024,0.055],[2025,0.030],[2026,0.010]];
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function fmtNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function hashStr(s){
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++){
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function pickYear(rnd){
+  var r = rnd();
+  for (var i = 0; i < YEAR_PLAN.length; i++){
+    if (r < YEAR_PLAN[i][1]) return YEAR_PLAN[i][0];
+    r -= YEAR_PLAN[i][1];
+  }
+  return 2022;
+}
+
+function makeTitle(kind, counters, i, year, seen){
+  var tpls = TPL[kind];
+  var base = counters[kind];
+  var tries = tpls.length * 60;
+  for (var n = 0; n < tries; n++){
+    var idx = (base + n) % tpls.length;
+    var field = FIELDS[(i * 7 + n * 3) % FIELDS.length];
+    var x = XS[(i * 5 + n) % XS.length];
+    var t = tpls[idx]
+      .replace(/\{field\}/g, field)
+      .replace(/\{x\}/g, x)
+      .replace(/\{year\}/g, String(year));
+    if (!seen[t]){
+      seen[t] = true;
+      counters[kind] = base + n + 1;
+      return t;
+    }
+  }
+  counters[kind] = base + 1;
+  var t2 = tpls[base % tpls.length]
+    .replace(/\{field\}/g, FIELDS[i % FIELDS.length])
+    .replace(/\{x\}/g, XS[i % XS.length])
+    .replace(/\{year\}/g, String(year)) + '（补记 ' + (base + 1) + '）';
+  seen[t2] = true;
+  return t2;
+}
+
+function buildItems(seed, count, idStart, seen){
+  var rnd = mulberry32(seed);
+  var plan = [['answer',0.650],['idea',0.150],['article',0.130],['question',0.070]];
+  var kinds = [];
+  for (var p = 0; p < plan.length; p++){
+    var c = Math.floor(count * plan[p][1]);
+    for (var q = 0; q < c; q++) kinds.push(plan[p][0]);
+  }
+  while (kinds.length < count) kinds.push('answer');
+  for (var i2 = kinds.length - 1; i2 > 0; i2--){
+    var j = Math.floor(rnd() * (i2 + 1));
+    var tmp = kinds[i2]; kinds[i2] = kinds[j]; kinds[j] = tmp;
+  }
+  var counters = {answer:0, article:0, idea:0, question:0};
+  var out = [];
+  for (var i = 0; i < count; i++){
+    var kind = kinds[i];
+    var ai = Math.floor(Math.pow(rnd(), 1.6) * NAMES.length);
+    if (ai >= NAMES.length) ai = NAMES.length - 1;
+    var y = pickYear(rnd);
+    var mo;
+    if (y === 2019) mo = 3 + Math.floor(rnd() * 10);
+    else if (y === 2026) mo = 1 + Math.floor(rnd() * 6);
+    else mo = 1 + Math.floor(rnd() * 12);
+    var d = 1 + Math.floor(rnd() * 28);
+    var u = Math.max(rnd(), 0.0015);
+    var voteup = Math.round(22.5 * Math.pow(u, -1.1));
+    if (voteup < 3) voteup = 3;
+    if (voteup > 8600) voteup = 8600;
+    var comments = Math.round(voteup * (0.12 + rnd() * 0.35)) + Math.floor(rnd() * 6);
+    var ay = rnd() < 0.50 ? 2025 : (rnd() < 0.62 ? 2024 : 2026);
+    var am = 1 + Math.floor(rnd() * 12);
+    var ad = 1 + Math.floor(rnd() * 28);
+    out.push({
+      id: 'i' + (idStart + i),
+      kind: kind,
+      title: makeTitle(kind, counters, i, y, seen),
+      author: NAMES[ai],
+      authorIndex: ai,
+      isOrg: !!ORG_IDX[ai],
+      publish: y + '-' + pad2(mo) + '-' + pad2(d),
+      voteup: voteup,
+      comments: comments,
+      addedAt: ay + '-' + pad2(am) + '-' + pad2(ad)
+    });
+  }
+  return out;
+}
+
+var SEEN_TITLES = {};
+var WS_ITEMS = buildItems(20261111, 412, 1000, SEEN_TITLES);
+
+/* 保证 34 位作者都至少有一条 */
+(function ensureAuthors(){
+  var have = {};
+  for (var i = 0; i < WS_ITEMS.length; i++) have[WS_ITEMS[i].authorIndex] = true;
+  for (var a = 0; a < NAMES.length; a++){
+    if (!have[a]){
+      var idx = (a * 97 + 11) % WS_ITEMS.length;
+      WS_ITEMS[idx].authorIndex = a;
+      WS_ITEMS[idx].author = NAMES[a];
+      WS_ITEMS[idx].isOrg = !!ORG_IDX[a];
+    }
+  }
+})();
+
+var POOL_ITEMS = buildItems(777001, 340, 9000, SEEN_TITLES);
+var ALL = WS_ITEMS.concat(POOL_ITEMS);
+var BY_ID = {};
+for (var bi = 0; bi < ALL.length; bi++) BY_ID[ALL[bi].id] = ALL[bi];
+
+/* ============================================================
+   2 · 状态
+   ============================================================ */
+
+var state = {
+  members: {},                 /* id -> true */
+  conds: {kind:['answer','article'], year:{from:2020,to:2022}, author:null},
+  stmtRaw: null,
+  stmtError: false,
+  editingStmt: false,
+  panelOpen: true,
+  addMenu: false,
+  condPicker: null,
+  compute: 'none',
+  applied: 'none',
+  groupBy: 'author',
+  measure: 'avgVote',
+  clusterSeed: 1,
+  view: 'table',
+  sel: {},
+  selCount: 0,
+  drawerId: null,
+  drawerZone: false,
+  projAuthors: {},
+  pin: 2,
+  updCount: 12,
+  updBusy: false,
+  sort: {key:'publish', dir:'desc'},
+  modal: null,
+  tab: 'find',
+  find: {q:'', done:false},
+  keyVal: '',
+  listVal: '',
+  zoneMenu: false,
+  naming: false,
+  nameVal: '',
+  copied: false,
+  _items: [],
+  _groups: null,
+  _undo: null
+};
+for (var mi = 0; mi < WS_ITEMS.length; mi++) state.members[WS_ITEMS[mi].id] = true;
+
+var selOrder = [];  /* 保留勾选顺序，撤销时原样放回 */
+
+/* ============================================================
+   3 · 查询与计算
+   ============================================================ */
+
+function memberItems(){
+  var out = [];
+  for (var i = 0; i < ALL.length; i++){
+    if (state.members[ALL[i].id]) out.push(ALL[i]);
+  }
+  return out;
+}
+
+function matchConds(it, skip){
+  var c = state.conds;
+  if (skip !== 'kind' && c.kind && c.kind.length){
+    if (c.kind.indexOf(it.kind) < 0) return false;
+  }
+  if (skip !== 'year' && c.year){
+    var y = +it.publish.slice(0, 4);
+    var a = Math.min(c.year.from, c.year.to), b = Math.max(c.year.from, c.year.to);
+    if (y < a || y > b) return false;
+  }
+  if (skip !== 'author' && c.author){
+    if (it.author !== c.author) return false;
+  }
+  return true;
+}
+
+function filtered(skip){
+  var items = memberItems(), out = [];
+  for (var i = 0; i < items.length; i++){
+    if (matchConds(items[i], skip)) out.push(items[i]);
+  }
+  return out;
+}
+
+function detailItems(){
+  var arr = filtered(null);
+  var k = state.sort.key, dir = state.sort.dir === 'asc' ? 1 : -1;
+  arr.sort(function(a, b){
+    var va, vb;
+    if (k === 'voteup'){ va = a.voteup; vb = b.voteup; }
+    else if (k === 'addedAt'){ va = a.addedAt; vb = b.addedAt; }
+    else { va = a.publish; vb = b.publish; }
+    if (va < vb) return -1 * dir;
+    if (va > vb) return 1 * dir;
+    return a.id < b.id ? -1 : 1;
+  });
+  return arr;
+}
+
+function finishGroup(g){
+  g.count = g.items.length;
+  var sum = 0, vs = [];
+  for (var i = 0; i < g.items.length; i++){ sum += g.items[i].voteup; vs.push(g.items[i].voteup); }
+  g.avg = Math.round(sum / g.count);
+  vs.sort(function(a, b){ return a - b; });
+  if (vs.length % 2) g.median = vs[(vs.length - 1) / 2];
+  else g.median = Math.round((vs[vs.length / 2 - 1] + vs[vs.length / 2]) / 2);
+  g.measure = state.measure === 'count' ? g.count
+            : state.measure === 'median' ? g.median : g.avg;
+  var mn = g.items[0].publish, mx = g.items[0].publish;
+  for (var j = 1; j < g.items.length; j++){
+    if (g.items[j].publish < mn) mn = g.items[j].publish;
+    if (g.items[j].publish > mx) mx = g.items[j].publish;
+  }
+  g.span = mn.slice(0, 7) + ' → ' + mx.slice(0, 7);
+  g.ids = [];
+  for (var k = 0; k < g.items.length; k++) g.ids.push(g.items[k].id);
+  g.org = !!g.isOrg;
+}
+
+function buildGroups(items, mode){
+  if (!items.length) return [];
+  if (mode === 'group'){
+    var by = state.groupBy, map = {}, order = [];
+    for (var i = 0; i < items.length; i++){
+      var it = items[i];
+      var key = by === 'author' ? it.author : by === 'year' ? it.publish.slice(0, 4) : it.kind;
+      if (!map[key]){
+        map[key] = {key:key, label: by === 'kind' ? KIND_META[key].label : key,
+                    items:[], isOrg: by === 'author' ? it.isOrg : false};
+        order.push(key);
+      }
+      map[key].items.push(it);
+    }
+    var gs = [];
+    for (var oi = 0; oi < order.length; oi++){ finishGroup(map[order[oi]]); gs.push(map[order[oi]]); }
+    gs.sort(function(a, b){ return b.measure - a.measure || b.count - a.count; });
+    return gs;
+  }
+  if (mode === 'month'){
+    var mm = {}, mo = [];
+    for (var j = 0; j < items.length; j++){
+      var key2 = items[j].publish.slice(0, 7);
+      if (!mm[key2]){ mm[key2] = {key:key2, label:key2, items:[], isOrg:false}; mo.push(key2); }
+      mm[key2].items.push(items[j]);
+    }
+    var gs2 = [];
+    for (var oj = 0; oj < mo.length; oj++){ finishGroup(mm[mo[oj]]); gs2.push(mm[mo[oj]]); }
+    gs2.sort(function(a, b){ return a.key < b.key ? -1 : 1; });
+    return gs2;
+  }
+  if (mode === 'cluster'){
+    var sorted = items.slice().sort(function(a, b){ return a.title.localeCompare(b.title, 'zh-Hans-CN'); });
+    var k = 3 + ((items.length + state.clusterSeed * 7) % 3);
+    var size = Math.max(1, Math.ceil(sorted.length / k));
+    var gs3 = [];
+    for (var ci = 0; ci < k; ci++){
+      var chunk = sorted.slice(ci * size, (ci + 1) * size);
+      if (!chunk.length) continue;
+      var g = {key:'c' + (ci + 1), label: chunk[0].title, items: chunk, isOrg:false,
+               cluster: ci + 1};
+      finishGroup(g);
+      gs3.push(g);
+    }
+    gs3.sort(function(a, b){ return b.count - a.count; });
+    return gs3;
+  }
+  return [];
+}
+
+function recompute(){
+  state._items = detailItems();
+  state._groups = state.applied === 'none' ? null : buildGroups(state._items, state.applied);
+}
+
+/* ---- 语句 ---- */
+
+function statementText(){
+  var c = state.conds, parts = [];
+  if (c.kind && c.kind.length){
+    var vals = KIND_ORDER.filter(function(k){ return c.kind.indexOf(k) >= 0; });
+    parts.push('kind in (' + vals.join(', ') + ')');
+  }
+  if (c.year) parts.push('publish_time in ' + c.year.from + '..' + c.year.to);
+  if (c.author) parts.push('author = "' + c.author + '"');
+  return parts.length ? 'where ' + parts.join(' and ') : 'where true';
+}
+
+function highlight(s){
+  var h = esc(s);
+  h = h.replace(/\b(where|and)\b/g, '<span class="kw">$1</span>');
+  h = h.replace(/(kind|publish_time|author)/g, '<b>$1</b>');
+  return h;
+}
+
+function parseStatement(raw){
+  var s = String(raw).trim().replace(/^where\s+/i, '');
+  if (!s) return {kind:null, year:null, author:null};
+  var parts = s.split(/\s+and\s+/i);
+  var out = {kind:null, year:null, author:null}, ok = 0, m;
+  for (var i = 0; i < parts.length; i++){
+    var p = parts[i].trim();
+    if (!p) continue;
+    if ((m = p.match(/^kind\s+in\s*\(([^)]*)\)$/i))){
+      var vals = m[1].split(',').map(function(x){ return x.trim(); })
+        .filter(function(x){ return !!x; });
+      if (!vals.length) return null;
+      for (var v = 0; v < vals.length; v++){
+        if (!KIND_META[vals[v]]) return null;
+      }
+      out.kind = vals; ok++;
+    } else if ((m = p.match(/^publish_time\s+in\s+(\d{4})\s*\.\.\s*(\d{4})$/i))){
+      var a = +m[1], b = +m[2];
+      out.year = {from: Math.min(a, b), to: Math.max(a, b)}; ok++;
+    } else if ((m = p.match(/^author\s*=\s*"([^"]*)"$/i)) || (m = p.match(/^author\s*=\s*([^\s]+)$/i))){
+      if (!m[1]) return null;
+      out.author = m[1]; ok++;
+    } else {
+      return null;
+    }
+  }
+  if (!ok) return null;
+  return out;
+}
+
+function cmdString(){
+  var s = 'mm-relational --workspace 内卷研究 --statement "' + statementText() + '" --into r1';
+  var meas = state.measure === 'count' ? 'count()'
+           : state.measure === 'median' ? 'median(voteup)' : 'avg(voteup)';
+  if (state.applied === 'group'){
+    s += '  →  mm-agg --from r1 --by ' + state.groupBy + ' --measure ' + meas;
+  } else if (state.applied === 'month'){
+    s += '  →  mm-agg --from r1 --by month --measure ' + meas;
+  } else if (state.applied === 'cluster'){
+    s += '  →  mm-cluster --from r1 --k ' + (state._groups ? state._groups.length : 3);
+  }
+  return s;
+}
+
+/* ============================================================
+   4 · DOM 引用与渲染
+   ============================================================ */
+
+var headEl    = document.getElementById('phead');
+var bandEl    = document.getElementById('band');
+var progEl    = document.getElementById('progress');
+var viewsEl   = document.getElementById('views');
+var trightEl  = document.getElementById('tright');
+var panelEl   = document.getElementById('qpanel');
+var railEl    = document.getElementById('rail');
+var resEl     = document.getElementById('res');
+var drawerEl  = document.getElementById('drawer');
+var modalEl   = document.getElementById('modalhost');
+var tipEl     = document.getElementById('tip');
+
+var VIEWS = [
+  {k:'table', label:'表'},
+  {k:'field', label:'场'},
+  {k:'graph', label:'图'},
+  {k:'timeline', label:'时间线'}
+];
+
+function render(){
+  var keep = resEl ? resEl.scrollTop : 0;
+  recompute();
+  renderHead();
+  renderToolbar();
+  renderPanel();
+  renderRail();
+  renderResults();
+  renderDrawer();
+  if (resEl) resEl.scrollTop = keep;
+}
+
+function renderHead(){
+  var items = memberItems();
+  var authors = {}, authorCount = 0;
+  var mn = '9999', mx = '0000';
+  for (var i = 0; i < items.length; i++){
+    if (!authors[items[i].author]){ authors[items[i].author] = 1; authorCount++; }
+    if (items[i].publish < mn) mn = items[i].publish;
+    if (items[i].publish > mx) mx = items[i].publish;
+  }
+  if (!items.length){ mn = '—'; mx = '—'; }
+  var facts = '<span><b>' + items.length + '</b> 条</span>' +
+    '<span class="dot">·</span><span>钉在 <b>#' + state.pin + '</b></span>' +
+    '<span class="dot">·</span><span><b>' + authorCount + '</b> 位作者</span>' +
+    '<span class="dot">·</span><span>内容时间 <b>' + mn.slice(0, 7) + ' → ' + mx.slice(0, 7) + '</b></span>';
+  headEl.innerHTML =
+    '<h1>内卷研究</h1><span class="lock">私有</span>' +
+    '<div class="facts">' + facts + '</div>' +
+    (state.updCount
+      ? '<div class="upd' + (state.updBusy ? ' busy' : '') + '" data-act="update">' + state.updCount + ' 条可更新</div>'
+      : '');
+}
+
+function renderToolbar(){
+  viewsEl.innerHTML = VIEWS.map(function(v){
+    return '<div class="view' + (state.view === v.k ? ' on' : '') +
+      '" data-act="view" data-view="' + v.k + '">' + v.label + '</div>';
+  }).join('');
+
+  if (state.selCount > 0){
+    var html = '<div class="batch">' +
+      '<span class="selcount">已选 ' + state.selCount + ' 条</span>' +
+      '<span class="clr" data-act="clearsel" title="取消全部选中">✕</span>' +
+      '<button class="btn lite" data-act="zonemenu">加进区 ▾</button>' +
+      '<button class="btn lite" data-act="removesel">移出</button>' +
+      '<button class="btn lite" data-act="exportsel">导出</button>' +
+      '<button class="btn lite" data-act="namesel">命名</button>';
+    if (state.zoneMenu){
+      html += '<div class="menu">' +
+        '<div class="mi" data-act="pickzone" data-zone="内卷旁证">内卷旁证<i>' + state.selCount + '</i></div>' +
+        '<div class="mi" data-act="pickzone" data-zone="机制笔记">机制笔记<i>' + state.selCount + '</i></div>' +
+        '</div>';
+    }
+    if (state.naming){
+      html += '<div class="menu pad">' +
+        '<input class="tin" id="nameinput" value="' + esc(state.nameVal) + '" placeholder="给这 ' + state.selCount + ' 条起个名字">' +
+        '<div class="mrow"><button class="btn lite" data-act="namesave">保存</button></div>' +
+        '</div>';
+    }
+    html += '</div>';
+    trightEl.innerHTML = html;
+  } else {
+    trightEl.innerHTML =
+      '<button class="btn dark" data-act="togglepanel">查</button>' +
+      '<button class="btn lite" data-act="addmodal">+ 加东西</button>';
+  }
+}
+
+function pickerHTML(){
+  if (state.addMenu){
+    return '<span class="pickwrap"><span class="pick-h">加一类条件</span>' +
+      '<span class="opt" data-act="pickcond" data-cond="kind">类</span>' +
+      '<span class="opt" data-act="pickcond" data-cond="year">发布</span>' +
+      '<span class="opt" data-act="pickcond" data-cond="author">作者</span>' +
+      '<span class="mini" data-act="cancelpick" style="cursor:pointer">取消</span></span>';
+  }
+  var p = state.condPicker;
+  if (p === 'kind'){
+    var c = state.conds;
+    return '<span class="pickwrap"><span class="pick-h">类 ∈</span>' + KIND_ORDER.map(function(k){
+      var on = c.kind && c.kind.indexOf(k) >= 0;
+      return '<span class="opt' + (on ? ' on' : '') + '" data-act="togglekind" data-val="' + k + '">' +
+        KIND_META[k].label + '</span>';
+    }).join('') + '<span class="mini" data-act="cancelpick" style="cursor:pointer">好</span></span>';
+  }
+  if (p === 'year'){
+    var y = state.conds.year || {from:2020, to:2022};
+    var opts = '';
+    for (var yy = 2019; yy <= 2026; yy++){
+      opts += '<option value="' + yy + '"' + (yy === y.from ? ' selected' : '') + '>' + yy + '</option>';
+    }
+    var opts2 = '';
+    for (var y2 = 2019; y2 <= 2026; y2++){
+      opts2 += '<option value="' + y2 + '"' + (y2 === y.to ? ' selected' : '') + '>' + y2 + '</option>';
+    }
+    return '<span class="pickwrap"><span class="pick-h">发布 ∈</span>' +
+      '<select class="sel" data-act="yearfrom">' + opts + '</select>' +
+      '<span class="mini">到</span>' +
+      '<select class="sel" data-act="yearto">' + opts2 + '</select>' +
+      '<span class="mini" data-act="cancelpick" style="cursor:pointer">好</span></span>';
+  }
+  if (p === 'author'){
+    var sel = '<option value="">— 选一位 —</option>' + NAMES.map(function(n){
+      return '<option value="' + esc(n) + '"' + (state.conds.author === n ? ' selected' : '') + '>' +
+        esc(n) + (ORG_IDX[NAMES.indexOf(n)] ? '（机构）' : '') + '</option>';
+    }).join('');
+    return '<span class="pickwrap"><span class="pick-h">author =</span>' +
+      '<select class="sel" data-act="picksauthor">' + sel + '</select>' +
+      '<span class="mini" data-act="cancelpick" style="cursor:pointer">好</span></span>';
+  }
+  return '';
+}
+
+function renderPanel(){
+  if (!state.panelOpen){ panelEl.hidden = true; return; }
+  panelEl.hidden = false;
+
+  var c = state.conds, chips = [];
+  if (c.kind && c.kind.length){
+    var txt = KIND_ORDER.filter(function(k){ return c.kind.indexOf(k) >= 0; })
+      .map(function(k){ return KIND_META[k].label; }).join(' / ');
+    chips.push('<span class="chip"><b>类</b> ' + txt +
+      ' <span class="x" data-act="delcond" data-cond="kind">✕</span></span>');
+  }
+  if (c.year){
+    chips.push('<span class="chip"><b>发布</b> ' + c.year.from + ' – ' + c.year.to +
+      ' <span class="x" data-act="delcond" data-cond="year">✕</span></span>');
+  }
+  if (c.author){
+    chips.push('<span class="chip"><b>作者</b> ' + esc(c.author) +
+      ' <span class="x" data-act="delcond" data-cond="author">✕</span></span>');
+  }
+
+  var pickRow = (state.addMenu || state.condPicker)
+    ? '<div class="qrow pickrow"><span class="qlab"></span>' + pickerHTML() + '</div>' : '';
+
+  var stmtHTML;
+  if (state.editingStmt){
+    stmtHTML = '<div class="qrow"><span class="qlab"></span>' +
+      '<input class="stmtin" id="stmtin" spellcheck="false" value="' +
+      esc(state.stmtRaw !== null ? state.stmtRaw : statementText()) + '">' +
+      '<span class="edit" data-act="commitstmt">好</span></div>';
+  } else {
+    var txt2 = state.stmtRaw !== null ? esc(state.stmtRaw) : highlight(statementText());
+    stmtHTML = '<div class="qrow"><span class="qlab"></span>' +
+      '<span class="stmt">' + txt2 + '</span>' +
+      '<span class="edit" data-act="editstmt">编辑 ▸</span></div>';
+  }
+  var errHTML = (state.stmtRaw !== null && state.stmtError)
+    ? '<div class="stmt-err">这句我还看不懂</div>' : '';
+
+  var modeOpt = function(m, label){
+    return '<div class="opt' + (state.compute === m ? ' on' : '') +
+      '" data-act="setcompute" data-mode="' + m + '">' + label + '</div>';
+  };
+  var groupLabel = '按 ' + GROUP_LABEL[state.groupBy];
+  var extra = '';
+  if (state.compute === 'group'){
+    var gb = ['author','year','kind'].map(function(k){
+      return '<option value="' + k + '"' + (state.groupBy === k ? ' selected' : '') + '>' +
+        GROUP_LABEL[k] + '</option>';
+    }).join('');
+    var ms = [['avgVote','平均赞'],['count','条数'],['median','中位数']].map(function(m){
+      return '<option value="' + m[0] + '"' + (state.measure === m[0] ? ' selected' : '') + '>' +
+        m[1] + '</option>';
+    }).join('');
+    extra = '<span class="mini">分组</span><select class="sel" data-act="groupby">' + gb + '</select>' +
+      '<span class="mini">度量</span><select class="sel" data-act="measure">' + ms + '</select>';
+  } else if (state.compute === 'cluster'){
+    extra = '<span class="mini">簇 3–5 · 成员按标题相似度假装</span>';
+  } else if (state.compute === 'month'){
+    extra = '<span class="mini">按 publish 的年-月分桶</span>';
+  }
+
+  var n = state._items.length;
+  var m = state._groups ? state._groups.length : 0;
+  var countHTML = '命中 <b>' + n + '</b> 条' +
+    (state._groups ? ' <span class="arrow">→</span> 分成 <b>' + m + '</b> 组' : '') +
+    (state.compute !== state.applied ? ' <span class="dirty">· 算 已改，待应用</span>' : '');
+
+  panelEl.innerHTML =
+    '<div class="qrow"><span class="qlab">范围</span>' +
+      chips.join('') +
+      '<span class="addcond" data-act="addcond">+ 条件</span>' +
+    '</div>' +
+    pickRow + stmtHTML + errHTML +
+    '<div class="qrow"><span class="qlab">算</span><div class="opts" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+      modeOpt('none', '不分组') + modeOpt('group', groupLabel) +
+      modeOpt('cluster', '聚类') + modeOpt('month', '按 月分桶') + extra +
+    '</div></div>' +
+    '<div class="qfoot">' +
+      '<span class="count">' + countHTML + '</span>' +
+      '<span class="cmd' + (state.copied ? ' done' : '') + '" id="cmdline" data-act="copycmd">' +
+        esc(state.copied ? '已复制 ✓' : cmdString()) + '</span>' +
+      '<div class="run"><button class="btn ' + (state.compute !== state.applied ? 'dark' : 'lite') +
+        '" data-act="apply">应用</button></div>' +
+    '</div>';
+}
+
+function countBy(arr, fn){
+  var m = {};
+  for (var i = 0; i < arr.length; i++){
+    var k = fn(arr[i]);
+    m[k] = (m[k] || 0) + 1;
+  }
+  return m;
+}
+
+function renderRail(){
+  var kindItems = filtered('kind');
+  var yearItems = filtered('year');
+  var authorItems = filtered('author');
+  var kindC = countBy(kindItems, function(it){ return it.kind; });
+  var yearC = countBy(yearItems, function(it){ return it.publish.slice(0, 4); });
+  var authorC = countBy(authorItems, function(it){ return it.author; });
+
+  var kindMax = 1;
+  KIND_ORDER.forEach(function(k){ if ((kindC[k] || 0) > kindMax) kindMax = kindC[k]; });
+
+  var html = '<div class="rail-h">这里有什么</div>';
+  KIND_ORDER.forEach(function(k){
+    var n = kindC[k] || 0;
+    var on = state.conds.kind && state.conds.kind.indexOf(k) >= 0;
+    html += '<div class="facet' + (on ? ' on' : '') + '" data-act="facet" data-facet="kind" data-val="' + k + '">' +
+      '<div class="fh"><span>' + KIND_META[k].label + '</span><i>' + n + '</i></div>' +
+      '<div class="fb"><i style="width:' + Math.round(n / kindMax * 100) + '%"></i></div></div>';
+  });
+
+  var years = Object.keys(yearC).sort(function(a, b){ return yearC[b] - yearC[a]; });
+  if (years.length){
+    var yMax = 1;
+    years.forEach(function(y){ if (yearC[y] > yMax) yMax = yearC[y]; });
+    html += '<div class="rail-h sec">年份</div>';
+    years.forEach(function(y){
+      var cy = state.conds.year;
+      var on = cy && cy.from <= +y && cy.to >= +y;
+      html += '<div class="facet' + (on ? ' on' : '') + '" data-act="facet" data-facet="year" data-val="' + y + '">' +
+        '<div class="fh"><span>' + y + '</span><i>' + yearC[y] + '</i></div>' +
+        '<div class="fb"><i style="width:' + Math.round(yearC[y] / yMax * 100) + '%"></i></div></div>';
+    });
+  }
+
+  var authors = Object.keys(authorC).sort(function(a, b){ return authorC[b] - authorC[a]; });
+  if (authors.length){
+    html += '<div class="rail-h sec">作者</div>';
+    var top = authors.slice(0, 10);
+    top.forEach(function(a){
+      var on = state.conds.author === a;
+      html += '<div class="facet' + (on ? ' on' : '') + '" data-act="facet" data-facet="author" data-val="' + esc(a) + '">' +
+        '<div class="fh"><span>' + esc(a) + '</span><i>' + authorC[a] + '</i></div></div>';
+    });
+    var rest = authors.length - top.length;
+    if (rest > 0){
+      html += '<div class="more">其它 ' + rest + ' 位</div>';
+    }
+  }
+  railEl.innerHTML = html;
+}
+
+/* ---- 结果：明细 ---- */
+
+function emptyHTML(){
+  return '<div class="empty"><p>这个条件下什么都没有。</p>' +
+    '<span class="clearall" data-act="clearall">清除全部条件</span></div>';
+}
+
+function detailHeadHTML(){
+  var s = state.sort;
+  var arrow = function(k){ return s.key === k ? (s.dir === 'desc' ? ' ▾' : ' ▴') : ''; };
+  var cls = function(k){ return 'sk' + (s.key === k ? ' on' : ''); };
+  return '<div class="rhead det"><span></span>' +
+    '<span>标题 · 作者 · 时间 · 规模</span>' +
+    '<span class="sorts">排序' +
+      '<b class="' + cls('publish') + '" data-act="sort" data-key="publish">发布' + arrow('publish') + '</b>' +
+      '<b class="' + cls('voteup') + '" data-act="sort" data-key="voteup">赞同' + arrow('voteup') + '</b>' +
+      '<b class="' + cls('addedAt') + '" data-act="sort" data-key="addedAt">加入' + arrow('addedAt') + '</b>' +
+    '</span></div>';
+}
+
+function detailRowHTML(it){
+  var k = KIND_META[it.kind];
+  var sel = state.sel[it.id] ? ' sel' : '';
+  var foc = state.drawerId === it.id ? ' focus' : '';
+  return '<div class="row' + sel + foc + '" data-act="openrow" data-id="' + it.id + '">' +
+    '<div class="cb" data-act="toggle" data-id="' + it.id + '"></div>' +
+    '<div class="content">' +
+      '<div class="t1"><span class="kind ' + k.cls + '">' + k.label + '</span>' +
+        '<span class="ttl">' + esc(it.title) + '</span></div>' +
+      '<div class="t2"><span>' + esc(it.author) + (it.isOrg ? ' · 机构' : '') + '</span>' +
+        '<span class="sep">·</span><span>' + it.publish + '</span>' +
+        '<span class="sep">·</span><span>' + fmtNum(it.voteup) + ' 赞</span>' +
+        '<span class="sep">·</span><span>' + fmtNum(it.comments) + ' 评论</span>' +
+        '<span class="rowout" data-act="rowout" data-id="' + it.id + '">移出</span></div>' +
+    '</div></div>';
+}
+
+function groupHeadHTML(){
+  var measureLabel = state.measure === 'count' ? '条数'
+                   : state.measure === 'median' ? '中位赞' : '平均赞';
+  var nameLabel = state.applied === 'cluster' ? '簇 · 代表标题'
+                : state.applied === 'month' ? '月份' : GROUP_LABEL[state.groupBy];
+  return '<div class="rhead grp"><span></span><span>' + nameLabel + '</span>' +
+    '<span class="r">条</span><span class="r">' + measureLabel + '</span>' +
+    '<span>时间跨度</span><span class="r">机</span></div>';
+}
+
+function groupRowHTML(g, maxCount, drillable){
+  var on = true;
+  for (var i = 0; i < g.ids.length; i++){
+    if (!state.sel[g.ids[i]]){ on = false; break; }
+  }
+  var inst = (state.applied === 'group' && state.groupBy === 'author' && g.org)
+    ? '<span class="inst">机构</span>' : '';
+  var drill = drillable
+    ? '<span class="drill">只看这 ' + g.count + ' 条</span>' : '';
+  var label = state.applied === 'cluster' ? ('簇 ' + g.cluster + ' · ' + g.label) : g.label;
+  return '<div class="grow' + (on ? ' sel' : '') + '" data-act="drill" data-gkey="' +
+    encodeURIComponent(g.key) + '">' +
+    '<div class="cb" data-act="togglegroup" data-gkey="' + encodeURIComponent(g.key) + '"></div>' +
+    '<div><div class="gname">' + esc(label) + inst + '</div>' +
+      '<div class="bar"><i style="width:' + Math.max(3, Math.round(g.count / maxCount * 100)) + '%"></i></div></div>' +
+    '<div class="num">' + g.count + '</div>' +
+    '<div class="num big">' + fmtNum(g.measure) + '</div>' +
+    '<div class="span">' + g.span + '</div>' +
+    '<div class="num">' + (g.org ? '✓' : '') + '</div>' +
+    drill + '</div>';
+}
+
+/* ---- 结果：场 ---- */
+
+var T0 = 2019 * 12 + 3, T1 = 2026 * 12 + 6;
+
+function monthIndex(p){ return (+p.slice(0, 4)) * 12 + (+p.slice(5, 7)); }
+
+function fieldHTML(items){
+  if (!items.length) return emptyHTML();
+  var W = 980, H = 380, L = 40, R = 16, T = 24, B = 44;
+  var xs = function(it){ return L + (monthIndex(it.publish) - T0) / (T1 - T0) * (W - L - R); };
+  var ys = function(it){ return T + (hashStr(it.id) % 1000) / 999 * (H - T - B); };
+
+  var ticks = '';
+  for (var y = 2019; y <= 2026; y++){
+    var x = L + ((y * 12 + 1) - T0) / (T1 - T0) * (W - L - R);
+    ticks += '<line x1="' + x.toFixed(1) + '" y1="' + T + '" x2="' + x.toFixed(1) +
+      '" y2="' + (H - B) + '" stroke="#EFEBE3"/>' +
+      '<text x="' + x.toFixed(1) + '" y="' + (H - B + 16) + '" class="axis" text-anchor="middle">' + y + '</text>';
+  }
+
+  var dots = '';
+  for (var i = 0; i < items.length; i++){
+    var it = items[i];
+    var sel = !!state.sel[it.id];
+    dots += '<circle class="dot" cx="' + xs(it).toFixed(1) + '" cy="' + ys(it).toFixed(1) +
+      '" r="' + (sel ? 4.6 : 3) + '" data-act="dot" data-id="' + it.id +
+      '" fill="' + KIND_META[it.kind].color + '" fill-opacity="' + (sel ? 0.95 : 0.5) +
+      '" stroke="' + (sel ? '#191816' : 'none') + '" stroke-width="1"><title>' +
+      esc(it.title) + '</title></circle>';
+  }
+
+  var legend = '<div class="legend">' + KIND_ORDER.map(function(k){
+    return '<span><i style="background:' + KIND_META[k].color + '"></i>' + KIND_META[k].label + '</span>';
+  }).join('') + '<span style="color:var(--faint)">共 ' + items.length + ' 点</span></div>';
+
+  return '<div class="vizhead"><span>场</span><span class="note2">横轴 发布时间 · 纵轴 语义位置（按 id 稳定哈希）</span></div>' +
+    legend +
+    '<div class="vizbody"><svg class="viz" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
+    ticks +
+    '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#E4DFD5"/>' +
+    '<text x="' + L + '" y="' + (T - 10) + '" class="axis">语义位置</text>' +
+    dots + '</svg></div>';
+}
+
+/* ---- 结果：图 ---- */
+
+function graphHTML(items){
+  if (!items.length) return emptyHTML();
+  var counts = {}, order = [];
+  for (var i = 0; i < items.length; i++){
+    var a = items[i].author;
+    if (counts[a] === undefined){ counts[a] = 0; order.push(a); }
+    counts[a]++;
+  }
+  var nodes = order.map(function(n){ return {name:n, n:counts[n]}; })
+    .sort(function(a, b){ return b.n - a.n; }).slice(0, 30);
+
+  var W = 980, H = 380, cx = 490, cy = 186;
+  for (var j = 0; j < nodes.length; j++){
+    var ang = (j / nodes.length) * Math.PI * 2 - Math.PI / 2;
+    var rad = 132 + (j % 4) * 22 + ((j * 37) % 17);
+    nodes[j].x = cx + Math.cos(ang) * rad * 1.55;
+    nodes[j].y = cy + Math.sin(ang) * rad * 0.62;
+    nodes[j].r = 5 + Math.sqrt(nodes[j].n) * 2.2;
+  }
+
+  var edges = '';
+  for (var e1 = 0; e1 < nodes.length; e1++){
+    for (var e2 = e1 + 1; e2 < nodes.length; e2++){
+      if (((e1 * 31 + e2 * 17) % 37) < 3){
+        edges += '<line x1="' + nodes[e1].x.toFixed(1) + '" y1="' + nodes[e1].y.toFixed(1) +
+          '" x2="' + nodes[e2].x.toFixed(1) + '" y2="' + nodes[e2].y.toFixed(1) +
+          '" stroke="#DCD5C6" stroke-width="1"/>';
+      }
+    }
+  }
+
+  var nodeHTML = nodes.map(function(nd){
+    var on = state.conds.author === nd.name;
+    return '<g style="cursor:pointer" data-act="node" data-name="' + esc(nd.name) + '">' +
+      '<circle cx="' + nd.x.toFixed(1) + '" cy="' + nd.y.toFixed(1) + '" r="' + nd.r.toFixed(1) + '" ' +
+      'fill="' + (on ? '#191816' : '#fff') + '" stroke="#191816" stroke-opacity="' + (on ? 1 : 0.45) + '"/>' +
+      '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + nd.r + 12).toFixed(1) +
+      '" class="nlabel" text-anchor="middle">' + esc(nd.name) + '</text>' +
+      '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + 3.5).toFixed(1) +
+      '" class="axis" text-anchor="middle" fill="' + (on ? '#FCFBF8' : '#9A948A') + '">' + nd.n + '</text>' +
+      '</g>';
+  }).join('');
+
+  return '<div class="vizhead"><span>图</span><span class="note2">节点 = 作者（最多 30）· 大小 = 条数 · 连线 = 假的关注关系 · 点节点按作者筛</span></div>' +
+    '<div class="vizbody"><svg class="viz" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
+    edges + nodeHTML + '</svg></div>';
+}
+
+/* ---- 结果：时间线 ---- */
+
+function monthList(){
+  var out = [];
+  for (var y = 2019; y <= 2026; y++){
+    var m0 = y === 2019 ? 3 : 1, m1 = y === 2026 ? 6 : 12;
+    for (var m = m0; m <= m1; m++) out.push(y + '-' + pad2(m));
+  }
+  return out;
+}
+
+function timelineHTML(items){
+  if (!items.length) return emptyHTML();
+  var months = monthList();
+  var W = 780, H = 316, L = 58, R = 14, T = 28, rowH = 50;
+  var plotW = W - L - R;
+  var bw = plotW / months.length;
+  var grid = {}, max = 1;
+  for (var i = 0; i < months.length; i++) grid[months[i]] = 0;
+  for (var j = 0; j < items.length; j++){
+    var mk = items[j].publish.slice(0, 7);
+    var key = mk + '|' + items[j].kind;
+    grid[key] = (grid[key] || 0) + 1;
+    if (grid[key] > max) max = grid[key];
+  }
+
+  var out = '';
+  for (var y = 2019; y <= 2026; y++){
+    var xi = months.indexOf(y + '-01');
+    if (xi < 0) xi = 0;
+    var x = L + xi * bw;
+    out += '<line x1="' + x.toFixed(1) + '" y1="' + (T - 4) + '" x2="' + x.toFixed(1) +
+      '" y2="' + (T + rowH * 4) + '" stroke="#EFEBE3"/>' +
+      '<text x="' + x.toFixed(1) + '" y="' + (T + rowH * 4 + 16) + '" class="axis">' + y + '</text>';
+  }
+
+  for (var k = 0; k < KIND_ORDER.length; k++){
+    var kind = KIND_ORDER[k];
+    var top = T + k * rowH;
+    var base = top + 38;
+    var maxH = 32;
+    out += '<text x="12" y="' + (base - 6) + '" class="axis2">' + KIND_META[kind].label + '</text>' +
+      '<line x1="' + L + '" y1="' + base + '" x2="' + (W - R) + '" y2="' + base + '" stroke="#E9E4D9"/>';
+    var total = 0;
+    for (var mi = 0; mi < months.length; mi++){
+      var mon = months[mi];
+      var c = grid[mon + '|' + kind] || 0;
+      total += c;
+      var h = c ? Math.max(2, Math.round(c / max * maxH)) : 0;
+      var bx = L + mi * bw;
+      if (c){
+        out += '<rect x="' + (bx + 0.6).toFixed(1) + '" y="' + (base - h) + '" width="' +
+          Math.max(1.6, bw - 1.2).toFixed(1) + '" height="' + h + '" fill="' + KIND_META[kind].color +
+          '" fill-opacity="0.55"/>';
+      }
+      out += '<rect x="' + bx.toFixed(1) + '" y="' + (top - 2) + '" width="' + bw.toFixed(1) +
+        '" height="' + (rowH - 6) + '" fill="transparent" style="cursor:pointer" ' +
+        'data-act="tl" data-month="' + mon + '"><title>' + mon + ' · ' + KIND_META[kind].label +
+        ' ' + c + ' 条</title></rect>';
+    }
+    out += '<text x="' + (W - R) + '" y="' + (base - 6) + '" class="axis" text-anchor="end">' + total + '</text>';
+  }
+
+  return '<div class="vizhead"><span>时间线</span><span class="note2">按类型叠 4 层 · 细条 = 该月密度 · 点一条加时间条件</span></div>' +
+    '<div class="vizbody"><svg class="viz" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
+    out + '</svg></div>';
+}
+
+/* ---- 结果总装 ---- */
+
+function renderResults(){
+  var items = state._items, groups = state._groups;
+  if (state.view === 'field'){ resEl.innerHTML = fieldHTML(items); return; }
+  if (state.view === 'graph'){ resEl.innerHTML = graphHTML(items); return; }
+  if (state.view === 'timeline'){ resEl.innerHTML = timelineHTML(items); return; }
+
+  if (!items.length){ resEl.innerHTML = emptyHTML(); return; }
+  if (!groups){
+    resEl.innerHTML = detailHeadHTML() + items.map(detailRowHTML).join('');
+    return;
+  }
+  var maxCount = 1;
+  groups.forEach(function(g){ if (g.count > maxCount) maxCount = g.count; });
+  var drillable = state.applied !== 'cluster';
+  var measureLabel = state.measure === 'count' ? '条数'
+                   : state.measure === 'median' ? '中位赞' : '平均赞';
+  var maxG = groups.reduce(function(a, b){ return b.count > a.count ? b : a; }, groups[0]);
+  var pct = Math.round(maxG.count / items.length * 100);
+  resEl.innerHTML = groupHeadHTML() +
+    groups.map(function(g){ return groupRowHTML(g, maxCount, drillable); }).join('') +
+    '<div class="rfoot">' + groups.length + ' 组 · 共 ' + items.length + ' 条 · 最大一组 ' +
+    maxG.count + ' 条（占 ' + pct + '%）· 按 ' + measureLabel + ' 降序</div>';
+}
+
+/* ---- 抽屉 ---- */
+
+var EXCERPTS = [
+  '这几年「卷」从一个学术词变成了日常抱怨。奇怪的是，抱怨的内容一直在变：先是绩点，然后是工时，最后连谈恋爱都能「卷」起来。',
+  '如果所有人都把标准再抬高一点，抬高本身就不产生任何增量。这句话可以用来说明绝大部分的内卷。',
+  '真正的分岔不在「卷」和「躺」之间，而在「谁定义标准」这件事上：参与的人越多，定义权越少。',
+  '低水平重复不是能力问题，是激励结构问题。只要退出成本高于参与成本，重复就会继续。'
+];
+var QCONTEXT = [
+  '如何看待「内卷」成为流行语？',
+  '内卷到底是经济学问题还是文化问题？',
+  '为什么教育的内卷比其它行业更严重？',
+  '有哪些反内卷的真实案例？',
+  '内卷和过度竞争是一回事吗？'
+];
+
+function contextOf(it){
+  if (it.kind === 'answer') return '问题《' + QCONTEXT[hashStr(it.id) % QCONTEXT.length] + '》';
+  if (it.kind === 'article') return '专栏 · 内卷观察';
+  if (it.kind === 'idea') return '想法 · 独立发布';
+  return '问题 · 独立';
+}
+
+function renderDrawer(){
+  if (!state.drawerId){ drawerEl.hidden = true; drawerEl.innerHTML = ''; return; }
+  var it = BY_ID[state.drawerId];
+  if (!it){ drawerEl.hidden = true; drawerEl.innerHTML = ''; return; }
+
+  var wasHidden = drawerEl.hidden;
+  drawerEl.hidden = false;
+
+  var k = KIND_META[it.kind];
+  var projected = !!state.projAuthors[it.author];
+  var authorCell = esc(it.author) + ' ' + (projected
+    ? '<span class="projd">已投影 ✓</span>'
+    : '<span class="unproj" data-act="unproj" data-author="' + esc(it.author) + '">未投影 · 加进这个区</span>');
+
+  var verNote = state.updCount
+    ? '这一条在你的区里按 <b>#' + state.pin + '</b> 取景。库已经到 <b>#7</b>，它有 1 个更新的版本。'
+    : '这一条在你的区里按 <b>#' + state.pin + '</b> 取景，与库同步。';
+
+  var excerpt = EXCERPTS[hashStr(it.id) % EXCERPTS.length];
+
+  drawerEl.innerHTML =
+    '<div class="dr-h"><span class="kind ' + k.cls + '">' + k.label + '</span>' +
+      '<span class="dr-id">#' + it.id.slice(1, 5) + '…' + it.id.slice(-2) + '</span>' +
+      '<span class="x" data-act="closedrawer">✕</span></div>' +
+    '<div class="dr-body">' +
+      '<p class="dr-title">' + esc(it.title) + '</p>' +
+      '<div class="kv"><div class="k">作者</div><div class="v">' + authorCell + '</div></div>' +
+      '<div class="kv"><div class="k">所在</div><div class="v">' + esc(contextOf(it)) + '</div></div>' +
+      '<div class="kv"><div class="k">发布</div><div class="v"><b>' + it.publish + '</b></div></div>' +
+      '<div class="kv"><div class="k">赞同</div><div class="v"><b>' + fmtNum(it.voteup) +
+        '</b> · 评论 <b>' + fmtNum(it.comments) + '</b>（未收录）</div></div>' +
+      '<div class="kv"><div class="k">出处</div><div class="v">从「问题 ' +
+        (100000 + hashStr(it.id) % 800000) + '」第 1 页抓到 · <b>共 2 个版本</b></div></div>' +
+      '<div class="dr-note">' + verNote + '</div>' +
+      '<div class="dr-act">' +
+        '<button class="btn" data-act="drawerremove">移出这个区</button>' +
+        '<button class="btn" data-act="drawerzone">加进另一个区 ▾</button>' +
+        (state.drawerZone
+          ? '<div class="menu" style="position:static;margin-top:4px">' +
+            '<div class="mi" data-act="drawerzone2" data-zone="内卷旁证">内卷旁证</div>' +
+            '<div class="mi" data-act="drawerzone2" data-zone="机制笔记">机制笔记</div></div>'
+          : '') +
+      '</div>' +
+      '<div class="sub">正文（节选）</div>' +
+      '<p class="dr-ex">' + esc(excerpt) + '</p>' +
+    '</div>';
+
+  if (wasHidden){
+    drawerEl.classList.remove('slide');
+    void drawerEl.offsetWidth;
+    drawerEl.classList.add('slide');
+  }
+}
+
+/* ---- 加东西 ---- */
+
+function keyHint(v){
+  var s = String(v).trim();
+  if (!s) return '输入一个键，例如 用户 zhangsan';
+  var m = s.match(/^(用户|问题|回答|文章|想法)\s+(\S+)$/);
+  if (m) return '认得：用户 ' + m[2];
+  if (/^[a-zA-Z][a-zA-Z0-9_-]{2,}$/.test(s)) return '认得：用户 ' + s;
+  return '库里没有这个';
+}
+
+function listStats(v){
+  var lines = String(v).split('\n').map(function(s){ return s.trim(); })
+    .filter(function(s){ return !!s; });
+  var ok = 0, dup = 0, bad = 0;
+  lines.forEach(function(l){
+    if (/dup/i.test(l)) dup++;
+    else if (/^https?:\/\//i.test(l)) ok++;
+    else bad++;
+  });
+  return {total: lines.length, ok: ok, dup: dup, bad: bad,
+    text: lines.length + ' 行 · ' + ok + ' 行认得 · ' + dup + ' 行库里已有 · ' + bad + ' 行不认得'};
+}
+
+function renderModal(){
+  if (!state.modal){ modalEl.hidden = true; modalEl.innerHTML = ''; return; }
+  modalEl.hidden = false;
+
+  var tab = function(k, label){
+    return '<div class="tab' + (state.tab === k ? ' on' : '') + '" data-act="tab" data-tab="' + k +
+      '">' + label + '</div>';
+  };
+  var body = '';
+
+  if (state.tab === 'find'){
+    body = '<input type="text" id="findq" value="' + esc(state.find.q) +
+      '" placeholder="输入任意词，回车检索总库（内卷 / 绩点 / 工时 …）">' +
+      (state.find.done
+        ? '<div class="hintline">命中 <b>340</b> 条 · 区里已有 <b>12</b> 条 · 其余 <b>328</b> 条可取</div>' +
+          '<div class="mact"><button class="btn dark" data-act="projectfind">投影 328 条</button></div>'
+        : '<div class="hint">回车检索；检索是假的，命中的条数按固定规则给出</div>');
+  } else if (state.tab === 'key'){
+    body = '<input type="text" id="keyin" value="' + esc(state.keyVal) +
+      '" placeholder="用户 zhangsan / 问题 123456">' +
+      '<div class="hint" id="keyhint">' + keyHint(state.keyVal) + '</div>';
+  } else {
+    var st = listStats(state.listVal);
+    body = '<textarea id="listin" spellcheck="false" placeholder="一行一个：\nhttps://www.zhihu.com/question/123456\nhttps://example.com/a?dup=1\ngarbage-line">' +
+      esc(state.listVal) + '</textarea>' +
+      '<div class="hint" id="listhint">' + st.text + '</div>' +
+      '<div class="mact"><button class="btn lite" data-act="projectlist">投影认得的那些行</button></div>';
+  }
+
+  modalEl.innerHTML =
+    '<div class="overlay" data-act="overlay"><div class="modal">' +
+      '<div class="m-h"><b>加东西</b><span class="x" data-act="closemodal">✕</span></div>' +
+      '<div class="tabs">' + tab('find', '从总库里找') + tab('key', '给一个键') + tab('list', '贴一份名单') + '</div>' +
+      '<div class="m-body">' + body + '</div>' +
+      '<div class="m-foot"><span>加进来的条目会落在当前结果里，钉在 #' + state.pin + '</span></div>' +
+    '</div></div>';
+}
+
+/* ============================================================
+   5 · 反馈带 / 加载 / 复制
+   ============================================================ */
+
+var bandTimer = null, bandFade = null;
+
+function showBand(text, undo){
+  if (bandFade){ clearTimeout(bandFade); bandFade = null; }
+  bandEl.hidden = false;
+  bandEl.classList.remove('fade');
+  bandEl.innerHTML = '<span>' + text + '</span>' +
+    (undo ? '<button class="undo" data-act="undo">撤销</button>' : '');
+  state._undo = undo || null;
+  if (bandTimer) clearTimeout(bandTimer);
+  bandTimer = setTimeout(function(){
+    bandEl.classList.add('fade');
+    bandFade = setTimeout(function(){
+      bandEl.hidden = true;
+      bandEl.classList.remove('fade');
+      state._undo = null;
+      bandFade = null;
+    }, 400);
+  }, 5000);
+}
+
+function hideBand(){
+  if (bandTimer) clearTimeout(bandTimer);
+  bandTimer = null;
+  if (bandFade){ clearTimeout(bandFade); bandFade = null; }
+  bandEl.hidden = true;
+  bandEl.classList.remove('fade');
+  state._undo = null;
+}
+
+function runLoading(ms, done){
+  var fill = progEl.firstElementChild;
+  progEl.classList.add('on');
+  fill.style.transition = 'none';
+  fill.style.width = '0%';
+  void fill.offsetWidth;
+  fill.style.transition = 'width ' + ms + 'ms linear';
+  fill.style.width = '100%';
+  setTimeout(function(){
+    progEl.classList.remove('on');
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    if (done) done();
+  }, ms);
+}
+
+function copyText(text, cb){
+  var done = function(){ if (cb) cb(); };
+  try {
+    if (navigator && navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+      return;
+    }
+  } catch (e) { /* 落到兜底 */ }
+  fallbackCopy(text, done);
+}
+function fallbackCopy(text, cb){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch (e) { /* 忽略 */ }
+  if (cb) cb();
+}
+
+/* ============================================================
+   6 · 选择 / 成员 / 池
+   ============================================================ */
+
+function addSel(id){
+  if (state.sel[id]) return;
+  state.sel[id] = true;
+  state.selCount++;
+  selOrder.push(id);
+}
+function rmSel(id){
+  if (!state.sel[id]) return;
+  delete state.sel[id];
+  state.selCount--;
+  var i = selOrder.indexOf(id);
+  if (i >= 0) selOrder.splice(i, 1);
+}
+function clearSel(){ state.sel = {}; state.selCount = 0; selOrder = []; }
+
+function setSel(id, on){
+  if (on) addSel(id); else rmSel(id);
+  var row = resEl.querySelector('.row[data-id="' + id + '"]');
+  if (row) row.classList.toggle('sel', !!on);
+}
+
+function addPool(n){
+  var take = [];
+  for (var i = 0; i < POOL_ITEMS.length && take.length < n; i++){
+    if (!state.members[POOL_ITEMS[i].id]) take.push(POOL_ITEMS[i].id);
+  }
+  for (var j = 0; j < take.length; j++) state.members[take[j]] = true;
+  return take;
+}
+
+function removeIds(ids){
+  for (var i = 0; i < ids.length; i++) delete state.members[ids[i]];
+}
+function restorIds(ids){
+  for (var i = 0; i < ids.length; i++) state.members[ids[i]] = true;
+}
+
+/* ============================================================
+   7 · 动作表
+   ============================================================ */
+
+function runAction(act, ds){
+  var k, i;
+
+  switch (act){
+    case 'noop': return;
+
+    case 'togglepanel':
+      state.panelOpen = !state.panelOpen;
+      render(); return;
+
+    case 'addmodal':
+      state.modal = 'add'; state.tab = 'find';
+      renderModal(); return;
+
+    case 'closemodal':
+      state.modal = null; renderModal(); return;
+
+    case 'overlay':
+      return;
+
+    case 'tab':
+      state.tab = ds.tab; renderModal(); return;
+
+    case 'addcond':
+      state.addMenu = !state.addMenu;
+      state.condPicker = null;
+      render(); return;
+
+    case 'pickcond':
+      state.condPicker = ds.cond;
+      state.addMenu = false;
+      render(); return;
+
+    case 'cancelpick':
+      state.condPicker = null; state.addMenu = false;
+      render(); return;
+
+    case 'delcond':
+      state.conds[ds.cond] = null;
+      state.stmtRaw = null; state.stmtError = false;
+      render(); return;
+
+    case 'togglekind':
+      var list = state.conds.kind ? state.conds.kind.slice() : [];
+      var at = list.indexOf(ds.val);
+      if (at >= 0) list.splice(at, 1); else list.push(ds.val);
+      state.conds.kind = list.length
+        ? KIND_ORDER.filter(function(x){ return list.indexOf(x) >= 0; }) : null;
+      state.stmtRaw = null; state.stmtError = false;
+      render(); return;
+
+    case 'editstmt':
+      state.editingStmt = true; render();
+      var inp = document.getElementById('stmtin');
+      if (inp){ inp.focus(); inp.select(); }
+      return;
+
+    case 'commitstmt':
+      commitStmt(); return;
+
+    case 'setcompute':
+      state.compute = ds.mode;
+      render(); return;
+
+    case 'apply':
+      applyCompute(); return;
+
+    case 'copycmd':
+      copyText(cmdString(), function(){
+        state.copied = true;
+        renderPanel();
+        setTimeout(function(){ state.copied = false; renderPanel(); }, 1200);
+      });
+      return;
+
+    case 'view':
+      state.view = ds.view;
+      hideTip();
+      render(); return;
+
+    case 'facet':
+      if (ds.facet === 'kind'){
+        var l2 = state.conds.kind ? state.conds.kind.slice() : [];
+        var a2 = l2.indexOf(ds.val);
+        if (a2 >= 0) l2.splice(a2, 1); else l2.push(ds.val);
+        state.conds.kind = l2.length
+          ? KIND_ORDER.filter(function(x){ return l2.indexOf(x) >= 0; }) : null;
+      } else if (ds.facet === 'year'){
+        var y = +ds.val, cy = state.conds.year;
+        if (cy && cy.from === y && cy.to === y) state.conds.year = null;
+        else state.conds.year = {from:y, to:y};
+      } else if (ds.facet === 'author'){
+        state.conds.author = state.conds.author === ds.val ? null : ds.val;
+      }
+      state.stmtRaw = null; state.stmtError = false;
+      render(); return;
+
+    case 'sort':
+      if (state.sort.key === ds.key){
+        state.sort.dir = state.sort.dir === 'desc' ? 'asc' : 'desc';
+      } else {
+        state.sort.key = ds.key;
+        state.sort.dir = 'desc';
+      }
+      render(); return;
+
+    case 'toggle':
+      setSel(ds.id, !state.sel[ds.id]);
+      renderToolbar();
+      return;
+
+    case 'togglegroup':
+      var gk = decodeURIComponent(ds.gkey);
+      var grp = findGroup(gk);
+      if (!grp) return;
+      var allOn = grp.ids.every(function(id2){ return state.sel[id2]; });
+      grp.ids.forEach(function(id3){ if (allOn) rmSel(id3); else addSel(id3); });
+      render(); return;
+
+    case 'clearallsel':
+      clearSel(); render(); return;
+
+    case 'clearsel':
+      clearSel();
+      state.zoneMenu = false; state.naming = false;
+      render(); return;
+
+    case 'openrow':
+      state.drawerId = ds.id;
+      renderDrawer();
+      var rows = resEl.querySelectorAll('.row.focus');
+      for (i = 0; i < rows.length; i++) rows[i].classList.remove('focus');
+      var cur = resEl.querySelector('.row[data-id="' + ds.id + '"]');
+      if (cur) cur.classList.add('focus');
+      return;
+
+    case 'rowout':
+      removeOneRow(ds.id); return;
+
+    case 'drill':
+      drillInto(decodeURIComponent(ds.gkey)); return;
+
+    case 'dot':
+      setSel(ds.id, !state.sel[ds.id]);
+      renderResults();
+      renderToolbar();
+      return;
+
+    case 'node':
+      state.conds.author = state.conds.author === ds.name ? null : ds.name;
+      state.stmtRaw = null; state.stmtError = false;
+      state.compute = 'none'; state.applied = 'none';
+      render(); return;
+
+    case 'tl':
+      var yy = +ds.month.slice(0, 4);
+      state.conds.year = {from:yy, to:yy};
+      state.stmtRaw = null; state.stmtError = false;
+      render(); return;
+
+    /* ---- 批量条 ---- */
+    case 'zonemenu':
+      state.zoneMenu = !state.zoneMenu; state.naming = false;
+      renderToolbar(); return;
+
+    case 'pickzone':
+      var cnt = state.selCount;
+      state.zoneMenu = false;
+      renderToolbar();
+      showBand('已加入 ' + cnt + ' 条 → ' + esc(ds.zone) + ' · 钉在 #' + state.pin, function(){});
+      return;
+
+    case 'removesel':
+      var ids0 = selOrder.slice();
+      if (!ids0.length) return;
+      removeIds(ids0);
+      clearSel();
+      state.zoneMenu = false; state.naming = false;
+      render();
+      showBand('已移出 ' + ids0.length + ' 条 · 库里没有变化', function(){
+        restorIds(ids0);
+        for (var si = 0; si < ids0.length; si++) addSel(ids0[si]);
+        hideBand();
+        render();
+      });
+      return;
+
+    case 'exportsel':
+      var lines = ['类型\t标题\t作者\t发布\t赞同'];
+      selOrder.forEach(function(id4){
+        var it4 = BY_ID[id4];
+        if (it4) lines.push(KIND_META[it4.kind].label + '\t' + it4.title + '\t' + it4.author +
+          '\t' + it4.publish + '\t' + it4.voteup);
+      });
+      copyText(lines.join('\n'), function(){
+        showBand('已导出 ' + selOrder.length + ' 条 · 已复制到剪贴板', null);
+      });
+      return;
+
+    case 'namesel':
+      state.naming = !state.naming; state.zoneMenu = false;
+      renderToolbar();
+      var ni = document.getElementById('nameinput');
+      if (ni) ni.focus();
+      return;
+
+    case 'namesave':
+      var el2 = document.getElementById('nameinput');
+      var nm = el2 ? el2.value.trim() : '';
+      if (!nm){ nm = '未命名一组'; }
+      state.naming = false; state.nameVal = nm;
+      var ncnt = state.selCount;
+      renderToolbar();
+      showBand('已命名「' + esc(nm) + '」· ' + ncnt + ' 条', function(){
+        state.nameVal = '';
+        hideBand();
+        renderToolbar();
+      });
+      return;
+
+    /* ---- 反馈带 ---- */
+    case 'undo':
+      var fn = state._undo;
+      state._undo = null;
+      if (fn){ fn(); }
+      else { hideBand(); render(); }
+      return;
+
+    /* ---- 更新 ---- */
+    case 'update':
+      doUpdate(); return;
+
+    /* ---- 抽屉 ---- */
+    case 'closedrawer':
+      state.drawerId = null; state.drawerZone = false;
+      renderDrawer();
+      var fr = resEl.querySelectorAll('.row.focus');
+      for (i = 0; i < fr.length; i++) fr[i].classList.remove('focus');
+      return;
+
+    case 'unproj':
+      state.projAuthors[ds.author] = true;
+      renderDrawer(); return;
+
+    case 'drawerremove':
+      var did = state.drawerId;
+      state.drawerId = null; state.drawerZone = false;
+      removeOneRow(did);
+      return;
+
+    case 'drawerzone':
+      state.drawerZone = !state.drawerZone; renderDrawer(); return;
+
+    case 'drawerzone2':
+      state.drawerZone = false; renderDrawer();
+      showBand('已加入 1 条 → ' + esc(ds.zone) + ' · 钉在 #' + state.pin, function(){});
+      return;
+
+    /* ---- 空态 ---- */
+    case 'clearall':
+      state.conds = {kind:null, year:null, author:null};
+      state.stmtRaw = null; state.stmtError = false;
+      render(); return;
+
+    /* ---- 加东西 ---- */
+    case 'projectfind':
+      state.modal = null;
+      renderModal();
+      runLoading(600, function(){
+        var added = addPool(328);
+        render();
+        showBand('已加入 ' + added.length + ' 条 · 钉在 #' + state.pin, function(){
+          removeIds(added);
+          hideBand();
+          render();
+        });
+      });
+      return;
+
+    case 'projectlist':
+      var st2 = listStats(state.listVal);
+      state.modal = null;
+      renderModal();
+      runLoading(600, function(){
+        var added2 = addPool(Math.max(st2.ok, 0));
+        render();
+        showBand('已加入 ' + added2.length + ' 条 · 钉在 #' + state.pin, function(){
+          removeIds(added2);
+          hideBand();
+          render();
+        });
+      });
+      return;
+  }
+}
+
+function findGroup(key){
+  if (!state._groups) return null;
+  for (var i = 0; i < state._groups.length; i++){
+    if (state._groups[i].key === key) return state._groups[i];
+  }
+  return null;
+}
+
+function commitStmt(){
+  if (!state.editingStmt) return;
+  var inp = document.getElementById('stmtin');
+  var raw = inp ? inp.value : '';
+  var parsed = parseStatement(raw);
+  if (parsed){
+    state.conds = {
+      kind: parsed.kind && parsed.kind.length ? parsed.kind : null,
+      year: parsed.year,
+      author: parsed.author || null
+    };
+    state.stmtRaw = null;
+    state.stmtError = false;
+  } else {
+    state.stmtRaw = raw;
+    state.stmtError = true;
+  }
+  state.editingStmt = false;
+  render();
+}
+
+function applyCompute(){
+  var target = state.compute;
+  runLoading(600, function(){
+    state.applied = target;
+    if (target === 'cluster') state.clusterSeed++;
+    render();
+  });
+}
+
+function doUpdate(){
+  if (state.updCount === 0 || state.updBusy) return;
+  state.updBusy = true;
+  renderHead();
+  var btn = headEl.querySelector('.upd');
+  if (btn){ btn.textContent = '更新中…'; btn.classList.add('busy'); }
+  runLoading(800, function(){
+    var prevPin = state.pin, prevCnt = state.updCount;
+    state.pin = 7;
+    state.updCount = 0;
+    state.updBusy = false;
+    render();
+    showBand('已更新到 #7 · 17 条有新内容 · 3 条正文被改过', function(){
+      state.pin = prevPin;
+      state.updCount = prevCnt;
+      hideBand();
+      render();
+    });
+  });
+}
+
+function removeOneRow(id){
+  if (!id) return;
+  var it = BY_ID[id];
+  var title = it ? it.title : '';
+  var wasSel = !!state.sel[id];
+  delete state.members[id];
+  rmSel(id);
+  if (state.drawerId === id){ state.drawerId = null; renderDrawer(); }
+  render();
+  showBand('已移出 1 条「' + esc(title.slice(0, 18)) + (title.length > 18 ? '…' : '') +
+    '」· 库里没有变化', function(){
+    state.members[id] = true;
+    if (wasSel) addSel(id);
+    hideBand();
+    render();
+  });
+}
+
+function drillInto(key){
+  if (state.applied === 'group'){
+    if (state.groupBy === 'author') state.conds.author = key;
+    else if (state.groupBy === 'year') state.conds.year = {from: +key, to: +key};
+    else if (state.groupBy === 'kind') state.conds.kind = [key];
+  } else if (state.applied === 'month'){
+    var y = +key.slice(0, 4);
+    state.conds.year = {from:y, to:y};
+  } else {
+    return;
+  }
+  state.stmtRaw = null;
+  state.stmtError = false;
+  state.compute = 'none';
+  state.applied = 'none';
+  render();
+}
+
+/* ============================================================
+   8 · 提示浮层
+   ============================================================ */
+
+function showTip(html, ev){
+  tipEl.hidden = false;
+  tipEl.innerHTML = html;
+  var x = ev.clientX + 14, y = ev.clientY + 16;
+  var w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  if (x + w > window.innerWidth - 8) x = ev.clientX - w - 12;
+  if (y + h > window.innerHeight - 8) y = ev.clientY - h - 12;
+  tipEl.style.left = x + 'px';
+  tipEl.style.top = y + 'px';
+}
+function hideTip(){ tipEl.hidden = true; }
+
+/* ============================================================
+   9 · 事件
+   ============================================================ */
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!t) return;
+  var act = t.getAttribute('data-act');
+  if (t.tagName === 'A') e.preventDefault();
+  if (act === 'overlay'){
+    if (e.target === t){
+      state.modal = null; renderModal();
+    }
+    return;
+  }
+  var ds = {};
+  for (var key in t.dataset){
+    if (Object.prototype.hasOwnProperty.call(t.dataset, key)) ds[key] = t.dataset[key];
+  }
+  runAction(act, ds);
+});
+
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if (!t || !t.getAttribute) return;
+  var act = t.getAttribute('data-act');
+  if (!act) return;
+  if (act === 'yearfrom'){
+    var y1 = +t.value;
+    var cur = state.conds.year || {from:y1, to:y1};
+    state.conds.year = {from:y1, to:cur.to};
+    state.stmtRaw = null; state.stmtError = false;
+    render(); return;
+  }
+  if (act === 'yearto'){
+    var y2 = +t.value;
+    var cur2 = state.conds.year || {from:y2, to:y2};
+    state.conds.year = {from:cur2.from, to:y2};
+    state.stmtRaw = null; state.stmtError = false;
+    render(); return;
+  }
+  if (act === 'picksauthor'){
+    state.conds.author = t.value || null;
+    state.stmtRaw = null; state.stmtError = false;
+    render(); return;
+  }
+  if (act === 'groupby'){
+    state.groupBy = t.value;
+    if (state.compute !== 'group') state.compute = 'group';
+    render(); return;
+  }
+  if (act === 'measure'){
+    state.measure = t.value;
+    render(); return;
+  }
+});
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if (!t || !t.id) return;
+  if (t.id === 'findq'){ state.find.q = t.value; return; }
+  if (t.id === 'keyin'){
+    state.keyVal = t.value;
+    var kh = document.getElementById('keyhint');
+    if (kh) kh.textContent = keyHint(t.value);
+    return;
+  }
+  if (t.id === 'listin'){
+    state.listVal = t.value;
+    var lh = document.getElementById('listhint');
+    if (lh) lh.textContent = listStats(t.value).text;
+    return;
+  }
+  if (t.id === 'nameinput'){ state.nameVal = t.value; return; }
+});
+
+document.addEventListener('keydown', function(e){
+  if (!e.target || !e.target.id) return;
+  if (e.target.id === 'stmtin' && e.key === 'Enter'){
+    e.preventDefault();
+    commitStmt();
+    return;
+  }
+  if (e.target.id === 'findq' && e.key === 'Enter'){
+    e.preventDefault();
+    state.find.done = true;
+    renderModal();
+    return;
+  }
+  if (e.target.id === 'findq' && e.key === 'Escape'){
+    state.modal = null; renderModal(); return;
+  }
+  if (e.target.id === 'nameinput' && e.key === 'Enter'){
+    e.preventDefault();
+    runAction('namesave', {});
+    return;
+  }
+  if (e.key === 'Escape'){
+    if (state.modal){ state.modal = null; renderModal(); return; }
+    if (state.drawerId){ runAction('closedrawer', {}); return; }
+    if (state.addMenu || state.condPicker){ state.addMenu = false; state.condPicker = null; render(); }
+  }
+});
+
+resEl.addEventListener('mousemove', function(e){
+  var t = e.target;
+  var c = t && t.closest ? t.closest('circle.dot') : null;
+  if (!c){ hideTip(); return; }
+  var it = BY_ID[c.getAttribute('data-id')];
+  if (!it) return;
+  showTip('<b>' + esc(it.title) + '</b><span>' + esc(it.author) + ' · ' + it.publish +
+    ' · ' + fmtNum(it.voteup) + ' 赞</span>', e);
+});
+resEl.addEventListener('mouseleave', hideTip);
+
+window.addEventListener('scroll', hideTip, true);
+
+/* ============================================================
+   10 · 启动
+   ============================================================ */
+
+render();
+renderModal();
+
+/* 便于自检的出口（不影响界面） */
+window.__ws = {
+  state: state,
+  run: runAction,
+  render: render,
+  renderModal: renderModal,
+  statementText: statementText,
+  parse: parseStatement,
+  groups: function(){ return state._groups; },
+  items: function(){ return state._items; },
+  data: function(){ return {WS: WS_ITEMS, POOL: POOL_ITEMS, ALL: ALL}; },
+  listStats: listStats,
+  keyHint: keyHint
+};
+
+})();
+</script>
+
+</body>
+</html>

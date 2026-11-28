@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentidb · 内容的抽屉 v2 · 一屏设计稿</title>
+<style>
+  :root{
+    --bg:#FAF9F6; --ink:#191816; --ink-2:#3B3833; --muted:#6E6A62; --faint:#9A948A;
+    --rule:#E4DFD5; --rule-soft:#EFEBE3; --panel:#F5F2EA;
+    --yes:#2C5D4F; --no:#8E3B2C; --sel:#F3F0E8;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg)}
+  body{color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+
+  /* 设计稿框架 */
+  .frame{max-width:1320px;margin:0 auto}
+  .screentag{background:#191816;color:#FCFBF8;font-family:var(--mono);font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;padding:9px 20px;display:flex;gap:14px;
+    align-items:baseline}
+  .screentag b{font-weight:500}
+  .screentag span{color:#8F887C;letter-spacing:.04em;text-transform:none;font-size:11px}
+
+  .shell{background:var(--bg);border:1px solid var(--rule);border-top:none;
+    display:flex;flex-direction:column;height:860px;overflow:hidden}
+
+  .topbar{display:flex;align-items:center;gap:14px;height:42px;padding:0 22px;background:#fff;
+    border-bottom:1px solid var(--rule);flex-shrink:0;font-size:12px;color:var(--muted)}
+  .topbar .mark{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+  .topbar .path{display:flex;gap:8px;align-items:center;color:var(--faint)}
+  .topbar .path b{color:var(--ink-2);font-weight:500}
+  .topbar .right{margin-left:auto;display:flex;gap:14px;align-items:center}
+  .topbar .right a{color:var(--muted);text-decoration:none;cursor:pointer}
+  .topbar .right a:hover{color:var(--ink)}
+
+  .phead{padding:18px 22px 16px;border-bottom:1px solid var(--rule);flex-shrink:0;display:flex;
+    align-items:baseline;gap:11px}
+  .phead h1{font-size:19px;font-weight:600;letter-spacing:-.005em;margin:0}
+  .lock{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:1px 6px;
+    border:1px solid var(--rule);color:var(--faint)}
+  .phead .facts{margin-left:14px;font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:8px}
+  .phead .facts b{color:var(--ink-2);font-weight:500}
+  .phead .facts .dot{color:#C9C2B2}
+  .phead .upd{margin-left:auto;font-size:11.5px;color:var(--no);border:1px solid rgba(142,59,44,.3);
+    background:#FBF4F0;padding:3px 9px;cursor:pointer;font-family:var(--mono)}
+  .phead .upd:hover{background:#F7ECE6}
+
+  .toolbar{display:flex;align-items:center;gap:14px;height:44px;padding:0 22px;background:#fff;
+    border-bottom:1px solid var(--rule);flex-shrink:0}
+  .views{display:flex;gap:1px}
+  .view{font-size:12.5px;color:var(--muted);padding:4px 10px;border:1px solid transparent;cursor:pointer}
+  .view:hover{color:var(--ink);background:var(--bg);border-color:var(--rule)}
+  .view.on{color:var(--ink);background:var(--bg);border-color:var(--rule);font-weight:600}
+  .tright{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .btn{font-size:12px;padding:5px 13px;cursor:pointer;border:1px solid var(--ink);
+    font-family:var(--sans);background:#fff;color:var(--ink);line-height:1.5}
+  .btn.dark{background:var(--ink);color:#FCFBF8}
+  .btn.dark:hover{background:#000}
+  .btn.lite{background:#fff;color:var(--ink);border-color:var(--rule)}
+  .btn.lite:hover{border-color:var(--ink)}
+
+  .body{flex:1;display:flex;min-height:0;overflow:hidden}
+
+  .rail{width:196px;flex-shrink:0;border-right:1px solid var(--rule);background:#FCFBF8;
+    overflow-y:auto;padding:14px 0 16px}
+  .rail-h{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);padding:0 15px 5px}
+  .rail-h.sec{margin-top:15px;padding-top:13px;border-top:1px solid var(--rule)}
+  .facet{padding:2px 15px;cursor:pointer}
+  .facet:hover{background:#fff}
+  .facet.on{background:#EDE8DC}
+  .facet .fh{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink-2)}
+  .facet .fh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .facet .fh i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint);
+    font-variant-numeric:tabular-nums;flex-shrink:0}
+  .fb{height:2px;background:var(--rule-soft);margin:2px 0 4px}
+  .fb i{display:block;height:100%;background:#C0B8A8}
+  .facet.on .fb i{background:var(--ink)}
+  .more{padding:3px 15px 2px;font-size:10.5px;color:var(--faint)}
+
+  /* 表 */
+  .res{flex:1;min-width:0}
+  .res.tbl{display:flex;flex-direction:column;overflow:hidden}
+  .thead{display:grid;grid-template-columns:16px 34px 1fr 82px 96px;gap:10px;align-items:center;
+    padding:7px 18px;border-bottom:1px solid var(--rule);background:#FCFBF8;
+    font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--faint);flex-shrink:0}
+  .thead .e{justify-self:end}
+  .trow{display:grid;grid-template-columns:16px 34px 1fr 82px 96px;gap:10px;align-items:center;
+    padding:8px 18px;border-bottom:1px solid var(--rule-soft);cursor:pointer;flex-shrink:0}
+  .trow:hover{background:#fff}
+  .trow.focus{background:#fff;box-shadow:inset 2px 0 0 var(--ink)}
+  .ttl{font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .au{font-size:12px;color:var(--muted);justify-self:end;border-bottom:1px solid transparent;
+    padding-bottom:1px;white-space:nowrap}
+  .au:hover{border-bottom-color:var(--faint)}
+  .mt{font-family:var(--mono);font-size:9.5px;color:var(--faint);text-align:right;
+    font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+  .rfoot{padding:9px 18px;font-family:var(--mono);font-size:10px;color:var(--faint);
+    border-top:1px solid var(--rule);background:#FCFBF8;margin-top:auto;flex-shrink:0}
+
+  .kind{font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:1px 0;text-align:center;
+    border:1px solid var(--rule);color:var(--muted);background:#fff;width:34px;flex-shrink:0}
+  .kind.a{color:#2C5D4F;border-color:rgba(44,93,79,.28)}
+  .kind.b{color:#6B5A2E;border-color:rgba(107,90,46,.28)}
+  .kind.c{color:#4A4A6B;border-color:rgba(74,74,107,.28)}
+  .kind.d{color:#7A5230;border-color:rgba(122,82,48,.28)}
+
+  .cb{width:13px;height:13px;border:1px solid #C6BFB0;background:#fff;position:relative;flex-shrink:0}
+  .trow:hover .cb{border-color:#9A948A}
+
+  /* ── 抽屉 · 三段式：头固定 / 中滚动 / 底固定 ─────── */
+  .drawer{width:340px;flex-shrink:0;border-left:1px solid var(--rule);background:#fff;
+    display:flex;flex-direction:column;min-height:0}
+
+  /* 1 · 头部固定 */
+  .dr-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule);
+    flex:0 0 auto;background:#fff}
+  .dr-h .hr{margin-left:auto;display:flex;align-items:center;gap:11px}
+  .dr-id{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.02em}
+  .dr-h .x{color:var(--faint);cursor:pointer;font-size:13px;line-height:1;padding:2px 3px}
+  .dr-h .x:hover{color:var(--ink)}
+
+  /* 2 · 中间滚动：定高 + 可见细滚动条 */
+  .dr-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+    scrollbar-gutter:stable;scrollbar-width:thin;
+    scrollbar-color:#CBC3B2 #FCFBF8;overscroll-behavior:contain}
+  .dr-scroll::-webkit-scrollbar{width:9px}
+  .dr-scroll::-webkit-scrollbar-track{background:#FCFBF8;border-left:1px solid #F0EBE1}
+  .dr-scroll::-webkit-scrollbar-thumb{background:#CBC3B2;border:2px solid #FCFBF8;
+    min-height:44px}
+  .dr-scroll::-webkit-scrollbar-thumb:hover{background:#B3AB99}
+
+  .dr-body{padding:0 16px 20px}
+
+  .sec{padding:13px 0 12px;border-bottom:1px solid var(--rule-soft)}
+  .sec.last{border-bottom:none;padding-bottom:6px}
+
+  .cw-title{font-size:15px;font-weight:600;line-height:1.5;margin:0;letter-spacing:-.005em;
+    color:var(--ink)}
+  .cw-auth{font-size:12.5px;color:var(--ink);line-height:1.5}
+  .cw-auth .inst{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--yes);
+    border:1px solid rgba(44,93,79,.25);padding:0 3px;margin-left:6px;vertical-align:1.5px}
+  .romark{margin-top:6px;font-family:var(--mono);font-size:9px;line-height:1.7;color:#B3ACA0;
+    letter-spacing:.02em}
+
+  .cw-meta{font-size:11.5px;color:var(--muted);line-height:1.85}
+  .cw-meta b{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .cw-meta .sep{margin:0 5px;color:#CFC8BA}
+  .cw-meta .nf{color:var(--faint)}
+
+  .kv{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;font-size:11.5px}
+  .kv .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--faint);padding-top:2px}
+  .kv .v{color:var(--ink-2);line-height:1.6}
+  .kv .v b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .sub{display:flex;align-items:baseline;margin:0 0 8px;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.12em;color:var(--faint)}
+  .sub i{font-style:normal;margin-left:auto;font-size:9px;letter-spacing:.04em;color:#B3ACA0}
+
+  /* 正文：沿用 340 宽版本 · 13px / 1.75 · 全文不截断 */
+  .prose{font-size:13px;line-height:1.75;color:var(--ink-2);letter-spacing:.01em}
+  .prose p{margin:0 0 9px}
+  .prose p:last-child{margin-bottom:0}
+
+  /* 3 · 底栏固定 */
+  .dr-foot{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:11px 16px 13px;
+    border-top:1px solid var(--rule);background:#fff}
+  .dr-foot .btn.warn{font-size:11.5px;padding:6px 12px;color:var(--no);
+    border-color:rgba(142,59,44,.38);background:#FBF4F0}
+  .dr-foot .btn.warn:hover{background:#F7ECE6;border-color:var(--no)}
+
+  .note{max-width:1320px;margin:0 auto;padding:24px 0 48px;font-size:12.5px;color:var(--muted);
+    line-height:1.9}
+  .note b{color:var(--ink)}
+  .note code{font-family:var(--mono);font-size:11px;background:#EFEBE2;padding:1px 5px}
+</style>
+</head>
+<body>
+
+<div class="frame">
+
+  <div class="screentag">
+    <b>正常宽度 340 · 正文用滚动读全文 · 不加宽</b>
+    <span>（加宽会把列表压到只剩两列）</span>
+  </div>
+
+  <div class="shell">
+
+    <div class="topbar">
+      <div class="mark">Sentidb</div>
+      <div class="path">· <span>我的区</span> · <b>内卷研究</b></div>
+      <div class="right"><a>去看总库</a><a>切换区</a><a>zhang</a></div>
+    </div>
+
+    <div class="phead">
+      <h1>内卷研究</h1>
+      <span class="lock">私有</span>
+      <div class="facts">
+        <span><b>482</b> 条</span>
+        <span class="dot">·</span>
+        <span><b>34</b> 位作者</span>
+        <span class="dot">·</span>
+        <span>内容时间 <b>2019-04 → 2026-05</b></span>
+      </div>
+      <div class="upd">3 条可更新</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="views">
+        <div class="view on">表</div>
+        <div class="view">分布</div>
+        <div class="view">关系</div>
+        <div class="view">时间</div>
+      </div>
+      <div class="tright">
+        <button class="btn dark">查</button>
+        <button class="btn lite">+ 加东西</button>
+      </div>
+    </div>
+
+    <div class="body">
+
+      <div class="rail">
+        <div class="rail-h">这里有什么</div>
+        <div class="facet on"><div class="fh"><span>回答</span><i>313</i></div><div class="fb"><i style="width:100%"></i></div></div>
+        <div class="facet"><div class="fh"><span>想法</span><i>72</i></div><div class="fb"><i style="width:23%"></i></div></div>
+        <div class="facet"><div class="fh"><span>文章</span><i>63</i></div><div class="fb"><i style="width:20%"></i></div></div>
+        <div class="facet"><div class="fh"><span>问题</span><i>34</i></div><div class="fb"><i style="width:11%"></i></div></div>
+
+        <div class="rail-h sec">年份</div>
+        <div class="facet"><div class="fh"><span>2019</span><i>19</i></div><div class="fb"><i style="width:12%"></i></div></div>
+        <div class="facet"><div class="fh"><span>2020</span><i>121</i></div><div class="fb"><i style="width:79%"></i></div></div>
+        <div class="facet"><div class="fh"><span>2021</span><i>154</i></div><div class="fb"><i style="width:100%"></i></div></div>
+        <div class="facet"><div class="fh"><span>2022</span><i>106</i></div><div class="fb"><i style="width:69%"></i></div></div>
+        <div class="facet"><div class="fh"><span>2023</span><i>36</i></div><div class="fb"><i style="width:23%"></i></div></div>
+        <div class="facet"><div class="fh"><span>2024</span><i>27</i></div><div class="fb"><i style="width:18%"></i></div></div>
+        <div class="facet"><div class="fh"><span>2025</span><i>14</i></div><div class="fb"><i style="width:9%"></i></div></div>
+        <div class="facet"><div class="fh"><span>2026</span><i>5</i></div><div class="fb"><i style="width:3%"></i></div></div>
+
+        <div class="rail-h sec">作者</div>
+        <div class="facet"><div class="fh"><span>李四</span><i>41</i></div></div>
+        <div class="facet"><div class="fh"><span>王五</span><i>36</i></div></div>
+        <div class="facet"><div class="fh"><span>陈默</span><i>33</i></div></div>
+        <div class="facet"><div class="fh"><span>孙七</span><i>28</i></div></div>
+        <div class="facet"><div class="fh"><span>赵六</span><i>25</i></div></div>
+        <div class="facet"><div class="fh"><span>周八</span><i>22</i></div></div>
+        <div class="facet"><div class="fh"><span>郑十</span><i>16</i></div></div>
+        <div class="more">其它 27 位</div>
+      </div>
+
+      <div class="res tbl">
+
+        <div class="thead">
+          <span></span>
+          <span>类型</span>
+          <span>标题</span>
+          <span class="e">作者</span>
+          <span class="e">时间 · 赞同</span>
+        </div>
+
+        <div class="trow focus">
+          <span class="cb"></span><span class="kind a">回答</span>
+          <span class="ttl">为什么年轻人越来越「卷」？</span>
+          <span class="au">张三</span><span class="mt">2021-03 · 1,204</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind b">文章</span>
+          <span class="ttl">从绩点到工时：内卷的三次转义</span>
+          <span class="au">李四</span><span class="mt">2021-06 · 96</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind a">回答</span>
+          <span class="ttl">内卷和躺平是一枚硬币吗</span>
+          <span class="au">张三</span><span class="mt">2021-07 · 288</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind a">回答</span>
+          <span class="ttl">绩点为王：一场没有退出机制的比赛</span>
+          <span class="au">张三</span><span class="mt">2020-12 · 614</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind c">想法</span>
+          <span class="ttl">今天又被卷到了</span>
+          <span class="au">王五</span><span class="mt">2020-11 · 34</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind a">回答</span>
+          <span class="ttl">在学术里，谁在定义「正常水平」</span>
+          <span class="au">陈默</span><span class="mt">2020-11 · 233</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind a">回答</span>
+          <span class="ttl">当所有人都在加班，谁真的赢了</span>
+          <span class="au">孙七</span><span class="mt">2020-10 · 412</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind b">文章</span>
+          <span class="ttl">内卷的语义史：一个学术词的通俗化</span>
+          <span class="au">周八</span><span class="mt">2020-10 · 158</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind d">问题</span>
+          <span class="ttl">如何看待「内卷」成为流行语？</span>
+          <span class="au">郑十</span><span class="mt">2020-09 · 61</span>
+        </div>
+
+        <div class="trow">
+          <span class="cb"></span><span class="kind a">回答</span>
+          <span class="ttl">努力还能换来什么</span>
+          <span class="au">吴九</span><span class="mt">2020-09 · 197</span>
+        </div>
+
+        <div class="rfoot">482 条 · 按 created_at 倒序 · 已显示 10</div>
+      </div>
+
+      <!-- 抽屉 · 内容的 · 340 · 三段式 -->
+      <aside class="drawer">
+
+        <div class="dr-h">
+          <span class="kind a">回答</span>
+          <span class="dr-id">#7391…04</span>
+          <span class="hr"><span class="x">✕</span></span>
+        </div>
+
+        <div class="dr-scroll">
+          <div class="dr-body">
+
+            <div class="sec">
+              <h2 class="cw-title">为什么年轻人越来越「卷」？</h2>
+            </div>
+
+            <div class="sec">
+              <div class="cw-auth">张三<span class="inst">机构</span></div>
+              <div class="romark">作者与问题在本抽屉里不可点（D-04：抽屉只读）</div>
+            </div>
+
+            <div class="sec">
+              <div class="cw-meta">
+                <div>发布 <b>2021-03-11</b><span class="sep">·</span>赞同 <b>1,204</b></div>
+                <div>评论 <b>212</b><span class="nf">（未收录）</span></div>
+              </div>
+            </div>
+
+            <div class="sec">
+              <div class="kv">
+                <span class="k">出处</span>
+                <span class="v">从问题《如何看待「内卷」…》第 1 页抓到</span>
+                <span class="k">版本</span>
+                <span class="v">共 <b>2</b> 个 · 你看的是 <b>#2</b></span>
+              </div>
+            </div>
+
+            <div class="sec last">
+              <div class="sub"><span>正文</span><i>全文 · 6 段</i></div>
+              <div class="prose">
+                <p>这几年「卷」从一个学术词变成了日常抱怨。奇怪的是，抱怨的内容一直在变：先是绩点，然后是工时，最后连谈恋爱都能「卷」起来。标准一年比一年高，可被抱怨的那件事本身，好像从来不是重点。大家只是需要一个词，用来指认那种「明明更用力了，位置却没动」的感觉。</p>
+                <p>最早拿它说事的是农业。一块地越种越细，投入翻一倍，产出只多半成——这就是「农业内卷化」。它说的从来不是竞争，而是加了力气、总量没变。后来这个词被搬进城市，搬进写字楼，搬进教室，意思悄悄换了一次：从「没有增长」换成了「过度竞争」。</p>
+                <p>今天说的卷更冷：不是竞争变多了，是努力本身的收益率在下降。所有人的下班时间往后推两小时，排名一点没动，只有睡眠少了。你多做的那些，确实被人看见了，但也立刻变成了新的及格线；第二年，它就不再是加分项，而是起步价。</p>
+                <p>这也解释了反内卷为什么总失败。一个人退出不改变规则，规则由所有人的平均行为定；谁先松手，谁先掉队。所以没人愿意当第一个。公司层面也一样：一家少加班，订单就流向另一家，于是谁都不敢先停。个体的理性，在这里刚好拼成集体的荒谬。</p>
+                <p>更麻烦的是卷会自我强化：你多干一小时，别人就得跟；别人跟了，你的多干就白干，于是再多干一小时。每个人都理性，合起来就荒谬。而且它很擅长伪装成「上进」——你很难反对一个看起来在努力的人，哪怕这份努力只是把所有人的成本一起抬高。</p>
+                <p>但也不必太悲观。难受的不是竞争，是看不见终点。只要还能说清楚「做到什么程度算够」，卷就只是累，不是病。说不清，那个数就由别人替你定。所以真正值得争的，可能不是「谁更能卷」，而是「谁有权定义够」——这句话说出口，比任何一句加油都管用。</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="dr-foot">
+          <button class="btn warn">移出这个区</button>
+        </div>
+
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>加宽取消，改成滚动。</b>340 减掉两侧 16 的内边距、再让出一条细滚动条，一行约 23 个汉字，接近手机阅读宽度，读长文成立；
+  而 340 → 760 会把中间列表压到只剩两列，代价太大。用滚动换「列表不动」，比一个半开的中间态划算。
+  <br><b>三段式。</b>头部（类型 + 编号 + <code>✕</code>）与底栏（<code>移出这个区</code>）固定，中间整块滚动；
+  正文六段全文，无截断、无渐隐、无省略号，滚动条细而可见，一路能读到结尾。
+  <br><b>守 D-04。</b>内容是末端，没有完整页，所以底栏没有「加宽」，也没有「打开完整页」；<code>张三</code> 与问题《如何看待「内卷」…》都只是纯文本，无下划线、无手型。
+</div>
+
+</body>
+</html>

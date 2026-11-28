@@ -1,0 +1,3 @@
+# 真实录制夹具必须**逐字节保真**：git 的 eol 转换会把"与 `data/crawl/raw/` 里的源录制
+# 逐字节相同"这条判据弄坏（那几个 .json 末尾有换行），而"夹具是真的"正是 M1/M2 的证据链。
+tests/fixtures/zhihu/*.json -text

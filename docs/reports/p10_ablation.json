@@ -1,0 +1,2776 @@
+{
+ "runs": [
+  {
+   "cases": [
+    {
+     "label": "不过滤",
+     "best_ms": 39.08660000888631,
+     "best": "post+ivf(nlist=256, nprobe=32)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.98599997512065,
+       "ratio": 1.1253473048338936,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 53.06050000945106,
+       "ratio": 1.3575112697801242,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.98599997512065,
+       "ratio": 1.1253473048338936,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 53.06050000945106,
+       "ratio": 1.3575112697801242,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 53.06050000945106,
+       "ratio": 1.3575112697801242,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.98599997512065,
+       "ratio": 1.1253473048338936,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 53.06050000945106,
+       "ratio": 1.3575112697801242,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 53.061,
+      "pre+brute": 109.791,
+      "post+ivf(nlist=256, nprobe=1)": 40.591,
+      "pre+ivf(nlist=256, nprobe=1)": 61.863,
+      "post+ivf(nlist=256, nprobe=2)": 45.823,
+      "pre+ivf(nlist=256, nprobe=2)": 69.648,
+      "post+ivf(nlist=256, nprobe=4)": 42.016,
+      "pre+ivf(nlist=256, nprobe=4)": 59.719,
+      "post+ivf(nlist=256, nprobe=8)": 40.911,
+      "pre+ivf(nlist=256, nprobe=8)": 58.187,
+      "post+ivf(nlist=256, nprobe=16)": 52.725,
+      "pre+ivf(nlist=256, nprobe=16)": 62.777,
+      "post+ivf(nlist=256, nprobe=32)": 39.087,
+      "pre+ivf(nlist=256, nprobe=32)": 61.596,
+      "post+ivf(nlist=256, nprobe=64)": 43.986,
+      "pre+ivf(nlist=256, nprobe=64)": 68.974,
+      "post+ivf(nlist=256, nprobe=128)": 40.469,
+      "pre+ivf(nlist=256, nprobe=128)": 65.272,
+      "post+ivf(nlist=256, nprobe=256)": 41.129,
+      "pre+ivf(nlist=256, nprobe=256)": 60.539
+     }
+    },
+    {
+     "label": "source = 'zhihu'（宽松）",
+     "best_ms": 40.18700000597164,
+     "best": "post+brute",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.433999991975725,
+       "ratio": 1.0807972723896184,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 40.18700000597164,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.433999991975725,
+       "ratio": 1.0807972723896184,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 40.18700000597164,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 40.18700000597164,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.433999991975725,
+       "ratio": 1.0807972723896184,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 40.18700000597164,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 40.187,
+      "pre+brute": 109.771,
+      "post+ivf(nlist=256, nprobe=1)": 53.046,
+      "pre+ivf(nlist=256, nprobe=1)": 162.24,
+      "post+ivf(nlist=256, nprobe=2)": 42.787,
+      "pre+ivf(nlist=256, nprobe=2)": 139.105,
+      "post+ivf(nlist=256, nprobe=4)": 42.022,
+      "pre+ivf(nlist=256, nprobe=4)": 154.997,
+      "post+ivf(nlist=256, nprobe=8)": 56.522,
+      "pre+ivf(nlist=256, nprobe=8)": 146.672,
+      "post+ivf(nlist=256, nprobe=16)": 52.667,
+      "pre+ivf(nlist=256, nprobe=16)": 172.069,
+      "post+ivf(nlist=256, nprobe=32)": 50.179,
+      "pre+ivf(nlist=256, nprobe=32)": 183.661,
+      "post+ivf(nlist=256, nprobe=64)": 43.434,
+      "pre+ivf(nlist=256, nprobe=64)": 146.183,
+      "post+ivf(nlist=256, nprobe=128)": 40.488,
+      "pre+ivf(nlist=256, nprobe=128)": 137.357,
+      "post+ivf(nlist=256, nprobe=256)": 49.618,
+      "pre+ivf(nlist=256, nprobe=256)": 161.046
+     }
+    },
+    {
+     "label": "zhihu + timestamp ≥ 中位（中等）",
+     "best_ms": 39.02259998722002,
+     "best": "post+ivf(nlist=256, nprobe=2)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 52.71809999248944,
+       "ratio": 1.3509632881908107,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 11.508
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 102.77520000818186,
+       "ratio": 2.633735323680148,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 110.419
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 169.54930001520552,
+       "ratio": 4.344900136606307,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 39.14700000314042,
+       "ratio": 1.0031878966537633,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.168
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 39.14700000314042,
+       "ratio": 1.0031878966537633,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 48.438
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 52.71809999248944,
+       "ratio": 1.3509632881908107,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 32.778
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 39.14700000314042,
+       "ratio": 1.0031878966537633,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 29.168
+      }
+     },
+     "measured_ms": {
+      "post+brute": 39.147,
+      "pre+brute": 102.775,
+      "post+ivf(nlist=256, nprobe=1)": 44.449,
+      "pre+ivf(nlist=256, nprobe=1)": 158.931,
+      "post+ivf(nlist=256, nprobe=2)": 39.023,
+      "pre+ivf(nlist=256, nprobe=2)": 158.798,
+      "post+ivf(nlist=256, nprobe=4)": 42.547,
+      "pre+ivf(nlist=256, nprobe=4)": 150.811,
+      "post+ivf(nlist=256, nprobe=8)": 41.633,
+      "pre+ivf(nlist=256, nprobe=8)": 164.031,
+      "post+ivf(nlist=256, nprobe=16)": 40.433,
+      "pre+ivf(nlist=256, nprobe=16)": 150.446,
+      "post+ivf(nlist=256, nprobe=32)": 42.448,
+      "pre+ivf(nlist=256, nprobe=32)": 156.771,
+      "post+ivf(nlist=256, nprobe=64)": 52.718,
+      "pre+ivf(nlist=256, nprobe=64)": 169.549,
+      "post+ivf(nlist=256, nprobe=128)": 43.798,
+      "pre+ivf(nlist=256, nprobe=128)": 151.401,
+      "post+ivf(nlist=256, nprobe=256)": 41.819,
+      "pre+ivf(nlist=256, nprobe=256)": 159.906
+     }
+    },
+    {
+     "label": "timestamp < 十分位（高选择率）",
+     "best_ms": 87.14340001461096,
+     "best": "post+brute",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 96.41279999050312,
+       "ratio": 1.1063695010102659,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 16.878
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 113.89670000062324,
+       "ratio": 1.3070031692764645,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 104.981
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 154.21090001473203,
+       "ratio": 1.7696222546845333,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 87.14340001461096,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 40.368
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 87.14340001461096,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 61.638
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 96.41279999050312,
+       "ratio": 1.1063695010102659,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 38.148
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 87.14340001461096,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 42.368
+      }
+     },
+     "measured_ms": {
+      "post+brute": 87.143,
+      "pre+brute": 113.897,
+      "post+ivf(nlist=256, nprobe=1)": 94.096,
+      "pre+ivf(nlist=256, nprobe=1)": 159.42,
+      "post+ivf(nlist=256, nprobe=2)": 99.664,
+      "pre+ivf(nlist=256, nprobe=2)": 151.633,
+      "post+ivf(nlist=256, nprobe=4)": 90.06,
+      "pre+ivf(nlist=256, nprobe=4)": 148.346,
+      "post+ivf(nlist=256, nprobe=8)": 91.722,
+      "pre+ivf(nlist=256, nprobe=8)": 162.252,
+      "post+ivf(nlist=256, nprobe=16)": 91.777,
+      "pre+ivf(nlist=256, nprobe=16)": 147.744,
+      "post+ivf(nlist=256, nprobe=32)": 92.011,
+      "pre+ivf(nlist=256, nprobe=32)": 161.705,
+      "post+ivf(nlist=256, nprobe=64)": 96.413,
+      "pre+ivf(nlist=256, nprobe=64)": 154.211,
+      "post+ivf(nlist=256, nprobe=128)": 93.656,
+      "pre+ivf(nlist=256, nprobe=128)": 163.374,
+      "post+ivf(nlist=256, nprobe=256)": 90.067,
+      "pre+ivf(nlist=256, nprobe=256)": 150.906
+     }
+    }
+   ],
+   "variants": {
+    "pre_review": {
+     "geomean": 1.1611642049754871,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped": {
+     "geomean": 1.4702732413176143,
+     "criterion2": 3,
+     "n_oracle": 1,
+     "n_cases": 4
+    },
+    "shipped-nocollapse": {
+     "geomean": 1.7487301442397358,
+     "criterion2": 2,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-scan0": {
+     "geomean": 1.0802678019700156,
+     "criterion2": 4,
+     "n_oracle": 2,
+     "n_cases": 4
+    },
+    "current": {
+     "geomean": 1.0802678019700156,
+     "criterion2": 4,
+     "n_oracle": 2,
+     "n_cases": 4
+    },
+    "current-nocollapse": {
+     "geomean": 1.1611642049754871,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current-scan0": {
+     "geomean": 1.0802678019700156,
+     "criterion2": 4,
+     "n_oracle": 2,
+     "n_cases": 4
+    }
+   },
+   "inputs": {
+    "n_live": 12000,
+    "k": 10,
+    "oversample": 4,
+    "n_index_segments": 0,
+    "n_scanned_segments": 47
+   },
+   "seconds": 57.6
+  },
+  {
+   "cases": [
+    {
+     "label": "不过滤",
+     "best_ms": 37.037699978100136,
+     "best": "post+ivf(nlist=256, nprobe=256)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 53.93490000278689,
+       "ratio": 1.4562162346657008,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 41.90889999154024,
+       "ratio": 1.1315200462318225,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 53.93490000278689,
+       "ratio": 1.4562162346657008,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 41.90889999154024,
+       "ratio": 1.1315200462318225,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 41.90889999154024,
+       "ratio": 1.1315200462318225,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 53.93490000278689,
+       "ratio": 1.4562162346657008,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 41.90889999154024,
+       "ratio": 1.1315200462318225,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 41.909,
+      "pre+brute": 112.025,
+      "post+ivf(nlist=256, nprobe=1)": 40.474,
+      "pre+ivf(nlist=256, nprobe=1)": 66.45,
+      "post+ivf(nlist=256, nprobe=2)": 40.895,
+      "pre+ivf(nlist=256, nprobe=2)": 57.075,
+      "post+ivf(nlist=256, nprobe=4)": 39.768,
+      "pre+ivf(nlist=256, nprobe=4)": 54.075,
+      "post+ivf(nlist=256, nprobe=8)": 40.701,
+      "pre+ivf(nlist=256, nprobe=8)": 56.004,
+      "post+ivf(nlist=256, nprobe=16)": 38.651,
+      "pre+ivf(nlist=256, nprobe=16)": 60.633,
+      "post+ivf(nlist=256, nprobe=32)": 40.099,
+      "pre+ivf(nlist=256, nprobe=32)": 54.871,
+      "post+ivf(nlist=256, nprobe=64)": 53.935,
+      "pre+ivf(nlist=256, nprobe=64)": 68.991,
+      "post+ivf(nlist=256, nprobe=128)": 50.418,
+      "pre+ivf(nlist=256, nprobe=128)": 61.005,
+      "post+ivf(nlist=256, nprobe=256)": 37.038,
+      "pre+ivf(nlist=256, nprobe=256)": 55.394
+     }
+    },
+    {
+     "label": "source = 'zhihu'（宽松）",
+     "best_ms": 39.3968999851495,
+     "best": "post+ivf(nlist=256, nprobe=256)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 53.16909999237396,
+       "ratio": 1.3495757283546632,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 52.70060000475496,
+       "ratio": 1.3376839300711536,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 53.16909999237396,
+       "ratio": 1.3495757283546632,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 52.70060000475496,
+       "ratio": 1.3376839300711536,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 52.70060000475496,
+       "ratio": 1.3376839300711536,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 53.16909999237396,
+       "ratio": 1.3495757283546632,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 52.70060000475496,
+       "ratio": 1.3376839300711536,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 52.701,
+      "pre+brute": 122.228,
+      "post+ivf(nlist=256, nprobe=1)": 42.022,
+      "pre+ivf(nlist=256, nprobe=1)": 138.86,
+      "post+ivf(nlist=256, nprobe=2)": 43.031,
+      "pre+ivf(nlist=256, nprobe=2)": 153.152,
+      "post+ivf(nlist=256, nprobe=4)": 47.107,
+      "pre+ivf(nlist=256, nprobe=4)": 165.377,
+      "post+ivf(nlist=256, nprobe=8)": 50.207,
+      "pre+ivf(nlist=256, nprobe=8)": 157.418,
+      "post+ivf(nlist=256, nprobe=16)": 49.37,
+      "pre+ivf(nlist=256, nprobe=16)": 180.128,
+      "post+ivf(nlist=256, nprobe=32)": 46.885,
+      "pre+ivf(nlist=256, nprobe=32)": 193.387,
+      "post+ivf(nlist=256, nprobe=64)": 53.169,
+      "pre+ivf(nlist=256, nprobe=64)": 156.299,
+      "post+ivf(nlist=256, nprobe=128)": 44.7,
+      "pre+ivf(nlist=256, nprobe=128)": 130.469,
+      "post+ivf(nlist=256, nprobe=256)": 39.397,
+      "pre+ivf(nlist=256, nprobe=256)": 182.043
+     }
+    },
+    {
+     "label": "zhihu + timestamp ≥ 中位（中等）",
+     "best_ms": 41.141800000332296,
+     "best": "post+ivf(nlist=256, nprobe=64)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 41.141800000332296,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 11.508
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 119.95849999948405,
+       "ratio": 2.9157329042121436,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 110.419
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 160.40129997418262,
+       "ratio": 3.8987428837067672,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 63.0869000160601,
+       "ratio": 1.5334015530567586,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.168
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 63.0869000160601,
+       "ratio": 1.5334015530567586,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 48.438
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 41.141800000332296,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 32.778
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 63.0869000160601,
+       "ratio": 1.5334015530567586,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 29.168
+      }
+     },
+     "measured_ms": {
+      "post+brute": 63.087,
+      "pre+brute": 119.958,
+      "post+ivf(nlist=256, nprobe=1)": 54.083,
+      "pre+ivf(nlist=256, nprobe=1)": 160.274,
+      "post+ivf(nlist=256, nprobe=2)": 44.226,
+      "pre+ivf(nlist=256, nprobe=2)": 170.991,
+      "post+ivf(nlist=256, nprobe=4)": 47.286,
+      "pre+ivf(nlist=256, nprobe=4)": 166.444,
+      "post+ivf(nlist=256, nprobe=8)": 51.852,
+      "pre+ivf(nlist=256, nprobe=8)": 145.448,
+      "post+ivf(nlist=256, nprobe=16)": 47.018,
+      "pre+ivf(nlist=256, nprobe=16)": 149.528,
+      "post+ivf(nlist=256, nprobe=32)": 42.066,
+      "pre+ivf(nlist=256, nprobe=32)": 169.092,
+      "post+ivf(nlist=256, nprobe=64)": 41.142,
+      "pre+ivf(nlist=256, nprobe=64)": 160.401,
+      "post+ivf(nlist=256, nprobe=128)": 42.824,
+      "pre+ivf(nlist=256, nprobe=128)": 182.841,
+      "post+ivf(nlist=256, nprobe=256)": 47.491,
+      "pre+ivf(nlist=256, nprobe=256)": 169.514
+     }
+    },
+    {
+     "label": "timestamp < 十分位（高选择率）",
+     "best_ms": 82.99250001437031,
+     "best": "post+ivf(nlist=256, nprobe=32)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 104.85319999861531,
+       "ratio": 1.263405729197937,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 16.878
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 91.79219999350607,
+       "ratio": 1.1060300626877377,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 104.981
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 156.60699998261407,
+       "ratio": 1.8870018369792123,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 92.225900007179,
+       "ratio": 1.1112558362648421,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 40.368
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 92.225900007179,
+       "ratio": 1.1112558362648421,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 61.638
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 104.85319999861531,
+       "ratio": 1.263405729197937,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 38.148
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 92.225900007179,
+       "ratio": 1.1112558362648421,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 42.368
+      }
+     },
+     "measured_ms": {
+      "post+brute": 92.226,
+      "pre+brute": 91.792,
+      "post+ivf(nlist=256, nprobe=1)": 101.806,
+      "pre+ivf(nlist=256, nprobe=1)": 153.99,
+      "post+ivf(nlist=256, nprobe=2)": 99.896,
+      "pre+ivf(nlist=256, nprobe=2)": 140.887,
+      "post+ivf(nlist=256, nprobe=4)": 85.089,
+      "pre+ivf(nlist=256, nprobe=4)": 140.061,
+      "post+ivf(nlist=256, nprobe=8)": 83.613,
+      "pre+ivf(nlist=256, nprobe=8)": 180.451,
+      "post+ivf(nlist=256, nprobe=16)": 90.454,
+      "pre+ivf(nlist=256, nprobe=16)": 151.137,
+      "post+ivf(nlist=256, nprobe=32)": 82.993,
+      "pre+ivf(nlist=256, nprobe=32)": 154.25,
+      "post+ivf(nlist=256, nprobe=64)": 104.853,
+      "pre+ivf(nlist=256, nprobe=64)": 156.607,
+      "post+ivf(nlist=256, nprobe=128)": 95.749,
+      "pre+ivf(nlist=256, nprobe=128)": 153.071,
+      "post+ivf(nlist=256, nprobe=256)": 102.57,
+      "pre+ivf(nlist=256, nprobe=256)": 150.617
+     }
+    }
+   ],
+   "variants": {
+    "pre_review": {
+     "geomean": 1.2552825521354047,
+     "criterion2": 4,
+     "n_oracle": 1,
+     "n_cases": 4
+    },
+    "shipped": {
+     "geomean": 1.4863894286788422,
+     "criterion2": 3,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-nocollapse": {
+     "geomean": 1.949979345986235,
+     "criterion2": 2,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-scan0": {
+     "geomean": 1.267276638471434,
+     "criterion2": 3,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current": {
+     "geomean": 1.267276638471434,
+     "criterion2": 3,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current-nocollapse": {
+     "geomean": 1.2552825521354047,
+     "criterion2": 4,
+     "n_oracle": 1,
+     "n_cases": 4
+    },
+    "current-scan0": {
+     "geomean": 1.267276638471434,
+     "criterion2": 3,
+     "n_oracle": 0,
+     "n_cases": 4
+    }
+   },
+   "inputs": {
+    "n_live": 12000,
+    "k": 10,
+    "oversample": 4,
+    "n_index_segments": 0,
+    "n_scanned_segments": 47
+   },
+   "seconds": 59.0
+  },
+  {
+   "cases": [
+    {
+     "label": "不过滤",
+     "best_ms": 39.20519998064265,
+     "best": "post+ivf(nlist=256, nprobe=1)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 42.73429999011569,
+       "ratio": 1.0900161205966432,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 40.00029998132959,
+       "ratio": 1.0202804730260149,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 42.73429999011569,
+       "ratio": 1.0900161205966432,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 40.00029998132959,
+       "ratio": 1.0202804730260149,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 40.00029998132959,
+       "ratio": 1.0202804730260149,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 42.73429999011569,
+       "ratio": 1.0900161205966432,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 40.00029998132959,
+       "ratio": 1.0202804730260149,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 40.0,
+      "pre+brute": 112.828,
+      "post+ivf(nlist=256, nprobe=1)": 39.205,
+      "pre+ivf(nlist=256, nprobe=1)": 70.881,
+      "post+ivf(nlist=256, nprobe=2)": 51.209,
+      "pre+ivf(nlist=256, nprobe=2)": 54.683,
+      "post+ivf(nlist=256, nprobe=4)": 40.714,
+      "pre+ivf(nlist=256, nprobe=4)": 55.923,
+      "post+ivf(nlist=256, nprobe=8)": 40.212,
+      "pre+ivf(nlist=256, nprobe=8)": 58.626,
+      "post+ivf(nlist=256, nprobe=16)": 41.341,
+      "pre+ivf(nlist=256, nprobe=16)": 57.539,
+      "post+ivf(nlist=256, nprobe=32)": 41.668,
+      "pre+ivf(nlist=256, nprobe=32)": 55.25,
+      "post+ivf(nlist=256, nprobe=64)": 42.734,
+      "pre+ivf(nlist=256, nprobe=64)": 69.82,
+      "post+ivf(nlist=256, nprobe=128)": 41.847,
+      "pre+ivf(nlist=256, nprobe=128)": 58.178,
+      "post+ivf(nlist=256, nprobe=256)": 40.585,
+      "pre+ivf(nlist=256, nprobe=256)": 70.484
+     }
+    },
+    {
+     "label": "source = 'zhihu'（宽松）",
+     "best_ms": 40.50099998130463,
+     "best": "post+ivf(nlist=256, nprobe=32)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 49.93429998285137,
+       "ratio": 1.2329152368065277,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 47.36739999498241,
+       "ratio": 1.1695365550689445,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 49.93429998285137,
+       "ratio": 1.2329152368065277,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 47.36739999498241,
+       "ratio": 1.1695365550689445,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 47.36739999498241,
+       "ratio": 1.1695365550689445,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 49.93429998285137,
+       "ratio": 1.2329152368065277,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 47.36739999498241,
+       "ratio": 1.1695365550689445,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 47.367,
+      "pre+brute": 137.341,
+      "post+ivf(nlist=256, nprobe=1)": 51.733,
+      "pre+ivf(nlist=256, nprobe=1)": 160.388,
+      "post+ivf(nlist=256, nprobe=2)": 42.482,
+      "pre+ivf(nlist=256, nprobe=2)": 161.293,
+      "post+ivf(nlist=256, nprobe=4)": 51.761,
+      "pre+ivf(nlist=256, nprobe=4)": 197.334,
+      "post+ivf(nlist=256, nprobe=8)": 41.084,
+      "pre+ivf(nlist=256, nprobe=8)": 166.76,
+      "post+ivf(nlist=256, nprobe=16)": 44.43,
+      "pre+ivf(nlist=256, nprobe=16)": 158.606,
+      "post+ivf(nlist=256, nprobe=32)": 40.501,
+      "pre+ivf(nlist=256, nprobe=32)": 173.55,
+      "post+ivf(nlist=256, nprobe=64)": 49.934,
+      "pre+ivf(nlist=256, nprobe=64)": 151.783,
+      "post+ivf(nlist=256, nprobe=128)": 44.788,
+      "pre+ivf(nlist=256, nprobe=128)": 150.276,
+      "post+ivf(nlist=256, nprobe=256)": 52.25,
+      "pre+ivf(nlist=256, nprobe=256)": 161.454
+     }
+    },
+    {
+     "label": "zhihu + timestamp ≥ 中位（中等）",
+     "best_ms": 38.37200000998564,
+     "best": "post+ivf(nlist=256, nprobe=32)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 41.306500002974644,
+       "ratio": 1.0764750336762574,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 11.508
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 119.08220002078451,
+       "ratio": 3.103361826065763,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 110.419
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 168.84009999921545,
+       "ratio": 4.400085999042994,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 43.1403000256978,
+       "ratio": 1.1242650895046202,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.168
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 43.1403000256978,
+       "ratio": 1.1242650895046202,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 48.438
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 41.306500002974644,
+       "ratio": 1.0764750336762574,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 32.778
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 43.1403000256978,
+       "ratio": 1.1242650895046202,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 29.168
+      }
+     },
+     "measured_ms": {
+      "post+brute": 43.14,
+      "pre+brute": 119.082,
+      "post+ivf(nlist=256, nprobe=1)": 55.277,
+      "pre+ivf(nlist=256, nprobe=1)": 164.241,
+      "post+ivf(nlist=256, nprobe=2)": 42.856,
+      "pre+ivf(nlist=256, nprobe=2)": 163.471,
+      "post+ivf(nlist=256, nprobe=4)": 43.678,
+      "pre+ivf(nlist=256, nprobe=4)": 173.626,
+      "post+ivf(nlist=256, nprobe=8)": 54.025,
+      "pre+ivf(nlist=256, nprobe=8)": 195.606,
+      "post+ivf(nlist=256, nprobe=16)": 43.201,
+      "pre+ivf(nlist=256, nprobe=16)": 152.936,
+      "post+ivf(nlist=256, nprobe=32)": 38.372,
+      "pre+ivf(nlist=256, nprobe=32)": 169.298,
+      "post+ivf(nlist=256, nprobe=64)": 41.307,
+      "pre+ivf(nlist=256, nprobe=64)": 168.84,
+      "post+ivf(nlist=256, nprobe=128)": 42.743,
+      "pre+ivf(nlist=256, nprobe=128)": 178.986,
+      "post+ivf(nlist=256, nprobe=256)": 52.233,
+      "pre+ivf(nlist=256, nprobe=256)": 193.018
+     }
+    },
+    {
+     "label": "timestamp < 十分位（高选择率）",
+     "best_ms": 86.65960002690554,
+     "best": "post+ivf(nlist=256, nprobe=4)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 91.79669999866746,
+       "ratio": 1.0592790639486795,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 16.878
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 88.66989999660291,
+       "ratio": 1.0231976603754602,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 104.981
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 169.070300005842,
+       "ratio": 1.9509702324191445,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 89.15400001569651,
+       "ratio": 1.0287838853169935,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 40.368
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 89.15400001569651,
+       "ratio": 1.0287838853169935,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 61.638
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 91.79669999866746,
+       "ratio": 1.0592790639486795,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 38.148
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 89.15400001569651,
+       "ratio": 1.0287838853169935,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 42.368
+      }
+     },
+     "measured_ms": {
+      "post+brute": 89.154,
+      "pre+brute": 88.67,
+      "post+ivf(nlist=256, nprobe=1)": 102.977,
+      "pre+ivf(nlist=256, nprobe=1)": 176.208,
+      "post+ivf(nlist=256, nprobe=2)": 88.107,
+      "pre+ivf(nlist=256, nprobe=2)": 142.485,
+      "post+ivf(nlist=256, nprobe=4)": 86.66,
+      "pre+ivf(nlist=256, nprobe=4)": 153.815,
+      "post+ivf(nlist=256, nprobe=8)": 88.861,
+      "pre+ivf(nlist=256, nprobe=8)": 152.954,
+      "post+ivf(nlist=256, nprobe=16)": 104.384,
+      "pre+ivf(nlist=256, nprobe=16)": 188.521,
+      "post+ivf(nlist=256, nprobe=32)": 89.882,
+      "pre+ivf(nlist=256, nprobe=32)": 160.758,
+      "post+ivf(nlist=256, nprobe=64)": 91.797,
+      "pre+ivf(nlist=256, nprobe=64)": 169.07,
+      "post+ivf(nlist=256, nprobe=128)": 96.941,
+      "pre+ivf(nlist=256, nprobe=128)": 147.763,
+      "post+ivf(nlist=256, nprobe=256)": 91.185,
+      "pre+ivf(nlist=256, nprobe=256)": 145.617
+     }
+    }
+   ],
+   "variants": {
+    "pre_review": {
+     "geomean": 1.1126155434554563,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped": {
+     "geomean": 1.3951835013471487,
+     "criterion2": 3,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-nocollapse": {
+     "geomean": 1.8429751828533998,
+     "criterion2": 2,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-scan0": {
+     "geomean": 1.083880900354611,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current": {
+     "geomean": 1.083880900354611,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current-nocollapse": {
+     "geomean": 1.1126155434554563,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current-scan0": {
+     "geomean": 1.083880900354611,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    }
+   },
+   "inputs": {
+    "n_live": 12000,
+    "k": 10,
+    "oversample": 4,
+    "n_index_segments": 0,
+    "n_scanned_segments": 47
+   },
+   "seconds": 59.4
+  },
+  {
+   "cases": [
+    {
+     "label": "不过滤",
+     "best_ms": 37.064299976918846,
+     "best": "post+ivf(nlist=256, nprobe=32)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 38.72310000588186,
+       "ratio": 1.0447546569069428,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 40.81419997964986,
+       "ratio": 1.1011728268189658,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 38.72310000588186,
+       "ratio": 1.0447546569069428,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 40.81419997964986,
+       "ratio": 1.1011728268189658,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 40.81419997964986,
+       "ratio": 1.1011728268189658,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 38.72310000588186,
+       "ratio": 1.0447546569069428,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 40.81419997964986,
+       "ratio": 1.1011728268189658,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 40.814,
+      "pre+brute": 124.371,
+      "post+ivf(nlist=256, nprobe=1)": 42.211,
+      "pre+ivf(nlist=256, nprobe=1)": 58.565,
+      "post+ivf(nlist=256, nprobe=2)": 46.062,
+      "pre+ivf(nlist=256, nprobe=2)": 66.769,
+      "post+ivf(nlist=256, nprobe=4)": 43.866,
+      "pre+ivf(nlist=256, nprobe=4)": 62.347,
+      "post+ivf(nlist=256, nprobe=8)": 52.683,
+      "pre+ivf(nlist=256, nprobe=8)": 58.118,
+      "post+ivf(nlist=256, nprobe=16)": 39.639,
+      "pre+ivf(nlist=256, nprobe=16)": 56.61,
+      "post+ivf(nlist=256, nprobe=32)": 37.064,
+      "pre+ivf(nlist=256, nprobe=32)": 58.243,
+      "post+ivf(nlist=256, nprobe=64)": 38.723,
+      "pre+ivf(nlist=256, nprobe=64)": 58.315,
+      "post+ivf(nlist=256, nprobe=128)": 39.032,
+      "pre+ivf(nlist=256, nprobe=128)": 55.421,
+      "post+ivf(nlist=256, nprobe=256)": 40.372,
+      "pre+ivf(nlist=256, nprobe=256)": 56.437
+     }
+    },
+    {
+     "label": "source = 'zhihu'（宽松）",
+     "best_ms": 38.68040000088513,
+     "best": "post+brute",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.099099973915145,
+       "ratio": 1.114236149908711,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 38.68040000088513,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.099099973915145,
+       "ratio": 1.114236149908711,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 38.68040000088513,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 38.68040000088513,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 43.099099973915145,
+       "ratio": 1.114236149908711,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 38.68040000088513,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 38.68,
+      "pre+brute": 105.376,
+      "post+ivf(nlist=256, nprobe=1)": 39.043,
+      "pre+ivf(nlist=256, nprobe=1)": 163.253,
+      "post+ivf(nlist=256, nprobe=2)": 40.463,
+      "pre+ivf(nlist=256, nprobe=2)": 161.183,
+      "post+ivf(nlist=256, nprobe=4)": 45.031,
+      "pre+ivf(nlist=256, nprobe=4)": 164.273,
+      "post+ivf(nlist=256, nprobe=8)": 54.711,
+      "pre+ivf(nlist=256, nprobe=8)": 149.749,
+      "post+ivf(nlist=256, nprobe=16)": 52.72,
+      "pre+ivf(nlist=256, nprobe=16)": 175.451,
+      "post+ivf(nlist=256, nprobe=32)": 39.866,
+      "pre+ivf(nlist=256, nprobe=32)": 148.043,
+      "post+ivf(nlist=256, nprobe=64)": 43.099,
+      "pre+ivf(nlist=256, nprobe=64)": 148.224,
+      "post+ivf(nlist=256, nprobe=128)": 51.334,
+      "pre+ivf(nlist=256, nprobe=128)": 156.657,
+      "post+ivf(nlist=256, nprobe=256)": 41.065,
+      "pre+ivf(nlist=256, nprobe=256)": 171.146
+     }
+    },
+    {
+     "label": "zhihu + timestamp ≥ 中位（中等）",
+     "best_ms": 37.82639998826198,
+     "best": "post+ivf(nlist=256, nprobe=32)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 40.04729998996481,
+       "ratio": 1.0587129624387202,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 11.508
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 108.70270000305027,
+       "ratio": 2.8737257586442833,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 110.419
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 145.270699984394,
+       "ratio": 3.840457987793535,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 55.24259997764602,
+       "ratio": 1.4604244653149259,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.168
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 55.24259997764602,
+       "ratio": 1.4604244653149259,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 48.438
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 40.04729998996481,
+       "ratio": 1.0587129624387202,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 32.778
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 55.24259997764602,
+       "ratio": 1.4604244653149259,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 29.168
+      }
+     },
+     "measured_ms": {
+      "post+brute": 55.243,
+      "pre+brute": 108.703,
+      "post+ivf(nlist=256, nprobe=1)": 42.45,
+      "pre+ivf(nlist=256, nprobe=1)": 172.7,
+      "post+ivf(nlist=256, nprobe=2)": 53.534,
+      "pre+ivf(nlist=256, nprobe=2)": 177.554,
+      "post+ivf(nlist=256, nprobe=4)": 43.879,
+      "pre+ivf(nlist=256, nprobe=4)": 168.472,
+      "post+ivf(nlist=256, nprobe=8)": 40.284,
+      "pre+ivf(nlist=256, nprobe=8)": 163.694,
+      "post+ivf(nlist=256, nprobe=16)": 41.522,
+      "pre+ivf(nlist=256, nprobe=16)": 174.826,
+      "post+ivf(nlist=256, nprobe=32)": 37.826,
+      "pre+ivf(nlist=256, nprobe=32)": 156.956,
+      "post+ivf(nlist=256, nprobe=64)": 40.047,
+      "pre+ivf(nlist=256, nprobe=64)": 145.271,
+      "post+ivf(nlist=256, nprobe=128)": 51.008,
+      "pre+ivf(nlist=256, nprobe=128)": 153.151,
+      "post+ivf(nlist=256, nprobe=256)": 43.792,
+      "pre+ivf(nlist=256, nprobe=256)": 198.826
+     }
+    },
+    {
+     "label": "timestamp < 十分位（高选择率）",
+     "best_ms": 83.52660000673495,
+     "best": "post+ivf(nlist=256, nprobe=4)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 98.68629998527467,
+       "ratio": 1.1814954754212115,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 16.878
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 95.1908000279218,
+       "ratio": 1.139646532005928,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 104.981
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 146.47010000771843,
+       "ratio": 1.7535743104101948,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 104.78249998413958,
+       "ratio": 1.2544806082815618,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 40.368
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 104.78249998413958,
+       "ratio": 1.2544806082815618,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 61.638
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 98.68629998527467,
+       "ratio": 1.1814954754212115,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 38.148
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 104.78249998413958,
+       "ratio": 1.2544806082815618,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 42.368
+      }
+     },
+     "measured_ms": {
+      "post+brute": 104.782,
+      "pre+brute": 95.191,
+      "post+ivf(nlist=256, nprobe=1)": 90.657,
+      "pre+ivf(nlist=256, nprobe=1)": 140.23,
+      "post+ivf(nlist=256, nprobe=2)": 86.812,
+      "pre+ivf(nlist=256, nprobe=2)": 158.215,
+      "post+ivf(nlist=256, nprobe=4)": 83.527,
+      "pre+ivf(nlist=256, nprobe=4)": 142.145,
+      "post+ivf(nlist=256, nprobe=8)": 89.727,
+      "pre+ivf(nlist=256, nprobe=8)": 157.576,
+      "post+ivf(nlist=256, nprobe=16)": 95.739,
+      "pre+ivf(nlist=256, nprobe=16)": 166.917,
+      "post+ivf(nlist=256, nprobe=32)": 92.759,
+      "pre+ivf(nlist=256, nprobe=32)": 157.64,
+      "post+ivf(nlist=256, nprobe=64)": 98.686,
+      "pre+ivf(nlist=256, nprobe=64)": 146.47,
+      "post+ivf(nlist=256, nprobe=128)": 85.884,
+      "pre+ivf(nlist=256, nprobe=128)": 150.732,
+      "post+ivf(nlist=256, nprobe=256)": 99.654,
+      "pre+ivf(nlist=256, nprobe=256)": 163.586
+     }
+    }
+   ],
+   "variants": {
+    "pre_review": {
+     "geomean": 1.0985010170310163,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped": {
+     "geomean": 1.3780587880925492,
+     "criterion2": 3,
+     "n_oracle": 1,
+     "n_cases": 4
+    },
+    "shipped-nocollapse": {
+     "geomean": 1.673303379933971,
+     "criterion2": 2,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-scan0": {
+     "geomean": 1.1917897186236734,
+     "criterion2": 4,
+     "n_oracle": 1,
+     "n_cases": 4
+    },
+    "current": {
+     "geomean": 1.1917897186236734,
+     "criterion2": 4,
+     "n_oracle": 1,
+     "n_cases": 4
+    },
+    "current-nocollapse": {
+     "geomean": 1.0985010170310163,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current-scan0": {
+     "geomean": 1.1917897186236734,
+     "criterion2": 4,
+     "n_oracle": 1,
+     "n_cases": 4
+    }
+   },
+   "inputs": {
+    "n_live": 12000,
+    "k": 10,
+    "oversample": 4,
+    "n_index_segments": 0,
+    "n_scanned_segments": 47
+   },
+   "seconds": 58.9
+  },
+  {
+   "cases": [
+    {
+     "label": "不过滤",
+     "best_ms": 46.082999993814155,
+     "best": "post+ivf(nlist=256, nprobe=1)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 46.80859998916276,
+       "ratio": 1.0157455025811255,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 50.28070000116713,
+       "ratio": 1.091089989972798,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 46.80859998916276,
+       "ratio": 1.0157455025811255,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 50.28070000116713,
+       "ratio": 1.091089989972798,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 50.28070000116713,
+       "ratio": 1.091089989972798,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 46.80859998916276,
+       "ratio": 1.0157455025811255,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 50.28070000116713,
+       "ratio": 1.091089989972798,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 50.281,
+      "pre+brute": 105.706,
+      "post+ivf(nlist=256, nprobe=1)": 46.083,
+      "pre+ivf(nlist=256, nprobe=1)": 73.781,
+      "post+ivf(nlist=256, nprobe=2)": 51.215,
+      "pre+ivf(nlist=256, nprobe=2)": 77.417,
+      "post+ivf(nlist=256, nprobe=4)": 58.626,
+      "pre+ivf(nlist=256, nprobe=4)": 81.827,
+      "post+ivf(nlist=256, nprobe=8)": 59.343,
+      "pre+ivf(nlist=256, nprobe=8)": 78.229,
+      "post+ivf(nlist=256, nprobe=16)": 50.292,
+      "pre+ivf(nlist=256, nprobe=16)": 64.441,
+      "post+ivf(nlist=256, nprobe=32)": 48.021,
+      "pre+ivf(nlist=256, nprobe=32)": 62.823,
+      "post+ivf(nlist=256, nprobe=64)": 46.809,
+      "pre+ivf(nlist=256, nprobe=64)": 75.753,
+      "post+ivf(nlist=256, nprobe=128)": 50.845,
+      "pre+ivf(nlist=256, nprobe=128)": 64.69,
+      "post+ivf(nlist=256, nprobe=256)": 54.176,
+      "pre+ivf(nlist=256, nprobe=256)": 76.547
+     }
+    },
+    {
+     "label": "source = 'zhihu'（宽松）",
+     "best_ms": 44.968899979721755,
+     "best": "post+ivf(nlist=256, nprobe=256)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 49.527900002431124,
+       "ratio": 1.101381177319552,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 50.97509999177419,
+       "ratio": 1.133563418601764,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 49.527900002431124,
+       "ratio": 1.101381177319552,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 50.97509999177419,
+       "ratio": 1.133563418601764,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 50.97509999177419,
+       "ratio": 1.133563418601764,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 49.527900002431124,
+       "ratio": 1.101381177319552,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 50.97509999177419,
+       "ratio": 1.133563418601764,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 50.975,
+      "pre+brute": 136.711,
+      "post+ivf(nlist=256, nprobe=1)": 53.851,
+      "pre+ivf(nlist=256, nprobe=1)": 161.522,
+      "post+ivf(nlist=256, nprobe=2)": 53.51,
+      "pre+ivf(nlist=256, nprobe=2)": 158.991,
+      "post+ivf(nlist=256, nprobe=4)": 45.881,
+      "pre+ivf(nlist=256, nprobe=4)": 175.856,
+      "post+ivf(nlist=256, nprobe=8)": 53.877,
+      "pre+ivf(nlist=256, nprobe=8)": 149.652,
+      "post+ivf(nlist=256, nprobe=16)": 53.739,
+      "pre+ivf(nlist=256, nprobe=16)": 167.925,
+      "post+ivf(nlist=256, nprobe=32)": 57.616,
+      "pre+ivf(nlist=256, nprobe=32)": 161.674,
+      "post+ivf(nlist=256, nprobe=64)": 49.528,
+      "pre+ivf(nlist=256, nprobe=64)": 174.249,
+      "post+ivf(nlist=256, nprobe=128)": 55.329,
+      "pre+ivf(nlist=256, nprobe=128)": 185.23,
+      "post+ivf(nlist=256, nprobe=256)": 44.969,
+      "pre+ivf(nlist=256, nprobe=256)": 156.794
+     }
+    },
+    {
+     "label": "zhihu + timestamp ≥ 中位（中等）",
+     "best_ms": 44.069800002034754,
+     "best": "post+ivf(nlist=256, nprobe=2)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 51.69500000192784,
+       "ratio": 1.1730255185987006,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 11.508
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 112.74900002172217,
+       "ratio": 2.5584186907250865,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 110.419
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 154.22110000508837,
+       "ratio": 3.499473562348089,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 44.65580001124181,
+       "ratio": 1.0132970880099297,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.168
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 44.65580001124181,
+       "ratio": 1.0132970880099297,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 48.438
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 51.69500000192784,
+       "ratio": 1.1730255185987006,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 32.778
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 44.65580001124181,
+       "ratio": 1.0132970880099297,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 29.168
+      }
+     },
+     "measured_ms": {
+      "post+brute": 44.656,
+      "pre+brute": 112.749,
+      "post+ivf(nlist=256, nprobe=1)": 53.137,
+      "pre+ivf(nlist=256, nprobe=1)": 177.463,
+      "post+ivf(nlist=256, nprobe=2)": 44.07,
+      "pre+ivf(nlist=256, nprobe=2)": 152.815,
+      "post+ivf(nlist=256, nprobe=4)": 47.633,
+      "pre+ivf(nlist=256, nprobe=4)": 189.23,
+      "post+ivf(nlist=256, nprobe=8)": 52.675,
+      "pre+ivf(nlist=256, nprobe=8)": 167.309,
+      "post+ivf(nlist=256, nprobe=16)": 58.448,
+      "pre+ivf(nlist=256, nprobe=16)": 164.97,
+      "post+ivf(nlist=256, nprobe=32)": 53.13,
+      "pre+ivf(nlist=256, nprobe=32)": 159.519,
+      "post+ivf(nlist=256, nprobe=64)": 51.695,
+      "pre+ivf(nlist=256, nprobe=64)": 154.221,
+      "post+ivf(nlist=256, nprobe=128)": 48.869,
+      "pre+ivf(nlist=256, nprobe=128)": 192.842,
+      "post+ivf(nlist=256, nprobe=256)": 57.726,
+      "pre+ivf(nlist=256, nprobe=256)": 159.528
+     }
+    },
+    {
+     "label": "timestamp < 十分位（高选择率）",
+     "best_ms": 97.75399998761714,
+     "best": "post+ivf(nlist=256, nprobe=8)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 111.10460001509637,
+       "ratio": 1.1365734397484544,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 16.878
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 111.87019999488257,
+       "ratio": 1.1444053441194588,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 104.981
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 169.55859999870881,
+       "ratio": 1.734543855189429,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 104.46929998579435,
+       "ratio": 1.0686959101318398,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 40.368
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 104.46929998579435,
+       "ratio": 1.0686959101318398,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 61.638
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 111.10460001509637,
+       "ratio": 1.1365734397484544,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 38.148
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 104.46929998579435,
+       "ratio": 1.0686959101318398,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 42.368
+      }
+     },
+     "measured_ms": {
+      "post+brute": 104.469,
+      "pre+brute": 111.87,
+      "post+ivf(nlist=256, nprobe=1)": 100.967,
+      "pre+ivf(nlist=256, nprobe=1)": 157.884,
+      "post+ivf(nlist=256, nprobe=2)": 114.138,
+      "pre+ivf(nlist=256, nprobe=2)": 197.701,
+      "post+ivf(nlist=256, nprobe=4)": 102.634,
+      "pre+ivf(nlist=256, nprobe=4)": 154.744,
+      "post+ivf(nlist=256, nprobe=8)": 97.754,
+      "pre+ivf(nlist=256, nprobe=8)": 184.865,
+      "post+ivf(nlist=256, nprobe=16)": 109.337,
+      "pre+ivf(nlist=256, nprobe=16)": 158.976,
+      "post+ivf(nlist=256, nprobe=32)": 108.096,
+      "pre+ivf(nlist=256, nprobe=32)": 179.434,
+      "post+ivf(nlist=256, nprobe=64)": 111.105,
+      "pre+ivf(nlist=256, nprobe=64)": 169.559,
+      "post+ivf(nlist=256, nprobe=128)": 111.298,
+      "pre+ivf(nlist=256, nprobe=128)": 178.752,
+      "post+ivf(nlist=256, nprobe=256)": 112.886,
+      "pre+ivf(nlist=256, nprobe=256)": 168.788
+     }
+    }
+   ],
+   "variants": {
+    "pre_review": {
+     "geomean": 1.1051134899091954,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped": {
+     "geomean": 1.379477027422653,
+     "criterion2": 3,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-nocollapse": {
+     "geomean": 1.6142754422349421,
+     "criterion2": 2,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-scan0": {
+     "geomean": 1.075782149937264,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current": {
+     "geomean": 1.075782149937264,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current-nocollapse": {
+     "geomean": 1.1051134899091954,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current-scan0": {
+     "geomean": 1.075782149937264,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    }
+   },
+   "inputs": {
+    "n_live": 12000,
+    "k": 10,
+    "oversample": 4,
+    "n_index_segments": 0,
+    "n_scanned_segments": 47
+   },
+   "seconds": 62.3
+  },
+  {
+   "cases": [
+    {
+     "label": "不过滤",
+     "best_ms": 39.41019999911077,
+     "best": "post+ivf(nlist=256, nprobe=256)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 44.114099990110844,
+       "ratio": 1.1193574250094191,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 51.91290000220761,
+       "ratio": 1.317245281764085,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 44.114099990110844,
+       "ratio": 1.1193574250094191,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 51.91290000220761,
+       "ratio": 1.317245281764085,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 51.91290000220761,
+       "ratio": 1.317245281764085,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 44.114099990110844,
+       "ratio": 1.1193574250094191,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 51.91290000220761,
+       "ratio": 1.317245281764085,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 51.913,
+      "pre+brute": 156.405,
+      "post+ivf(nlist=256, nprobe=1)": 41.529,
+      "pre+ivf(nlist=256, nprobe=1)": 65.701,
+      "post+ivf(nlist=256, nprobe=2)": 44.095,
+      "pre+ivf(nlist=256, nprobe=2)": 60.774,
+      "post+ivf(nlist=256, nprobe=4)": 44.571,
+      "pre+ivf(nlist=256, nprobe=4)": 56.506,
+      "post+ivf(nlist=256, nprobe=8)": 42.107,
+      "pre+ivf(nlist=256, nprobe=8)": 59.354,
+      "post+ivf(nlist=256, nprobe=16)": 41.553,
+      "pre+ivf(nlist=256, nprobe=16)": 67.235,
+      "post+ivf(nlist=256, nprobe=32)": 42.684,
+      "pre+ivf(nlist=256, nprobe=32)": 58.864,
+      "post+ivf(nlist=256, nprobe=64)": 44.114,
+      "pre+ivf(nlist=256, nprobe=64)": 55.087,
+      "post+ivf(nlist=256, nprobe=128)": 49.901,
+      "pre+ivf(nlist=256, nprobe=128)": 65.971,
+      "post+ivf(nlist=256, nprobe=256)": 39.41,
+      "pre+ivf(nlist=256, nprobe=256)": 53.859
+     }
+    },
+    {
+     "label": "source = 'zhihu'（宽松）",
+     "best_ms": 39.96080000069924,
+     "best": "post+ivf(nlist=256, nprobe=16)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 52.53059999085963,
+       "ratio": 1.3145532619452174,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 6.138
+      },
+      "shipped": {
+       "plan": "post+brute",
+       "ms": 51.44280000240542,
+       "ratio": 1.2873315849909228,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 65.668
+      },
+      "shipped-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 52.53059999085963,
+       "ratio": 1.3145532619452174,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 57.838
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 51.44280000240542,
+       "ratio": 1.2873315849909228,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 13.968
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 51.44280000240542,
+       "ratio": 1.2873315849909228,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 35.238
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 52.53059999085963,
+       "ratio": 1.3145532619452174,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.408
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 51.44280000240542,
+       "ratio": 1.2873315849909228,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 15.968
+      }
+     },
+     "measured_ms": {
+      "post+brute": 51.443,
+      "pre+brute": 104.343,
+      "post+ivf(nlist=256, nprobe=1)": 42.498,
+      "pre+ivf(nlist=256, nprobe=1)": 145.147,
+      "post+ivf(nlist=256, nprobe=2)": 40.686,
+      "pre+ivf(nlist=256, nprobe=2)": 143.744,
+      "post+ivf(nlist=256, nprobe=4)": 52.073,
+      "pre+ivf(nlist=256, nprobe=4)": 150.71,
+      "post+ivf(nlist=256, nprobe=8)": 42.048,
+      "pre+ivf(nlist=256, nprobe=8)": 147.439,
+      "post+ivf(nlist=256, nprobe=16)": 39.961,
+      "pre+ivf(nlist=256, nprobe=16)": 159.836,
+      "post+ivf(nlist=256, nprobe=32)": 42.799,
+      "pre+ivf(nlist=256, nprobe=32)": 158.348,
+      "post+ivf(nlist=256, nprobe=64)": 52.531,
+      "pre+ivf(nlist=256, nprobe=64)": 156.555,
+      "post+ivf(nlist=256, nprobe=128)": 44.085,
+      "pre+ivf(nlist=256, nprobe=128)": 156.771,
+      "post+ivf(nlist=256, nprobe=256)": 42.903,
+      "pre+ivf(nlist=256, nprobe=256)": 173.824
+     }
+    },
+    {
+     "label": "zhihu + timestamp ≥ 中位（中等）",
+     "best_ms": 39.65379999135621,
+     "best": "post+ivf(nlist=256, nprobe=8)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 42.771600012201816,
+       "ratio": 1.0786255042776538,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 11.508
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 150.75729999807663,
+       "ratio": 3.8018374035007723,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 110.419
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 162.42790000978857,
+       "ratio": 4.096149676580676,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 45.025300001725554,
+       "ratio": 1.1354599057729708,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 27.168
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 45.025300001725554,
+       "ratio": 1.1354599057729708,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 48.438
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 42.771600012201816,
+       "ratio": 1.0786255042776538,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 32.778
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 45.025300001725554,
+       "ratio": 1.1354599057729708,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 29.168
+      }
+     },
+     "measured_ms": {
+      "post+brute": 45.025,
+      "pre+brute": 150.757,
+      "post+ivf(nlist=256, nprobe=1)": 47.18,
+      "pre+ivf(nlist=256, nprobe=1)": 163.747,
+      "post+ivf(nlist=256, nprobe=2)": 45.754,
+      "pre+ivf(nlist=256, nprobe=2)": 175.843,
+      "post+ivf(nlist=256, nprobe=4)": 43.05,
+      "pre+ivf(nlist=256, nprobe=4)": 181.384,
+      "post+ivf(nlist=256, nprobe=8)": 39.654,
+      "pre+ivf(nlist=256, nprobe=8)": 157.561,
+      "post+ivf(nlist=256, nprobe=16)": 40.074,
+      "pre+ivf(nlist=256, nprobe=16)": 146.36,
+      "post+ivf(nlist=256, nprobe=32)": 44.773,
+      "pre+ivf(nlist=256, nprobe=32)": 143.524,
+      "post+ivf(nlist=256, nprobe=64)": 42.772,
+      "pre+ivf(nlist=256, nprobe=64)": 162.428,
+      "post+ivf(nlist=256, nprobe=128)": 43.446,
+      "pre+ivf(nlist=256, nprobe=128)": 193.555,
+      "post+ivf(nlist=256, nprobe=256)": 42.163,
+      "pre+ivf(nlist=256, nprobe=256)": 161.619
+     }
+    },
+    {
+     "label": "timestamp < 十分位（高选择率）",
+     "best_ms": 87.73319999454543,
+     "best": "post+ivf(nlist=256, nprobe=64)",
+     "picks": {
+      "pre_review": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 87.73319999454543,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 16.878
+      },
+      "shipped": {
+       "plan": "pre+brute",
+       "ms": 116.22979998355731,
+       "ratio": 1.3248097640435272,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 104.981
+      },
+      "shipped-nocollapse": {
+       "plan": "pre+ivf(nlist=256, nprobe=64)",
+       "ms": 173.938400024781,
+       "ratio": 1.9825835605631066,
+       "ok_speed": false,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 100.99
+      },
+      "shipped-scan0": {
+       "plan": "post+brute",
+       "ms": 94.83730001375079,
+       "ratio": 1.080973907479119,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 40.368
+      },
+      "current": {
+       "plan": "post+brute",
+       "ms": 94.83730001375079,
+       "ratio": 1.080973907479119,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 61.638
+      },
+      "current-nocollapse": {
+       "plan": "post+ivf(nlist=256, nprobe=64)",
+       "ms": 87.73319999454543,
+       "ratio": 1.0,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": true,
+       "estimated_ms": 38.148
+      },
+      "current-scan0": {
+       "plan": "post+brute",
+       "ms": 94.83730001375079,
+       "ratio": 1.080973907479119,
+       "ok_speed": true,
+       "recall": 1.0,
+       "is_oracle": false,
+       "estimated_ms": 42.368
+      }
+     },
+     "measured_ms": {
+      "post+brute": 94.837,
+      "pre+brute": 116.23,
+      "post+ivf(nlist=256, nprobe=1)": 100.317,
+      "pre+ivf(nlist=256, nprobe=1)": 169.31,
+      "post+ivf(nlist=256, nprobe=2)": 90.748,
+      "pre+ivf(nlist=256, nprobe=2)": 140.965,
+      "post+ivf(nlist=256, nprobe=4)": 100.588,
+      "pre+ivf(nlist=256, nprobe=4)": 186.373,
+      "post+ivf(nlist=256, nprobe=8)": 109.898,
+      "pre+ivf(nlist=256, nprobe=8)": 157.002,
+      "post+ivf(nlist=256, nprobe=16)": 89.797,
+      "pre+ivf(nlist=256, nprobe=16)": 173.408,
+      "post+ivf(nlist=256, nprobe=32)": 93.154,
+      "pre+ivf(nlist=256, nprobe=32)": 154.346,
+      "post+ivf(nlist=256, nprobe=64)": 87.733,
+      "pre+ivf(nlist=256, nprobe=64)": 173.938,
+      "post+ivf(nlist=256, nprobe=128)": 109.244,
+      "pre+ivf(nlist=256, nprobe=128)": 147.372,
+      "post+ivf(nlist=256, nprobe=256)": 91.662,
+      "pre+ivf(nlist=256, nprobe=256)": 154.864
+     }
+    }
+   ],
+   "variants": {
+    "pre_review": {
+     "geomean": 1.1224174608318347,
+     "criterion2": 4,
+     "n_oracle": 1,
+     "n_cases": 4
+    },
+    "shipped": {
+     "geomean": 1.7095272740017837,
+     "criterion2": 3,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-nocollapse": {
+     "geomean": 1.8592533492880172,
+     "criterion2": 2,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "shipped-scan0": {
+     "geomean": 1.2011189608008426,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current": {
+     "geomean": 1.2011189608008426,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    },
+    "current-nocollapse": {
+     "geomean": 1.1224174608318347,
+     "criterion2": 4,
+     "n_oracle": 1,
+     "n_cases": 4
+    },
+    "current-scan0": {
+     "geomean": 1.2011189608008426,
+     "criterion2": 4,
+     "n_oracle": 0,
+     "n_cases": 4
+    }
+   },
+   "inputs": {
+    "n_live": 12000,
+    "k": 10,
+    "oversample": 4,
+    "n_index_segments": 0,
+    "n_scanned_segments": 47
+   },
+   "seconds": 59.8
+  }
+ ],
+ "summary": {
+  "pre_review": {
+   "geomean_runs": [
+    1.161,
+    1.255,
+    1.113,
+    1.099,
+    1.105,
+    1.122
+   ],
+   "geomean_median": 1.118,
+   "geomean_min": 1.099,
+   "geomean_max": 1.255,
+   "geomean_spread": 0.14,
+   "criterion2_runs": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "n_oracle_runs": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "runs": 6
+  },
+  "shipped": {
+   "geomean_runs": [
+    1.47,
+    1.486,
+    1.395,
+    1.378,
+    1.379,
+    1.71
+   ],
+   "geomean_median": 1.433,
+   "geomean_min": 1.378,
+   "geomean_max": 1.71,
+   "geomean_spread": 0.231,
+   "criterion2_runs": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "n_oracle_runs": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "runs": 6
+  },
+  "shipped-nocollapse": {
+   "geomean_runs": [
+    1.749,
+    1.95,
+    1.843,
+    1.673,
+    1.614,
+    1.859
+   ],
+   "geomean_median": 1.796,
+   "geomean_min": 1.614,
+   "geomean_max": 1.95,
+   "geomean_spread": 0.187,
+   "criterion2_runs": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "n_oracle_runs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs": 6
+  },
+  "shipped-scan0": {
+   "geomean_runs": [
+    1.08,
+    1.267,
+    1.084,
+    1.192,
+    1.076,
+    1.201
+   ],
+   "geomean_median": 1.138,
+   "geomean_min": 1.076,
+   "geomean_max": 1.267,
+   "geomean_spread": 0.168,
+   "criterion2_runs": [
+    4,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "n_oracle_runs": [
+    2,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "runs": 6
+  },
+  "current": {
+   "geomean_runs": [
+    1.08,
+    1.267,
+    1.084,
+    1.192,
+    1.076,
+    1.201
+   ],
+   "geomean_median": 1.138,
+   "geomean_min": 1.076,
+   "geomean_max": 1.267,
+   "geomean_spread": 0.168,
+   "criterion2_runs": [
+    4,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "n_oracle_runs": [
+    2,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "runs": 6
+  },
+  "current-nocollapse": {
+   "geomean_runs": [
+    1.161,
+    1.255,
+    1.113,
+    1.099,
+    1.105,
+    1.122
+   ],
+   "geomean_median": 1.118,
+   "geomean_min": 1.099,
+   "geomean_max": 1.255,
+   "geomean_spread": 0.14,
+   "criterion2_runs": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "n_oracle_runs": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "runs": 6
+  },
+  "current-scan0": {
+   "geomean_runs": [
+    1.08,
+    1.267,
+    1.084,
+    1.192,
+    1.076,
+    1.201
+   ],
+   "geomean_median": 1.138,
+   "geomean_min": 1.076,
+   "geomean_max": 1.267,
+   "geomean_spread": 0.168,
+   "criterion2_runs": [
+    4,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "n_oracle_runs": [
+    2,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "runs": 6
+  }
+ },
+ "revisions": {
+  "shipped": "0358bbb",
+  "pre_review": "7b0ee70^",
+  "current": "工作区 HEAD"
+ },
+ "current_constants": {
+  "SEGMENT_SCAN_MS": 0.41,
+  "QUERY_FIXED_MS": 2.0
+ }
+}

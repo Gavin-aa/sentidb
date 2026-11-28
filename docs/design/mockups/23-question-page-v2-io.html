@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentidb · 问题的完整页 · 一屏设计稿</title>
+<style>
+  :root{
+    --bg:#FAF9F6; --ink:#191816; --ink-2:#3B3833; --muted:#6E6A62; --faint:#9A948A;
+    --rule:#E4DFD5; --rule-soft:#EFEBE3; --panel:#F5F2EA;
+    --yes:#2C5D4F; --no:#8E3B2C; --sel:#F3F0E8;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg)}
+  body{color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+
+  .frame{max-width:1180px;margin:0 auto}
+  .frame + .frame{margin-top:36px}
+  .screentag{background:#191816;color:#FCFBF8;font-family:var(--mono);font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;padding:9px 20px;display:flex;gap:14px;
+    align-items:baseline}
+  .screentag b{font-weight:500}
+  .screentag span{color:#8F887C;letter-spacing:.04em;text-transform:none;font-size:11px}
+
+  .page{background:var(--bg);border:1px solid var(--rule);border-top:none}
+
+  /* 返回 */
+  .back{display:flex;align-items:center;gap:9px;padding:13px 30px;border-bottom:1px solid var(--rule);
+    font-size:12px;color:var(--muted);cursor:pointer}
+  .back .ar{font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .back:hover{color:var(--ink)}
+  .back:hover .ar{color:var(--ink)}
+
+  /* 名头 */
+  .pheader{border-bottom:1px solid var(--rule)}
+  .phead{display:flex;align-items:flex-start;gap:12px;padding:24px 30px 0}
+  .pname{margin:0;font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.012em;
+    display:flex;align-items:baseline;gap:10px}
+  .inst{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--yes);
+    border:1px solid rgba(44,93,79,.25);padding:0 4px;vertical-align:2px}
+  .pacts{margin-left:auto;display:flex;gap:8px}
+  .phandle{padding:6px 30px 18px;font-family:var(--mono);font-size:11.5px;color:var(--faint);
+    letter-spacing:.02em}
+  .phandle .ext{color:#B3ACA0}
+
+  .btn{font-family:var(--sans);font-size:12px;padding:6px 14px;border:1px solid var(--rule);
+    background:#fff;color:var(--ink);cursor:pointer;line-height:1.5}
+  .btn:hover{border-color:var(--ink)}
+  .btn.dark{background:var(--ink);color:#FCFBF8;border-color:var(--ink)}
+  .btn.dark:hover{background:#000}
+  .btn.more{width:32px;padding:6px 0;font-family:var(--mono);font-size:13px;color:var(--muted);
+    text-align:center;line-height:1.5}
+  .btn.more:hover{color:var(--ink)}
+
+  /* 三行标签栅格 */
+  .kv{display:grid;grid-template-columns:44px 1fr;gap:7px 16px;padding:16px 30px 18px;
+    border-bottom:1px solid var(--rule);font-size:13px}
+  .kv .k{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--faint);
+    padding-top:2px}
+  .kv .v{color:var(--ink-2);line-height:1.5}
+  .kv .v b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .kv .ann{color:var(--muted)}
+
+  /* 区内 / 库里 */
+  .pos{padding:16px 30px 18px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;
+    gap:4px;font-size:14px;color:var(--ink-2);line-height:1.6}
+  .pos b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .pos .range{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+  /* 页签 */
+  .tabs{display:flex;gap:32px;padding:0 30px;border-bottom:1px solid var(--rule)}
+  .tab{padding:13px 0 12px;font-size:13.5px;color:var(--muted);cursor:pointer;
+    border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
+  .tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+
+  /* 他说了什么 */
+  .pthead,.ptrow{display:grid;grid-template-columns:16px 1fr 110px 92px 76px auto;gap:14px;
+    align-items:center;padding:0 30px}
+  .pthead{height:33px;background:#FCFBF8;border-bottom:1px solid var(--rule);
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint)}
+  .pthead .e{text-align:right}
+  .pthead .c{text-align:center}
+  .ptrow{padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--rule-soft);cursor:pointer}
+  .ptrow:hover{background:#fff}
+  .ptable .ptrow:last-child{border-bottom:none}
+  .ptrow .ttl{font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap}
+  .ptrow .mt{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;
+    font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .ptrow .num{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);text-align:right;
+    font-variant-numeric:tabular-nums}
+
+  .kind{font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:1px 0;text-align:center;
+    border:1px solid var(--rule);color:var(--muted);background:#fff;width:46px;flex-shrink:0}
+  .kind.a{color:#2C5D4F;border-color:rgba(44,93,79,.28)}
+  .kind.b{color:#6B5A2E;border-color:rgba(107,90,46,.28)}
+  .cb{width:13px;height:13px;border:1px solid #C6BFB0;background:#fff;flex-shrink:0}
+  .ptrow:hover .cb{border-color:#9A948A}
+
+  .proj{display:flex;align-items:center;gap:16px;padding:13px 30px;border-top:1px solid var(--rule);
+    background:#FCFBF8}
+  .proj .t{font-size:12.5px;color:var(--muted)}
+  .proj .t b{font-family:var(--mono);font-weight:500;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .proj .btn{margin-left:auto}
+
+  /* 关系 */
+  .net{display:grid;grid-template-columns:1fr 1fr;padding:24px 30px 34px}
+  .netcol:first-child{padding-right:44px}
+  .netcol:last-child{border-left:1px solid var(--rule);padding-left:44px}
+  .neth{margin:0 0 3px;font-size:13.5px;font-weight:600;letter-spacing:-.005em}
+  .netsum{font-size:11.5px;color:var(--faint);margin-bottom:12px;line-height:1.6}
+  .netsum b{font-family:var(--mono);font-weight:500;color:var(--ink-2);
+    font-variant-numeric:tabular-nums}
+  .nrow{display:grid;grid-template-columns:1fr 118px 78px;gap:14px;align-items:baseline;
+    padding:9px 0;border-bottom:1px solid var(--rule-soft)}
+  .nrow:last-child{border-bottom:none}
+  .person{justify-self:start;font-size:13.5px;color:var(--ink);cursor:pointer;
+    border-bottom:1px solid transparent;padding-bottom:1px}
+  .person:hover{border-bottom-color:var(--ink)}
+  .nfans{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;
+    font-variant-numeric:tabular-nums}
+  .nst{font-family:var(--mono);font-size:10.5px;text-align:right;letter-spacing:.02em}
+  .nst.in{color:var(--ink)}
+  .nst.lib{color:var(--muted)}
+  .nst.none{color:var(--faint)}
+
+  /* 事件 · 空着 */
+  .empty{padding:104px 30px 116px;text-align:center}
+  .empty p{margin:0}
+  .empty .l1{font-size:14px;color:var(--no);margin-bottom:10px;letter-spacing:.01em}
+  .empty .l2{font-size:11.5px;color:rgba(142,59,44,.82);line-height:1.7}
+  .empty code{font-family:var(--mono);font-size:11px;background:rgba(142,59,44,.07);
+    padding:1px 5px;color:var(--no)}
+
+  /* 时间 */
+  .viz{padding:22px 30px 32px}
+  .vizhead{display:flex;align-items:baseline;margin-bottom:20px}
+  .vizcap{font-size:12.5px;color:var(--muted)}
+  .vizcap b{font-family:var(--mono);font-weight:500;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .legend{margin-left:auto;display:flex;gap:20px;font-size:11px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:8px;height:8px;display:inline-block}
+  .legend .lz{background:var(--ink)}
+  .legend .ll{background:#C0B8A8}
+  .plot{display:grid;grid-template-columns:repeat(96,1fr);align-items:end;height:150px;
+    border-bottom:1px solid var(--rule-soft)}
+  .bcol{display:flex;align-items:flex-end;justify-content:center}
+  .bar{width:5px;display:flex;flex-direction:column}
+  .bar i{display:block;width:100%}
+  .bar .lib{background:#C0B8A8}
+  .bar .zone{background:var(--ink)}
+  .axis{display:grid;grid-template-columns:repeat(8,1fr);margin-top:7px}
+  .axis span{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.04em}
+
+  .note{max-width:1180px;margin:0 auto;padding:28px 0 52px;font-size:12.5px;color:var(--muted);
+    line-height:1.9}
+  .note b{color:var(--ink)}
+  .note code{font-family:var(--mono);font-size:11px;background:#EFEBE2;padding:1px 5px}
+
+  /* 问题页 */
+  .pmeta{display:flex;align-items:center;gap:10px;padding:10px 30px 18px}
+  .pmeta .pacts{margin-left:auto}
+  .qid{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.02em}
+  .ik{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em;margin-right:4px}
+  .ptrow .au2{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 回答者 */
+  .ahead{padding:20px 30px 14px}
+  .ahead .l1{font-size:13.5px;color:var(--ink-2)}
+  .ahead .l2{font-size:11.5px;color:var(--faint);margin-top:3px}
+  .ahead b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .arow{display:grid;grid-template-columns:1fr 120px 120px 90px;gap:14px;align-items:baseline;
+    padding:11px 30px;border-bottom:1px solid var(--rule-soft)}
+  .arow.h{padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--rule);
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint)}
+  .arow .r{text-align:right}
+  .aname{justify-self:start;font-size:13.5px;color:var(--ink);cursor:pointer;
+    border-bottom:1px solid transparent;padding-bottom:1px}
+  .aname:hover{border-bottom-color:var(--ink)}
+  .afans{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;
+    font-variant-numeric:tabular-nums}
+  .alike{font-family:var(--mono);font-size:11px;color:var(--ink-2);text-align:right;
+    font-variant-numeric:tabular-nums}
+  .ast{font-family:var(--mono);font-size:10.5px;text-align:right;letter-spacing:.02em;color:var(--muted)}
+  .ast.in{color:var(--ink)}
+  .ast.none{color:var(--faint)}
+  .amore{padding:12px 30px 16px;font-family:var(--mono);font-size:10px;color:var(--faint)}
+</style>
+<!-- ============ 导入 / 导出 · 共用控件（四处同一套：同一个类名、同一个菜单结构） ============ -->
+<style>
+  /* 导出 = 结果头同一行右端的「导出 ▾」；导入 = 「要一批键」的输入处那个「导入名单」。
+     样式跟本页次级按钮一致，不做黑底主按钮；都不下载文件。 */
+  .xio{display:inline-flex;align-items:center;position:relative;white-space:nowrap;vertical-align:middle}
+  .xio-btn{font-family:var(--sans);font-size:11px;line-height:1.5;letter-spacing:.02em;
+    padding:3px 9px;cursor:pointer;border:1px solid #E4DFD5;background:#fff;color:#191816;
+    white-space:nowrap}
+  .xio-btn:hover{border-color:#191816}
+  .xio-btn.on{border-color:#191816;background:#F5F2EA}
+  .rhead > .xio,.pthead > .xio,.vh-r > .xio{margin-left:auto}
+  .rhead > .xio,.pthead > .xio{justify-self:end;align-self:center}
+  .proj > .xio{flex:0 0 auto;margin-left:0}
+  .xio-pre{width:100%;font-family:var(--mono);font-size:9.5px;line-height:1.7;color:#9A948A;
+    letter-spacing:.02em;margin-top:5px}
+  .xio-mask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:900;background:transparent}
+  .xio-mask.dim{background:rgba(25,24,22,.06)}
+  .xio-menu{position:fixed;z-index:901;min-width:252px;background:#fff;border:1px solid #E4DFD5;
+    padding:3px 0;box-shadow:0 10px 26px rgba(25,24,22,.12)}
+  .xio-menu button{display:block;width:100%;text-align:left;font-family:var(--sans);font-size:12px;
+    color:#191816;background:none;border:none;padding:7px 13px;cursor:pointer;line-height:1.5}
+  .xio-menu button:hover{background:#F5F2EA}
+  .xio-dlg{position:fixed;z-index:902;width:404px;max-width:calc(100vw - 24px);background:#fff;
+    border:1px solid #E4DFD5;padding:15px 17px 13px;box-shadow:0 14px 40px rgba(25,24,22,.16)}
+  .xio-dlg h4{margin:0;font-size:13px;font-weight:600;letter-spacing:-.005em;color:#191816}
+  .xio-dlg .xio-sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:#9A948A;margin-top:3px}
+  .xio-dlg .xio-kv{margin-top:11px;font-size:11.5px;line-height:1.9;color:#3B3833}
+  .xio-dlg .xio-kv div{display:flex;gap:9px}
+  .xio-dlg .xio-kv i{font-style:normal;font-family:var(--mono);font-size:9.5px;color:#9A948A;
+    letter-spacing:.06em;min-width:46px;padding-top:2px;flex-shrink:0}
+  .xio-dlg .xio-kv b{font-family:var(--mono);font-weight:500;color:#191816}
+  .xio-dlg .xio-pin{margin-top:11px;padding:7px 9px;border:1px solid #EFEBE3;background:#FAF9F6;
+    font-family:var(--mono);font-size:10px;line-height:1.7;color:#3B3833;letter-spacing:.02em}
+  .xio-dlg .xio-pin b{font-weight:500;color:#191816}
+  .xio-dlg pre{margin:9px 0 0;padding:8px 9px;background:#FAF9F6;border:1px solid #EFEBE3;
+    font-family:var(--mono);font-size:10px;line-height:1.7;color:#3B3833;white-space:pre-wrap;
+    word-break:break-all}
+  .xio-dlg .xio-ent{display:flex;gap:10px;align-items:baseline;margin-top:11px}
+  .xio-dlg .xio-ent > span{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:#9A948A;
+    min-width:46px;flex-shrink:0}
+  .xio-dlg textarea{width:100%;height:112px;border:1px solid #E4DFD5;background:#FCFBF8;padding:6px 8px;
+    font-family:var(--mono);font-size:10.5px;line-height:1.8;color:#191816;resize:vertical;outline:none}
+  .xio-dlg textarea:focus{border-color:#191816;background:#fff}
+  .xio-dlg input[type=file]{font-family:var(--mono);font-size:10px;color:#3B3833;max-width:100%}
+  .xio-dlg .xio-line{font-family:var(--mono);font-size:10px;line-height:1.7;color:#9A948A;
+    letter-spacing:.02em;margin-top:9px}
+  .xio-dlg .xio-line b{color:#3B3833;font-weight:500}
+  .xio-dlg .xio-foot{display:flex;align-items:center;gap:8px;margin-top:13px;padding-top:11px;
+    border-top:1px solid #EFEBE3}
+  .xio-dlg .xio-hint{font-family:var(--mono);font-size:9px;color:#B3ACA0;margin-right:auto;
+    letter-spacing:.02em;line-height:1.6}
+  .xio-dlg .xio-b{font-family:var(--sans);font-size:11.5px;line-height:1.5;padding:4px 12px;
+    cursor:pointer;border:1px solid #E4DFD5;background:#fff;color:#191816;white-space:nowrap}
+  .xio-dlg .xio-b:hover{border-color:#191816}
+  .xio-dlg .xio-b.go{border-color:#191816}
+  .xio-dlg .xio-b[disabled]{opacity:.45;cursor:default;border-color:#E4DFD5}
+</style>
+<script>
+/* 导入 / 导出 · 一处定义，四处同一套。
+   导出的三项永远一样：三件套 / 仅数据 / 复制命令；点开只弹确认浮层，不真下载。
+   导入只在「要一批键」的输入处长出来，逐行预检。 */
+var XIO = (function(){
+  var MENU = [
+    ['pack', '三件套（数据 + 变量字典 + 出处）'],
+    ['data', '仅数据（CSV / JSONL）'],
+    ['cmd',  '复制命令']
+  ];
+  var NA = /^[\u4e00-\u9fa5A-Za-z0-9_\-·.()（） ]{2,40}$/;
+  var SAMPLE = '张三\n李四\n王小波\n陈丹青\n刘瑜\n许知远\n梁文道\n周濂\n刘擎\n罗翔\n张鸣\nzhang@san';
+  var st = { trig: null, imp: null, notes: {} };
+
+  function esc(s){
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function trim(s){ return String(s).replace(/^\s+|\s+$/g, ''); }
+
+  /* ---- 预检：一行一行数，数出来的和内容一致 ---- */
+  function precheck(text, has){
+    var known = String(has || '').split(',').map(trim).filter(function(s){ return s; });
+    var lines = String(text || '').split(/\r?\n/), seen = {};
+    var r = { rows: 0, ok: 0, has: 0, bad: 0, names: [] };
+    for (var i = 0; i < lines.length; i++){
+      var s = trim(lines[i]).replace(/^["']|["']$/g, '');
+      if (!s) continue;
+      r.rows++;
+      if (!NA.test(s)) { r.bad++; continue; }
+      if (seen[s] || known.indexOf(s) >= 0){ r.has++; continue; }
+      seen[s] = 1; r.ok++; r.names.push(s);
+    }
+    return r;
+  }
+  function preText(r){
+    return '<b>' + r.rows + '</b> 行 · <b>' + r.ok + '</b> 行认得 · <b>' + r.has +
+      '</b> 行库里已有 · <b>' + r.bad + '</b> 行格式错';
+  }
+
+  /* ---- 两个控件的标记：类名与结构固定 ---- */
+  function btn(o){
+    o = o || {};
+    return '<span class="xio"><button type="button" class="xio-btn" data-xio="open"' +
+      ' data-xio-what="' + esc(o.what || '结果') + '"' +
+      ' data-xio-n="' + esc(o.n || '') + '"' +
+      ' data-xio-total="' + esc(o.total || '') + '"' +
+      ' data-xio-commit="' + esc(o.commit || '') + '"' +
+      ' data-xio-cmd="' + esc(o.cmd || '') + '">导出 ▾</button></span>';
+  }
+  function imp(o){
+    o = o || {};
+    return '<span class="xio"><button type="button" class="xio-btn" data-xio="imp"' +
+      ' data-xio-key="' + esc(o.key || 'author') + '"' +
+      ' data-xio-has="' + esc(o.has || '') + '"' +
+      ' data-xio-for="' + esc(o.face || '作者') + '">导入名单</button></span>';
+  }
+  function noteHTML(key){
+    var t = st.notes[key];
+    return t ? '<span class="xio-pre">' + t + '</span>' : '';
+  }
+
+  /* ---- 浮层 ---- */
+  function close(){
+    var ids = ['xio-menu', 'xio-dlg', 'xio-mask'];
+    for (var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+    if (st.trig && st.trig.classList) st.trig.classList.remove('on');
+    st.trig = null; st.imp = null;
+  }
+  function mask(){
+    var m = document.createElement('div');
+    m.id = 'xio-mask'; m.className = 'xio-mask dim';
+    document.body.appendChild(m);
+  }
+  function center(box){
+    document.body.appendChild(box);
+    var w = box.offsetWidth, h = box.offsetHeight;
+    var vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+    box.style.left = Math.round(Math.max(10, (vw - w) / 2)) + 'px';
+    box.style.top = Math.round(Math.max(10, Math.min((vh - h) / 2, vh - h - 10))) + 'px';
+  }
+  function place(box, rect){
+    document.body.appendChild(box);
+    var w = box.offsetWidth, h = box.offsetHeight;
+    var vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+    var left = Math.max(10, Math.min(rect.right - w, vw - w - 10));
+    var top = rect.bottom + 5;
+    if (top + h > vh - 10) top = Math.max(10, rect.top - h - 5);
+    box.style.left = Math.round(left) + 'px';
+    box.style.top = Math.round(top) + 'px';
+  }
+
+  function openMenu(trig){
+    close();
+    st.trig = trig;
+    if (trig.classList) trig.classList.add('on');
+    var mk = document.createElement('div');
+    mk.id = 'xio-mask'; mk.className = 'xio-mask';
+    document.body.appendChild(mk);
+    var m = document.createElement('div');
+    m.id = 'xio-menu'; m.className = 'xio-menu';
+    m.innerHTML = MENU.map(function(x){
+      return '<button type="button" data-xio="pick" data-xio-k="' + x[0] + '">' + x[1] + '</button>';
+    }).join('');
+    place(m, trig.getBoundingClientRect());
+  }
+
+  function pick(node){
+    var k = node.getAttribute('data-xio-k'), trig = st.trig;
+    close();
+    if (!trig) return;
+    st.trig = trig;
+    if (trig.classList) trig.classList.add('on');
+    mask();
+    openDlg(trig, k);
+  }
+
+  function openDlg(trig, k){
+    var what = trig.getAttribute('data-xio-what') || '结果';
+    var n = trig.getAttribute('data-xio-n') || '0 条';
+    var total = trig.getAttribute('data-xio-total') || '';
+    var commit = trig.getAttribute('data-xio-commit') || '';
+    var cmd = trig.getAttribute('data-xio-cmd') || '';
+    var lab = '', i;
+    for (i = 0; i < MENU.length; i++) if (MENU[i][0] === k) lab = MENU[i][1];
+    var numTxt = '<b>' + esc(n) + '</b>' + (total ? '（' + esc(total) + '）' : '');
+    var body;
+    if (k === 'cmd'){
+      body = '<div class="xio-kv">' +
+          '<div><i>会导出</i><span>一行能复现这次导出的命令，直接进剪贴板</span></div>' +
+          '<div><i>多少条</i><span>' + numTxt + '</span></div></div>' +
+        (cmd ? '<pre>' + esc(cmd) + '</pre>' : '');
+    } else {
+      body = '<div class="xio-kv">' +
+          '<div><i>会导出</i><span>' + esc(what) + '，' +
+            (k === 'pack' ? '数据 + 变量字典 + 出处，三个文件' : '只有数据，CSV 或 JSONL 二选一') +
+          '</span></div>' +
+          '<div><i>多少条</i><span>' + numTxt + '</span></div></div>';
+    }
+    var d = document.createElement('div');
+    d.id = 'xio-dlg'; d.className = 'xio-dlg';
+    d.innerHTML = '<h4>导出确认</h4><div class="xio-sub">' + lab + '</div>' + body +
+      '<div class="xio-pin">钉在提交 <b>' + esc(commit) + '</b>　·　导出件凭这个提交能复现同一份</div>' +
+      '<div class="xio-foot"><span class="xio-hint">演示 · 不会真的下载文件</span>' +
+      '<button type="button" class="xio-b" data-xio="close">取消</button>' +
+      '<button type="button" class="xio-b go" data-xio="' + (k === 'cmd' ? 'copy' : 'go') + '">' +
+      (k === 'cmd' ? '复制命令' : '开始导出') + '</button></div>';
+    center(d);
+  }
+
+  function doExport(){
+    var d = document.getElementById('xio-dlg');
+    if (!d) return;
+    var pin = d.querySelector('.xio-pin b'), num = d.querySelector('.xio-kv b');
+    var foot = d.querySelector('.xio-foot');
+    foot.innerHTML = '<span class="xio-hint">已导出 ' + (num ? num.textContent : '') +
+      ' · 钉在 ' + (pin ? pin.textContent : '') + ' · 演示未落文件</span>' +
+      '<button type="button" class="xio-b" data-xio="close">关闭</button>';
+  }
+
+  function copyCmd(){
+    var d = document.getElementById('xio-dlg');
+    if (!d) return;
+    var pre = d.querySelector('pre');
+    var txt = pre ? pre.textContent : '', ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); ok = true; }
+    } catch (e) {}
+    if (!ok){
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) {}
+      document.body.removeChild(ta);
+    }
+    var foot = d.querySelector('.xio-foot');
+    foot.innerHTML = '<span class="xio-hint" style="color:#2C5D4F">' +
+      (ok ? '命令已复制' : '复制不可用，可手动选中') + ' · 演示未落文件</span>' +
+      '<button type="button" class="xio-b" data-xio="close">关闭</button>';
+  }
+
+  function openImp(trig){
+    var key = trig.getAttribute('data-xio-key') || 'author';
+    var has = trig.getAttribute('data-xio-has') || '';
+    var face = trig.getAttribute('data-xio-for') || '作者';
+    var r0 = precheck(SAMPLE, has);
+    st.imp = { trig: trig, key: key, has: has };
+    mask();
+    var d = document.createElement('div');
+    d.id = 'xio-dlg'; d.className = 'xio-dlg';
+    d.innerHTML =
+      '<h4>导入名单</h4><div class="xio-sub">' + esc(face) + ' · 一批键</div>' +
+      '<div class="xio-ent"><span>粘贴</span>' +
+        '<textarea id="xio-ta" spellcheck="false" placeholder="一行一个">' + esc(SAMPLE) + '</textarea></div>' +
+      '<div class="xio-ent"><span>选文件</span>' +
+        '<input type="file" id="xio-file" accept=".csv,.txt,text/csv,text/plain"></div>' +
+      '<div class="xio-line" id="xio-pre">' + preText(r0) + '</div>' +
+      '<div class="xio-foot"><span class="xio-hint">演示 · 不联网，不落文件</span>' +
+      '<button type="button" class="xio-b" data-xio="close">取消</button>' +
+      '<button type="button" class="xio-b go" data-xio="import" id="xio-ok">导入这 ' + r0.ok + ' 行</button>' +
+      '</div>';
+    center(d);
+
+    var ta = d.querySelector('#xio-ta'), fl = d.querySelector('#xio-file');
+    var pre = d.querySelector('#xio-pre'), ok = d.querySelector('#xio-ok');
+    function sync(){
+      var r = precheck(ta.value, has);
+      pre.innerHTML = preText(r);
+      ok.textContent = '导入这 ' + r.ok + ' 行';
+      if (r.ok) ok.removeAttribute('disabled'); else ok.setAttribute('disabled', 'disabled');
+    }
+    ta.addEventListener('input', sync);
+    fl.addEventListener('change', function(){
+      var f = fl.files && fl.files[0];
+      if (!f || !window.FileReader) return;
+      var rd = new FileReader();
+      rd.onload = function(){ ta.value = String(rd.result || ''); sync(); };
+      rd.readAsText(f, 'utf-8');
+    });
+    sync();
+  }
+
+  function doImport(){
+    var d = document.getElementById('xio-dlg');
+    if (!d || !st.imp) return;
+    var ta = d.querySelector('#xio-ta');
+    var r = precheck(ta ? ta.value : '', st.imp.has);
+    var key = st.imp.key, trig = st.imp.trig;
+    var txt = '已导入 <b>' + r.ok + '</b> 行 · 已在库里 <b>' + r.has +
+      '</b> 行跳过 · 格式错 <b>' + r.bad + '</b> 行跳过';
+    st.notes[key] = txt;
+    close();
+    if (!trig || !trig.parentNode) return;
+    var box = trig.parentNode.parentNode || trig.parentNode;
+    var n = box.querySelector ? box.querySelector('.xio-pre') : null;
+    if (!n && box.appendChild){
+      n = document.createElement('span'); n.className = 'xio-pre'; box.appendChild(n);
+    }
+    if (n) n.innerHTML = txt;
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var node = t && t.closest ? t.closest('[data-xio]') : null;
+    if (node){
+      var a = node.getAttribute('data-xio');
+      var map = { open: function(){ openMenu(node); }, imp: function(){ openImp(node); },
+        pick: function(){ pick(node); }, close: close, go: doExport,
+        copy: copyCmd, import: doImport };
+      if (map[a]){
+        e.preventDefault(); e.stopPropagation();
+        map[a]();
+        return;
+      }
+    }
+    if (t && t.id === 'xio-mask') close();
+  }, true);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape' && e.keyCode !== 27) return;
+    /* 浮层开着时 Esc 只关浮层，不惊动页面的「回仪表盘」 */
+    if (document.getElementById('xio-dlg') || document.getElementById('xio-menu')){
+      e.preventDefault(); e.stopPropagation();
+    }
+    close();
+  }, true);
+
+  return { btn: btn, imp: imp, noteHTML: noteHTML, precheck: precheck, close: close };
+})();
+</script>
+
+</head>
+<body>
+
+<div class="frame">
+  <div class="screentag"><b>问题的完整页 · 回答</b><span>默认档 · 区内 8 条全列 · 79 条在库里等一个动作</span></div>
+  <div class="page">
+    <div class="back"><span class="ar">←</span>返回「内卷研究」</div>
+
+    <div class="pheader">
+      <div class="phead">
+        <h1 class="pname">如何看待「内卷」成为流行语？</h1>
+      </div>
+      <div class="pmeta">
+        <span class="kind d">问题</span>
+        <span class="qid">#123456789</span>
+        <div class="pacts">
+          <button class="btn">只看这个问题</button>
+          <button class="btn more">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kv">
+      <span class="k">提问于</span>
+      <span class="v"><b>2020-11-05</b></span>
+      <span class="k">观测</span>
+      <span class="v"><b>2026-11-08</b><span class="ann">（第 2 次提交）</span><span class="sep">·</span><span class="ik">抓取</span>问题页 + 回答首屏</span>
+    </div>
+
+    <div class="pos">
+      <div>你在区里收了它的 <b>8</b> 个回答 · <span class="range">2020-11 → 2021-07</span></div>
+      <div>在库里共 <b>87</b> 个回答</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab on">回答</div>
+      <div class="tab">回答者</div>
+      <div class="tab">时间</div>
+    </div>
+    <div class="ptable">
+      <div class="pthead">
+        <span></span><span>标题</span><span>作者</span>
+        <span class="e">时间</span><span class="e">赞</span>
+        <!-- 回答：一片结果 → 表格右上角的导出 -->
+        <span data-xio-mount data-what="回答 · 表格" data-n="8 条" data-total=""
+              data-commit="c 5b1f0c7 · 第 2 次提交（2026-11-08）"
+              data-cmd="sentidb export --pin 5b1f0c7 --question 内卷 --answers --scope zone --format csv"></span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">为什么年轻人越来越「卷」？</span>
+        <span class="au2">张三</span><span class="mt">2021-03</span><span class="num">1,204</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">绩点为王：一场没有退出机制的比赛</span>
+        <span class="au2">张三</span><span class="mt">2020-12</span><span class="num">614</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">内卷和躺平是一枚硬币吗</span>
+        <span class="au2">张三</span><span class="mt">2021-07</span><span class="num">288</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">努力为什么会通胀</span>
+        <span class="au2">李四</span><span class="mt">2021-01</span><span class="num">265</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">内卷不是竞争，是分配</span>
+        <span class="au2">王五</span><span class="mt">2020-11</span><span class="num">233</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">没有退出机制的比赛，怎么停下来</span>
+        <span class="au2">陈默</span><span class="mt">2021-05</span><span class="num">197</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">从「奋斗」到「内卷」，中间发生了什么</span>
+        <span class="au2">孙七</span><span class="mt">2021-02</span><span class="num">158</span>
+      </div>
+      <div class="ptrow">
+        <span class="cb"></span><span class="ttl">为什么越努力越焦虑</span>
+        <span class="au2">周八</span><span class="mt">2020-12</span><span class="num">96</span>
+      </div>
+    </div>
+
+    <div class="proj">
+      <span class="t">在库里还有 <b>79</b> 个回答不在你的区里</span>
+      <button class="btn dark">全部投影进来</button>
+      <!-- 这一行的右端：导出库里那 79 个回答 -->
+      <span data-xio-mount data-what="在库里还有的 79 个回答" data-n="79 个" data-total=""
+            data-commit="c 5b1f0c7 · 第 2 次提交（2026-11-08）"
+            data-cmd="sentidb export --pin 5b1f0c7 --question 内卷 --answers --scope library --format csv"></span>
+    </div>
+  </div>
+</div>
+<div class="frame">
+  <div class="screentag"><b>问题的完整页 · 回答者</b><span>按赞排，不按谁答得多 · 87 回答 = 87 答主</span></div>
+  <div class="page">
+    <div class="back"><span class="ar">←</span>返回「内卷研究」</div>
+
+    <div class="pheader">
+      <div class="phead">
+        <h1 class="pname">如何看待「内卷」成为流行语？</h1>
+      </div>
+      <div class="pmeta">
+        <span class="kind d">问题</span>
+        <span class="qid">#123456789</span>
+        <div class="pacts">
+          <button class="btn">只看这个问题</button>
+          <button class="btn more">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kv">
+      <span class="k">提问于</span>
+      <span class="v"><b>2020-11-05</b></span>
+      <span class="k">观测</span>
+      <span class="v"><b>2026-11-08</b><span class="ann">（第 2 次提交）</span><span class="sep">·</span><span class="ik">抓取</span>问题页 + 回答首屏</span>
+    </div>
+
+    <div class="pos">
+      <div>你在区里收了它的 <b>8</b> 个回答 · <span class="range">2020-11 → 2021-07</span></div>
+      <div>在库里共 <b>87</b> 个回答</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab">回答</div>
+      <div class="tab on">回答者</div>
+      <div class="tab">时间</div>
+    </div>
+    <div class="ahead">
+      <div class="l1"><b>87</b> 个回答 · <b>87</b> 位答主</div>
+      <div class="l2">前 3 条回答合计占 <b>12%</b> 的赞</div>
+    </div>
+
+    <div class="alist">
+      <div class="arow h">
+        <span>答主</span><span class="r">粉丝</span><span class="r">他那条的赞</span><span class="r">状态</span>
+      </div>
+      <div class="arow">
+        <span class="aname">张三</span><span class="afans">1.2万</span>
+        <span class="alike">1,204</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">李四</span><span class="afans">2.6万</span>
+        <span class="alike">265</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">王五</span><span class="afans">5,200</span>
+        <span class="alike">233</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">陈默</span><span class="afans">5,100</span>
+        <span class="alike">197</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">孙七</span><span class="afans">2.6万</span>
+        <span class="alike">158</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">周八</span><span class="afans">3,470</span>
+        <span class="alike">96</span><span class="ast in">在区里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">沈知白</span><span class="afans">1,200</span>
+        <span class="alike">95</span><span class="ast lib">在库里</span>
+      </div>
+      <div class="arow">
+        <span class="aname">陆晓涛</span><span class="afans">472</span>
+        <span class="alike">90</span><span class="ast none">没有记录</span>
+      </div>
+      <div class="amore">还有 79 位</div>
+    </div>
+  </div>
+</div>
+<div class="frame">
+  <div class="screentag"><b>问题的完整页 · 时间</b><span>87 条按月 · 区里 8 条深色、其余 79 条浅色</span></div>
+  <div class="page">
+    <div class="back"><span class="ar">←</span>返回「内卷研究」</div>
+
+    <div class="pheader">
+      <div class="phead">
+        <h1 class="pname">如何看待「内卷」成为流行语？</h1>
+      </div>
+      <div class="pmeta">
+        <span class="kind d">问题</span>
+        <span class="qid">#123456789</span>
+        <div class="pacts">
+          <button class="btn">只看这个问题</button>
+          <button class="btn more">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kv">
+      <span class="k">提问于</span>
+      <span class="v"><b>2020-11-05</b></span>
+      <span class="k">观测</span>
+      <span class="v"><b>2026-11-08</b><span class="ann">（第 2 次提交）</span><span class="sep">·</span><span class="ik">抓取</span>问题页 + 回答首屏</span>
+    </div>
+
+    <div class="pos">
+      <div>你在区里收了它的 <b>8</b> 个回答 · <span class="range">2020-11 → 2021-07</span></div>
+      <div>在库里共 <b>87</b> 个回答</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab">回答</div>
+      <div class="tab">回答者</div>
+      <div class="tab on">时间</div>
+    </div>
+    <div class="viz">
+      <div class="vizhead">
+        <div class="vizcap"><b>87</b> 条 · <b>2020-11</b> 起 · <b>2021-08</b> 之后没有新回答</div>
+        <div class="legend"><span><i class="lz"></i>区里 8 条</span><span><i class="ll"></i>库里 79 条</span></div>
+      </div>
+      <div class="plot">
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:66px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:103px"></i><i class="zone" style="height:19px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:94px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:75px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:122px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:94px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:66px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:56px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:28px"></i><i class="zone" style="height:9px"></i></div></div>
+      <div class="bcol"><div class="bar"><i class="lib" style="height:38px"></i></div></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      <div class="bcol"></div>
+      </div>
+      <div class="axis"><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>问题没有提问者。</b>它只有编号、标题、提问时间、更新时间四个字段。这一页除了这四个，其余全是派生出来的：87 个回答是从回答那边数的，87 位答主也是，前 3 条占 12% 是拿赞算的。
+  <br><b>一个问题下，一个人只有一条回答。</b>所以「87 个回答」和「87 位答主」是同一个数；也正因为如此，「回答者」这一档按赞排，不按谁答得多排——那种头部集中度，只有在一个人能在多个问题下反复发言时才成立。
+  <br><b>79 不是一个遗憾，是一个动作。</b>区里 8 条、库里 87 条，差的那 79 条落在「全部投影进来」上，而不是落在一声叹气上。
+  <br><b>抽屉只读，页面可点。</b>答主的名字在这里可以点开——点开的是那个人的抽屉，不换页；抽屉里的人名则不可点。
+</div>
+
+<script>
+  /* 静态页没有渲染循环：这一处交给同一套 XIO.btn 现场生成，和另外两页的导出按钮逐字一致 */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-xio-mount]'), function(el){
+    el.outerHTML = XIO.btn({
+      what: el.getAttribute('data-what'), n: el.getAttribute('data-n'),
+      total: el.getAttribute('data-total'), commit: el.getAttribute('data-commit'),
+      cmd: el.getAttribute('data-cmd')
+    });
+  });
+</script>
+</body>
+</html>

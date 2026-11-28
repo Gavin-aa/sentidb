@@ -1,0 +1,45 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+assets/*.png
+/data/
+
+# 工具/评审留在工作区的临时目录与缓存：这些都不属于项目
+_*/
+.tmp*/
+.review_scratch/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+*.log
+
+# 外部参考项目：只读，不入库
+nanoVectorDB-main/
+twitter-incremental-clustering-main/
+pyclustering-master/
+# pulsescope：此前的舆情分析项目（真实数据来源，本次扩展了其数据集导出能力）。
+# 它是独立项目（含 node_modules 与 .env.local 密钥），只作为数据源使用，不入本库。
+pulsescope/
+# 示例/：第 13 组的课程项目（C# ASP.NET 三层 + 会话登录 + admin/user 两套页面）。
+# 用途是**参照"课程评分者期待的形态"**，不是技术参考；含 .dll/.pdb/.vs 缓存，不入库。
+示例/
+
+# 头脑风暴可视化伴倡的会话目录（mockup 留着看，但不入库）
+.superpowers/
+
+# 演示副本（用户放 HTML 演示文稿用；不是仓库内容）
+演示副本/
+
+# ── 提交/答辩用的本地产物：不入库（2026-11-28） ──
+# 课程提交包、报告、压缩包、他人项目副本、演示稿，都只是本地文件
+SentiDB-提交包.zip
+数据库大作业报告-SentiDB.docx
+数据库实验test.rar
+数据库实验test/
+演示/
+*.zip
+*.rar
