@@ -17,7 +17,9 @@ dependencies = ["numpy>=1.26"]
 sentidb = "sentidb.cli:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+# `setuptools` 也是开发依赖：发布包回归测试要用 `--no-build-isolation` 真构建 wheel，
+# 不能依赖测试环境里恰好预装了构建后端（CI 的 Python 3.12 就没有）。
+dev = ["pytest>=8.0", "setuptools>=68"]
 # transformers 上界是刻意的：`.[embed]` 若不约束，pip 会把共享环境里的 transformers 升到 5.x，
 # 破坏同环境中的 chromadb / marker-pdf / magic-pdf（它们都要求 transformers<5）
 embed = ["sentence-transformers>=2.7", "transformers<5"]
