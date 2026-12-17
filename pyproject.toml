@@ -28,6 +28,17 @@ embed = ["sentence-transformers>=2.7", "transformers<5"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+# mm-ui 的页面、样式与脚本是运行期资源，不会随 Python 模块自动进 wheel。
+# setuptools 的 glob 不递归 `**`，所以静态根目录与 screens/ 各列一行。
+sentidb = [
+    "py.typed",
+    "ui/static/*.css",
+    "ui/static/*.html",
+    "ui/static/*.js",
+    "ui/static/screens/*",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

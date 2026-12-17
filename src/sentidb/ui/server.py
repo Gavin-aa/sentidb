@@ -1418,8 +1418,10 @@ def make_handler(config: Config):
             self.wfile.write(body)
 
         def _static(self, name: str) -> None:
-            target = (STATIC_DIR / name).resolve()
-            if not str(target).startswith(str(STATIC_DIR.resolve())) or not target.is_file():
+            root = STATIC_DIR.resolve()
+            target = (root / name).resolve()
+            # 必须按路径分量判包含：`static-private/` 的字符串也以 `static` 开头。
+            if not target.is_relative_to(root) or not target.is_file():
                 self.send_error(404, "not found")
                 return
             body = target.read_bytes()

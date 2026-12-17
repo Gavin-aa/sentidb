@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import http.client
 import json
 from pathlib import Path
 import threading
@@ -178,6 +179,41 @@ def test_unknown_path_is_404(env):
             _get(port, "/nope")
         thread.join(timeout=10)
         assert failure.value.code == 404
+    finally:
+        httpd.server_close()
+
+
+def test_static_route_refuses_a_sibling_whose_name_shares_the_prefix(env, tmp_path,
+                                                                      monkeypatch):
+    """`static-private/` 不是 `static/` 的子目录，哪怕两者字符串前缀相同。
+
+    只比较 `str(target).startswith(str(STATIC_DIR))` 会把它误放进来。
+    这里用原始 HTTP 请求保留 `..`（客户端库可能先规范化路径）。
+    """
+    public = tmp_path / "static"
+    private = tmp_path / "static-private"
+    public.mkdir()
+    private.mkdir()
+    (public / "app.css").write_text("body{}", encoding="utf-8")
+    secret = "PRIVATE-SIBLING-CONTENT"
+    (private / "secret.txt").write_text(secret, encoding="utf-8")
+    monkeypatch.setattr(server, "STATIC_DIR", public)
+
+    httpd = server.serve(str(env["store"]), str(env["app_db"]), port=0)
+    port = httpd.server_address[1]
+    try:
+        thread = threading.Thread(target=httpd.handle_request, daemon=True)
+        thread.start()
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        try:
+            conn.request("GET", "/static/../static-private/secret.txt")
+            response = conn.getresponse()
+            body = response.read()
+        finally:
+            conn.close()
+        thread.join(timeout=10)
+        assert response.status == 404, (response.status, body[:200])
+        assert secret.encode("utf-8") not in body
     finally:
         httpd.server_close()
 

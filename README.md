@@ -3,7 +3,7 @@
 [![tests](https://github.com/Gavin-aa/sentidb/actions/workflows/tests.yml/badge.svg)](https://github.com/Gavin-aa/sentidb/actions/workflows/tests.yml)
 
 > 把平台上的**公开内容、用户元数据、关注关系**收成一个**能指认版本**的库，
-> 再配一套命令行和一张只读研究台。
+> 再配一套命令行和一张以只读为主的研究台。
 
 一个库 = 一个目录 = 一个进程写。关系、图、向量不是三个系统拼起来的，
 而是同一批实体的**三份投影**，共用一套实体键和**同一个提交点**。
@@ -532,7 +532,7 @@ DECISIONS.md        决策登记（只追加；D-01 … D-100）
   `mm-agg` 与 `mm-profile` 走同一条实现（`src/sentidb/numeric.py`）。
 - **`mm-crawl` 的 worker 不扣命令配额**：配额记在"提申请"那一处，批量扩库任务绕过了它
   （`mm-corpus-add` / `mm-corpus-update` / `mm-corpus-delete` 才是走配额与审计的那三条）。
-- **前端只读**：`mm-ui` 不提供删除/更新接口。
+- **研究台以只读为主，写入必须走显式动作**：GET 不写盘；POST 仅限登录/登出、工作区动作、管理动作与 `POST /api/export`。管理面改盘、审批、删账号/删区、写库命令都要过 `confirm` 与权限检查；导出只写 `<store 的父目录>/exports/`，不改库或 `app.db`。
 - **抓取需要有效 cookie**：`mm-crawl` 走平台的 HTTP 接口，cookie 过期即 401；
   其余命令只读盘上已存的数据，不受影响。
 
