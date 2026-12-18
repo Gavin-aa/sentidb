@@ -41,7 +41,7 @@ from sentidb.relational.loader import MM_INDEXES, MM_SCHEMA
 from sentidb.relational.planner import AccessPath
 
 # `tests/` 不是包（pytest 把本目录放进 sys.path），所以不能写 `from tests.test_oracle …`
-# ——那会被 site-packages 里的同名包抢先命中（`tests/test_db.py` 为同一件事写过注释）。
+# ——那会被 site-packages 里的同名包抢先命中（tests/test_db.py 为同一件事写过注释）。
 from test_oracle import SqliteOracle
 
 #: 夹具的行数。**口径**：`answer.voteup_count = i*10`、`comment_count = i%5`，i ∈ [0, 30)。

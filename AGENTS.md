@@ -9,8 +9,12 @@
 |---|---|---|
 | 第一次接手 | [README](README.md) 的「5 分钟跑起来」「测试」「已知边界」；[docs/README](docs/README.md) 的阅读顺序 | 能用演示库跑通 `mm-info` / `mm-hybrid`，知道三个投影共用一个提交点 |
 | 改某个模块 | 对应编号文档 → 模块首行 docstring → 相关测试 | 文档、docstring、实现三者一致；相关测试与完整测试通过 |
-| 改研究台 `mm-ui` | [docs/11-前端.md](docs/11-前端.md)、`src/sentidb/ui/static/screens/README.md`、`tests/test_ui.py` | 后端数字仍来自真实命令；页面资源既在源码里，也在构建出的 wheel 里 |
+| 维护研究台 `mm-ui`（功能已冻结） | [docs/11-前端.md](docs/11-前端.md)、`src/sentidb/ui/static/screens/README.md`、`tests/test_ui.py` | 仅安全/正确性回归；读面仍来自真实命令，写面受权限与 `confirm` 约束，静态资源在 wheel 里 |
 | 处理 issue / PR | 本文件第四节；[docs/16-待办清单.md](docs/16-待办清单.md) | 先复现再修改；只做与条目直接相关的最小改动 |
+
+**当前方向（2026-12-18）**：项目已完成课程大作业，转入研究性、实验性阶段。`mm-ui` Web 前端
+停止功能迭代；保留现有实现、文档与测试，只处理安全/数据正确性回归。新研究能力优先库、CLI、
+可复现实验与文档，不默认排前端入口。未做的界面能力见 `docs/16` 的冻结条目，不得写成已完成。
 
 **冲突时的优先级**：用户当前指令 > 本文件 > 模块 docstring 与代码事实 > 历史文档。
 `docs/reviews/`、`docs/reports/`、`docs/superpowers/` 是历史证据，不随代码改写。
@@ -43,7 +47,7 @@ python scripts/check_doc_references.py      # 改文档/注释引用后跑
 - 保持项目现有的中文技术文档风格：先说结论与理由，再给可复现证据；路径、命令、数字必须是真的。
 - 静态资源（`ui/static` 下的 HTML/CSS/JS）是运行期数据，新增文件时要确认
   `pyproject.toml` 的 `[tool.setuptools.package-data]` 仍覆盖它。
-- 研究台 GET 只读；写入只走显式 POST 动作。改接口时保留 `confirm`、身份与权限校验，不新增旁路。
+- 研究台 GET 只读；写入只走显式 POST 动作。维护时保留 `confirm`、身份与权限校验，不新增旁路；冻结期间不扩界面功能。
 - 不提交密钥、cookie、模型权重、数据库实例或本机绝对路径。发现疑似凭据只报告位置，不复述内容。
 
 ## 四、Superagent / 自动修复边界

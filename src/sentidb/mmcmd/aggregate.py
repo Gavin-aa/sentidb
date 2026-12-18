@@ -46,7 +46,7 @@
 `mm-events` 的 `--since/--until` **同一套语义**（自然日、含首含尾）。`events._day_bounds`
 是**私有函数**，跨模块 import 私有名会让"同一套口径"变成一处改坏、两处不知情；本模块
 按同一套规则自己落端点（`_day_bounds` / `_parse_day` / `_day_start`），并把它当成
-**应当提到公共位置**的一条账（正确的收口是 `sentidb/analysis.py` + 三处薄委托，
+**应当提到公共位置**的一条账（正确的收口是 sentidb/analysis.py + 三处薄委托，
 不在本轮改动的范围里）。
 
 ⚠️ 本模块还有一处**顺序上的偏离**：`@len` 取正文长度用的列序是
@@ -304,7 +304,7 @@ def _day_bounds(since: str | None, until: str | None) -> tuple[float, float]:
 
     ⚠️ 与 `mmcmd/events.py` 的 `_day_bounds` **同一套规则**，但是**另一份实现**：跨模块
     import 一个私有函数会让"同一套口径"变成"一处改坏、两处不知情"。正确的收口是把这份
-    规则提到公共位置（例如 `sentidb/analysis.py`）再让所有命令委托——那一步不在本轮
+    规则提到公共位置（例如 sentidb/analysis.py）再让所有命令委托——那一步不在本轮
     （本轮只许改本文件与它的测试）。所以这里把规则逐条写清，判据也按同一套断言：
     ① 只认 `YYYY-MM-DD`；② 按上海时区落端点；③ 含首含尾；④ 倒置**按天判**。
 
@@ -429,7 +429,7 @@ def _flatten_tokens(requested) -> list[str]:
 
 # ---------------------------------------------------------------- 分位数（floor 最近秩）
 #
-# 口径只有一份：`sentidb.numeric.py`（`rank_index()` 的 docstring 写着为什么是 `floor`
+# 口径只有一份：sentidb.numeric.py（`rank_index()` 的 docstring 写着为什么是 `floor`
 # 而不是 `.5` 进位）。本模块**不再自带公式**——`mm-profile` 读的是同一批观测值，两处各写
 # 一遍就会给出同一个百分位的两个数（`[1,2,3,4]` 的 p50 曾经在这里是 2、在 profile 里是 3）。
 # 下面的名字保留成薄包装：本模块的其他地方（`_Observations.quantile()`、`mm-agg` 的判据）

@@ -4,7 +4,7 @@
 
 "分段被正确地看见"：CLI `info` 的段目录打印（`段：` / `sealed` / `growing` / 每段的
 `rows`·`live`·`dead` / 脏段清扫报告 / v1 归档那一行）、`info` 的 help 文案、`delete`
-那句"墓碑只追加、不回收空间"的提示，以及 Web 状态栏的段计数（`src/sentidb/web.py`）。
+那句"墓碑只追加、不回收空间"的提示，以及 Web 状态栏的段计数（src/sentidb/web.py）。
 共 **12 条真变异 + 2 条反向 canary**。
 
 ## 为什么删掉，而不是"把锚点挪过去"
@@ -15,7 +15,7 @@ C 批"删旧线"把这一整套实现都删了（不是改名、不是重构到�
   `_cmd_info`、`段：`、`待回收`、`sealed`、`growing`、`legacy.is_dir()` 这些字样
   `grep` 全是 **0 次**（今天 `mm-info` 打的是 `库路径` / `store_id` / `head` /
   `next_seq` / `活行 <kind>` / `索引数`，与"段目录"不是同一件事）；
-* `src/sentidb/web.py` **整个文件不存在**（Web 控制台在 A 批被删）；
+* src/sentidb/web.py **整个文件不存在**（Web 控制台在 A 批被删）；
 * 钉它们的两条用例（`test_info_reports_the_segment_directory` /
   `test_delete_says_what_stays_and_what_compact_reclaims`）也不在 `tests/test_cli.py` 里了。
 

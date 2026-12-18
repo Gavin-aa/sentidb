@@ -3,7 +3,7 @@
 
 ## 为什么要有这个脚本
 
-收尾核验线 4 时发现一处：`index/btree.py` 的 docstring 写着"持久化……**已在计划末尾
+收尾核验线 4 时发现一处：src/sentidb/index/btree.py 的 docstring 写着"持久化……**已在计划末尾
 列为后续项**"，而计划末尾根本没有列它。这类缺陷的特征是——**它自带一个"已处理"的标签**，
 所以读的人（包括三个月后的作者本人）会直接跳过。
 
@@ -21,8 +21,8 @@
 
 ## 四类"不算悬空"
 
-1. **运行期产物**：`data/**`、`storage/**`、`*.seg` / `*.ids` / `*.del` 这类名字由运行时
-   生成，仓库里本来就不该有。判据：路径在 `data/` 下，或扩展名是段文件那一族。
+1. **运行期产物**：`data/**`、`storage/**`、`.results/**`、`*.seg` / `*.ids` / `*.del` 这类名字由运行时
+   生成，仓库里本来就不该有。判据：路径以这些运行期目录开头，或扩展名是段文件那一族。
 2. **被 `.gitignore` 排除的路径**（`_scratch/`、`.tmp*/`、`pulsescope/` 之类）：
    它们**本来就不入库**，一份 `git archive` 的干净副本里当然没有。判据：路径命中
    `.gitignore` 里的目录/文件模式（见 `is_gitignored()`）。
@@ -31,33 +31,25 @@
 
 **剩下的就是真悬空**，退出码非 0。
 
-## 棘轮：只许降不许升（2026-11-29）
+## 从棘轮到清零（2026-11-29 → 2026-12-18）
 
-收紧 `prospective` 的放行域之后实测出一批存量悬空（289 处）。逐条读过：**绝大多数是
-"历史叙述"**——那些活文档在讲**已被删除的旧线**（db.py、segments.py、tombstones.py、
-engine.py、segment_store.py、graph/traverse.py、web.py、web_mm.py），路径是
-**当时的证据**，不该被抹掉；但它们也**不该继续当活链接**——读的人会以为那是现役文件。
+收紧 `prospective` 的放行域后曾实测出一批存量悬空（289 处）。它们大多是活文档里的
+**历史叙述**——在讲已被删除的旧线，却仍把旧路径写成反引号代码引用。先前的棘轮把
+这些数曾记进一份基线文件（已删除），只许降不许升；但“存量合法”本身仍是一种债。
 
-（上面那串文件名**故意不带反引号**：它们正是本文基线要记的存量，
-写成反引号等于让这份说明自己给自己记一笔账。这个坑踩过一次，见下面的 `--all` 说明。）
+2026-12-18 收完了这笔账，**实测悬空 0 处，基线文件已删除**。现在的判据是最严的一档：
+**任何 `悬空` 都使检查失败**。活文档只改当前事实；旧实现的专名保留为普通叙述而不写成
+可点击的代码路径；日期、实验数字与代码证据仍保留，`docs/superpowers/`、`docs/reviews/`、
+`docs/reports/` 三个历史目录继续按设计跳过路径解析。运行期目录（`data/`、`storage/`、
+`.results/`）与库内 JSON 制品按 `is_runtime()` 识别，不算待清理的文档债。
 
-这两条要求合起来只有一个解法：**基线**（`scripts/doc_refs_baseline.json`）。
-把存量记在表里，判据变成"**新的一定红，旧的只许降**"：
-
-| 判据 | 结果 |
-|---|---|
-| 某个文件**不在**基线里却出现悬空 | 失败（新增的悬空，一处都不许有） |
-| 某个文件的悬空数 **> 基线** | 失败（不许涨） |
-| 总数 **> 基线 total** | 失败（兜底：防止一处涨一处降相抵） |
-
-基线文件**不存在 ⇒ 视为空基线**（任何悬空都算失败），所以这个口子是**显式开**的：
-删掉 `scripts/doc_refs_baseline.json` 就回到最严的判据。
+`--all` 与 `--write-baseline` 是清理期间的工具；`load_baseline()` 在文件不存在时返回空表，
+所以旧分支仍有基线也能运行，而当前分支没有任何悬空额度。
 
 ## 用法
 
-    python scripts/check_doc_references.py            # 只看悬空
-    python scripts/check_doc_references.py --all      # 连基线内的存量也逐条列出来
-    python scripts/check_doc_references.py --write-baseline   # 按实测重写基线（只许降）
+    python scripts/check_doc_references.py            # 严格检查；悬空必须为 0
+    python scripts/check_doc_references.py --all      # 逐条列出所有悬空（若有）
 """
 
 from __future__ import annotations
@@ -124,11 +116,12 @@ RUNTIME_NAMES = {
                             # 它说的不是"这个库",而是"这个目录要用 report 打开"。
                             # 与 commit.json 同一类运行期文件，仓库里没有
     "index.json",           # `.events/` 下的事件索引（签字过的事件清单），派生结构、随签字重写
+    # `.results/` 是库内制品（事件成员名单等）：只按**路径前缀**识别，而不是把所有同名文件都放行。
 }
 
 # **工作区里的同级项目。** 有些引用是相对它们的根写的，不是相对本仓库。
 #
-# 实例（历史）：`src/sentidb/ingest/pulsescope.py` 早期的 docstring 引用过
+# 实例（历史）：已删除的旧 ingest/pulsescope.py 早期的 docstring 引用过
 # pulsescope 项目里的两个 TypeScript 导出脚本——那两份文件**确实存在**，只是不在
 # 本仓库的跟踪范围内（`pulsescope/` 被 `.gitignore` 排除）。那批引用已按 F10+
 # 改成文字叙述；这条关系留着，是因为"同级项目"与"仓库内路径"在字形上分不开。
@@ -212,7 +205,7 @@ def path_core(token: str) -> str:
     第一版把它们整串当路径查，于是每一条都报悬空。
     """
     core = token.split("::", 1)[0]
-    # `cli.py:184-204` / `query.py:283` —— 冒号后是行号（全是数字与连字符）
+    # `cli.py:184-204` / `querylang.py:283` —— 冒号后是行号（全是数字与连字符）
     head, sep, tail = core.partition(":")
     if sep and tail and re.fullmatch(r"[\d\-–,]+", tail):
         core = head
@@ -384,7 +377,7 @@ def is_plan_in_progress(text: str) -> bool:
 
 
 def expand_braces(token: str) -> list[str]:
-    """把 `optimizer/{cost,plan}.py` 展开成两个真路径。
+    """把 `optimizer/cost.py` 与 `optimizer/plan.py` 的简写展开成两个真路径。
 
     这种写法在文档里很常见（一次说清"这几个文件都要改"）。不展开就会
     把它们当成一个叫 `{cost,plan}.py` 的文件——而那个文件当然不存在，
@@ -415,7 +408,7 @@ def prospective_files_from(plans: dict[str, str]) -> set[str]:
     ## 放行**只在这个档案目录内**生效（2026-11-29 收紧）
 
     原来它是**全局**的：任何文档里出现过的"某个计划承诺过的文件名"，一律放过。
-    代价实测过一次，不能接受：`db.py`、`web_mm.py`、`graph/traverse.py`
+    代价实测过一次，不能接受：旧 db.py、web_mm.py、graph/traverse.py
     这些**早已删除**的模块，在 `docs/02` 的代码地图与 `README.md` 里照样过关——
     因为 1990 年代那批计划里有六份没有 `## 完成标准` 一节，被 `is_plan_in_progress()`
     按"执行中"处理，于是它们承诺的 **1,031 个文件名**成了全局白名单。
@@ -461,7 +454,7 @@ def is_runtime(path: str) -> bool:
     早先它们靠"`data/` 下确实有同名文件"蒙对了，直到把 `data/` 从
     `known_files()` 里拿掉（为了提速）才露出来——**290 处假警报**。
     """
-    if path.startswith(("data/", "storage/")):
+    if path.startswith(("data/", "storage/", ".results/")):
         return True
     if path.endswith(RUNTIME_EXT):
         return True
@@ -574,7 +567,7 @@ def collect(*, include_tmp: bool = False
                 # 放行域**只限 `docs/superpowers/`**（见 `prospective_files_from` 末节）：
                 # 活文档引用一个"计划将要建"的文件不算数——那会让活文档永远追不上代码。
                 if prospective and rel.startswith("docs/superpowers/"):
-                    # 花括号简写要展开后再比：`optimizer/{cost,plan}.py` 是两个文件
+                    # 花括号简写要展开后再比：optimizer/cost.py 与 optimizer/plan.py 是两个文件
                     hits = expand_braces(core)
                     if any(h in prospective or Path(h).name in prospective
                            for h in hits):

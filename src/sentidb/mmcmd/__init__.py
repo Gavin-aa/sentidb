@@ -52,7 +52,7 @@ MODULES: tuple[str, ...] = (
     "batch",         # mm-batch（M6 / T-22：读批次与逐条结果）
     "crawl",         # mm-crawl（M6 / T-24：扩库任务，独立进程 + 进度落 app.db）
     "restore",       # mm-restore（M6 / T-25：从快照目录恢复一个能用的库）
-    "ui",            # mm-ui（本机研究台：读面 + 一条受控写动作「导出」、零依赖、只调 CLI 的 --json）
+    "ui",            # mm-ui（本机研究台，已冻结迭代：GET 读面 + 经权限/confirm 校验的受控 POST）
 )
 
 #: 导入/注册失败的模块 → 原因（判据用 `assert not FAILED` 钉住发布时一个都不能坏）。

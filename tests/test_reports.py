@@ -3,7 +3,7 @@
 ## 这条纪律防的是什么
 
 `docs/reports/p9_segment_experiments.md` 的第 7 ~ 12 节**不是手写的**：`render_report` 把
-`docs/reports/p9_notes.md` **整篇原样**插进去（`scripts/experiment_segments.py` 的
+`docs/reports/p9_notes.md` **整篇原样**插进去（scripts/experiment_segments.py 的
 `data["notes"]`）。于是有一个很容易踩的坑：**更正写在生成物里、没写回源文件**——
 下一次重跑（或 `--from-json` 重渲染）就把那些更正**抹掉**，而且没有任何东西会报错。
 

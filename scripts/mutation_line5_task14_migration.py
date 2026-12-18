@@ -4,7 +4,7 @@
 全量兜底 → 还原后基线复核），实现直接复用 `mutation_line5_task12_stats` 里的那几个
 函数——复制一份的话，两边的"证明变异被加载"迟早会不一样。
 
-> 2026-11-28：原来那份骨架在 `mutation_line5_task13_hybrid.py` 里，而那个脚本在
+> 2026-11-28：原来那份骨架在 mutation_line5_task13_hybrid.py 里，而那个脚本在
 > "删旧线"那一批里被删掉了（它的目标模块也不在了）。骨架函数与 `mutation_line5_task12_stats`
 > 里的**逐字同源、签名一致**，所以改从这里 import——**不新建一个 `mutation_*.py`**
 > （脚本数量被 `tests/test_mutation_anchors.py` 钉着，多一个文件那条用例就红）。

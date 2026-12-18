@@ -1,14 +1,8 @@
-"""关系层：七张表 + 索引 + 连接 + 事务，用 SQLite 承载。
+"""关系面现行实现：自研执行器、连接、投影与声明式模式。
 
-**依赖方向单向**：`schema` → `store` → `translate`。
-`translate` 依赖线 1 的 `predicate`，但 `predicate` **不依赖**本包——
-谓词语言要能独立存在（线 1 的守卫测试钉着它不 import `sentidb.*`）。
-
-**为什么模式用 SQLite 承载而不是自研关系引擎**：连接、事务、B+ 树都有成熟实现，重造它们
-的时间应该花在理解与对照上。**但索引那一块自己造一遍**（`sentidb.index.btree`，Task 4），
-因为"索引怎么工作"是这门课唯一不能外包的东西——造完还能拿真实数据与 SQLite 的索引做
-受控对照（旧线的那组索引对比实验，Task 5；脚本已随 C 批删除）。
-
-**本包不做的事**（刻意，不是遗漏）：不解析 SQL（解析器是线 1 的谓词语言，见决定 1）、
-不管向量（向量继续住线 3 的自研分段存储，见设计文档 §5）。
+生产查询走 `executor` / `join` 的集合与宽表执行，读 `MultiModelStore` 的行投影；
+`storage/graph_segment` 等向量/边结构属于多模型库，不是 SQLite 关系库。
+`sqlite_join.py` / `store.py` 仅保留给离线导出与测试对拍（SQLite 真值），不是生产承载。
+谓词层 `predicate` 保持自包含、不反向 import 本包。历史 B+ 树对照脚本已随旧线删除；
+现行持久化索引是 `src/sentidb/index/btree_file.py`。
 """

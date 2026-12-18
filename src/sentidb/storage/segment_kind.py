@@ -73,7 +73,7 @@ class UsageError(ValueError):
 
     住在 `storage.segment_kind` 而不是 `cli.py`：`Busy` 与"退出码这一档"的裁定已经
     住在这里（`cli` 从本模块 import 它们），而 `cli` 是**唯一**的消费者——把类型放在
-    消费者里会让 `web.py` 那一层与测试为了 `pytest.raises(UsageError)` 反过来 import
+    消费者里会让 web.py 那一层与测试为了 `pytest.raises(UsageError)` 反过来 import
     `cli`，那是倒着的依赖方向。
     """
 
@@ -137,7 +137,7 @@ TOMBSTONE_SUFFIX = ".del"
 
 #: 写盘用的临时文件后缀（先写 `<名>.tmp`、再 `os.replace` 换上去）。
 #: 与墓碑后缀同住在这里：它是"段文件命名"的一部分，C 批把老段表删掉后从
-#: `segments.py` 搬来，`graph_segment` 是它今天的调用方。
+#: segments.py 搬来，`graph_segment` 是它今天的调用方。
 TEMP_SUFFIX = ".tmp"
 
 #: `_DEL v2` 两族的**魔法头**（4 B = `b"SDB"` + version 字节）。**两族的区别只靠这一个

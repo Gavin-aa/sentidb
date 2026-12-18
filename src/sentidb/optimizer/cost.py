@@ -4,6 +4,11 @@
 索引是**近似**的，选计划同时决定"算多久"和"能拿回多少真正该拿回的文档"。所以代价不是一
 个数，而是一个点 `(估计延迟 ms, 估计召回)`，选择规则在平面上做（见 `plan.choose`）。
 
+**两条链，别混**：生产只用 `hybrid_score_costs()`（关系先/向量先的选路）；`estimate`、
+`candidates`、召回曲线与 `plan.choose` 是保留的**离线顾问模型**，原消费方第一代文档库
+及其 `sentidb.query` 执行器已于 2026-12-18 删除。离线数字是实验档案与标定依据，不是
+当前多模型库会执行 IVF 的声明。
+
 **每个常数的出处只有三个，都写在下面对应的注释里**：`docs/reports/p5_index_experiments.md`
 （2 分布 × 4 规模 × 5 nprobe 的真实测量）：每向量扫描成本、IVF 的每查询固定开销与每向量成本、
 recall↔scan_ratio 曲线；线 1 计划 Task 11 的一次实测：全库掩码的每文档成本；
@@ -21,24 +26,26 @@ import math
 from dataclasses import dataclass
 from numbers import Integral
 
-# 执行层的三个名字直接引用（不抄一遍）：`_positive_int` 是"≥1 的整数"这条规则的**那一处**
-# 实现（`k` / `nlist` / `nprobe` 的校验口径必须与执行器逐字相同，各写一份迟早会在某个边界上
-# 分开）。"哪些段会建 IVF 索引"的门槛**定义在本模块**：`IVFIndex.build` 的 `min_rows` 必须
-# 与这里的数一致，否则"模型估的"（哪些段付每段固定开销）与"执行器做的"（哪些段真的建了 IVF）
-# 会分家，而分家的表现是"计划选得莫名其妙"，没有任何东西会报错。
-from sentidb.query import FILTER_MODES, _POST_ROUNDS, _positive_int
+# 2026-12-18：第一代文档库执行器 `sentidb.query` 已删除。生产路径只用
+# `hybrid_score_costs()`；下面的常量与校验小函数保留在本模块，供离线计划估算与
+# 其回归测试使用。计划空间里的后端与过滤模式不含 "auto"：那是查询参数的取值，
+# 由调用方解析后传入具体模式。离线估算不再声称与某个现役执行器同步。
 
-# ---- 执行器的两个事实：模型必须跟着它们，不能自己说一套 ----
+# ---- 离线计划模型的取值契约 ----
 
-# 后过滤最多翻几轮（`query.candidate_schedule` 的轮数）。直接引用执行层的私有常量而不是抄一个
-# 4 过来：抄一遍就会在"有人把轮数改成 5"的那天静默失配，表现是召回估计偏乐观。有一条用例用
-# 公开的 `candidate_schedule` 的**长度**钉住这个耦合。
-POST_ROUNDS = _POST_ROUNDS
+# 后过滤最多翻几轮。保留为模型输入：轮数是离线估计的假设，4 轮 = 最多放大 8 倍候选。
+POST_ROUNDS = 4
 
-# 计划空间里的后端与过滤模式：这是**执行器**支持的取值，不含 "auto"——"auto" 是查询参数
-# 的取值（含义是"让本模块选"），它在门面层就被解析掉了。
+#: 离线计划空间支持的过滤模式（post = 先取候选再过滤，pre = 先过滤再打分）。
+PLAN_FILTER_MODES = ("post", "pre")
 PLAN_BACKENDS = ("brute", "ivf")
-PLAN_FILTER_MODES = FILTER_MODES
+
+
+def _positive_int(value, name: str) -> int:
+    """校验 ≥1 的整数；bool 是 int 的子类，须单独拒绝，错误信息带参数名。"""
+    if not isinstance(value, Integral) or isinstance(value, bool) or value < 1:
+        raise ValueError(f"{name} 必须为 ≥1 的整数，收到 {value!r}")
+    return int(value)
 
 # ---- 标定常数 ----
 
@@ -49,7 +56,7 @@ PLAN_FILTER_MODES = FILTER_MODES
 # 正比于行数（一次点积 + 一次排序），线性外推到更小的 N 是这份模型里最安全的一段。
 #
 # **重跑之后的实测漂移（G39 的处置，Task 16）**：同一条命令在**同一台机器**上重跑三轮
-# （2026-09-27，`scripts/experiment_index.py`），这个量是 **1.0963 / 1.2329 / 1.2183 /
+# （2026-09-27，scripts/experiment_index.py），这个量是 **1.0963 / 1.2329 / 1.2183 /
 # 1.2334 µs**（HEAD 那一轮 + 三轮重跑），逐行最坏偏差 3.3% ~ 13.8%。也就是说"这台机器
 # 换一天跑"就有 ~10% 的量级，而**常数保持 1.10 不变**（偏差是机器的，不是模型的）。
 # 测试的容差因此按"实测跨轮极差 × 1.5"放到 **20%**（见 `tests/test_optimizer_cost.py`
@@ -83,10 +90,10 @@ IVF_FIXED_MS = 0.30
 
 # **每扫一段**各付一次的执行开销——**两个后端都付、每查询只付一次**（G95：不再乘轮数）。
 #
-# ## 出处（2026-09-27 收尾轮重新标定，`scripts/measure_residency.py`）
+# ## 出处（2026-09-27 收尾轮重新标定，scripts/measure_residency.py）
 #
 # 上一次这个常数取 **1.1**（p9 的"逐段增量" 1.1 ~ 4.8 ms/段，两点解截距之差），收尾轮把它
-# 推翻了两次：`scripts/measure_rounds.py` 在同一份 p8 库上量到"打分之外"只有 0.058 ms/段
+# 推翻了两次：scripts/measure_rounds.py 在同一份 p8 库上量到"打分之外"只有 0.058 ms/段
 # （**19 倍**的差）；驻留实验（12000 行 × 512 维，封存阈值 2048/1024/512/256/128 ⇒
 # 7/13/25/48/95 段）分开扫两个自变量，发现**页缓存不是那个自变量**：8 MB / 512 MB / 8 GB
 # 三档逐格几乎相同（极差 ≤ 1.40× 且方向随机），因为这条路上根本没有页缓存——向量一律由
@@ -126,7 +133,7 @@ SEGMENT_SCAN_MS = 0.41
 
 # **每次查询**固定要付、与选了哪个计划无关的那一笔：选计划本身、结果物化、
 # `statistics()`，以及段表快照里不属于"每段那一笔"的部分。出处与 `SEGMENT_SCAN_MS` 同一次
-# 测量（`scripts/measure_residency.py` 的 `fixed_ms = query_ms − Σ candidates_ms` 减去上面
+# 测量（scripts/measure_residency.py 的 `fixed_ms = query_ms − Σ candidates_ms` 减去上面
 # 那一项的斜率）。
 #
 # **第一轮（常数出处，只有 64 页一档）**：7 / 13 / 25 / 48 / 95 段上 `fixed_ms` 是
@@ -228,11 +235,9 @@ IVF_PROBE_GRID = (1, 4, 16, 64, 256)
 # `random` 那一列照样收在表里——它是最坏情况，实验脚本要拿它做对照，但**不参与在线决策**。
 RECALL_DISTRIBUTION = "structured"
 
-# IVF 的执行期默认值：与 `IVFIndex.__init__` 的形参默认值是同一个数（256 / 8），但两者互不
-# 依赖——查询路径永远显式传值。这一处是本模块的默认值，`db` 从本模块 import 它，所以"256"
-# 在库里只有一个定义。
+# 离线计划模型的默认 IVF 段数参数（第一代执行器已删；生产 hybrid 选路不用它）。
+# 原先并排的 DEFAULT_NPROBE 没有任何引用，已于 2026-12-18 删除。
 DEFAULT_NLIST = 256
-DEFAULT_NPROBE = 8
 
 # ---- 线 3（分段）：哪些段会付那笔"每段一次"的固定开销 ----
 
@@ -469,11 +474,11 @@ def _rounds(selectivity: float, oversample: int) -> int:
     ## "每一轮都很贵"是**量过的**
 
     `estimate` 把 `post` 的延迟写成 `每轮那一笔 × rounds`，前提是"**每一轮都重扫一遍**"。
-    它被直接量过（`scripts/measure_rounds.py`，p8 那份 12000 条 / 47 段的库）：把
+    它被直接量过（scripts/measure_rounds.py，p8 那份 12000 条 / 47 段的库）：把
     `SentiDB._segment_candidates` 与 `LocalIndex._exact_ranks` 包一层逐轮数下来，一轮一张表,
     每一轮都重新扫遍整个候选池（**11776 行 × 4 轮**），逐轮毫秒
     **15.08 / 14.69 / 15.91 / 17.82**（极差 1.21×，**平**）⇒ 乘轮数是对的，而
-    `tests/test_optimizer_segments.py::test_every_post_round_rescans_the_whole_pool` 把这条
+    tests/test_optimizer_segments.py::test_every_post_round_rescans_the_whole_pool 把这条
     钉成了用例。**但乘子对不等于估计对**：`zhihu + timestamp ≥ 中位` 那一格**模型估 2 轮、
     执行器只走 1 轮**（这份库近重复、前 40 名候选与谓词高度相关，而本函数的均匀独立假设在这里
     偏保守）。方向与 `_post_recall` 一致（宁可偏保守：多估轮数 ⇒ 高估 `post` ⇒ 更容易选
@@ -537,7 +542,7 @@ def estimate(*, backend: str, filter_mode: str, n_live: int, selectivity: float,
 
     **这是本模块唯一的估计入口**：`candidates` 枚举计划空间时逐个调它，所以"模型算一次"与
     "选一次计划"不可能各走一套（把本函数换成假的实现，选择就必须跟着变，见
-    `tests/test_db.py::test_the_choice_follows_the_cost_model_not_a_hardcoded_table`）。
+    tests/test_db.py::test_the_choice_follows_the_cost_model_not_a_hardcoded_table）。
 
     **`n_live` 在分段之后是"本次真正会扫的存活行数"**：`Eventual` 一致性下 growing 段不参与
     扫描，所以门面层传的是"除 growing 段以外的存活行数"。模型因此知道**扫描范围**，但不需要

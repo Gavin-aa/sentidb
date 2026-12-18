@@ -7,6 +7,10 @@
 > 调研记录（`discussion/`）与交接稿（`handoff/`）**物理上仍保留作历史证据，并未删除**；
 > 它们记录当时打算怎么做，可能包含已删除的模块与命令，**不是今天的说明书**。查那段历史
 > 可以看这些带日期的材料或 `git log` / `git show`；遇到冲突以现行代码、测试与编号文档为准。
+>
+> **2026-12-18 定位决定**：项目转入研究性/实验性阶段，`mm-ui` 停止功能迭代；待办里依赖前端
+> 继续投入的条目已标为 `不做`，完成的文档项有证据。索引的"源码范围"只列现役实现；历史
+> 实现只作普通叙述，不再出现在活链接里。
 
 ---
 
@@ -45,16 +49,16 @@
 | 04 | [增删改查与一致性](04-增删改查与一致性.md) | 写路径（一次写=一次提交）、墓碑、copy-on-write、级联、幂等、审计 | `multimodel.py` `cascade.py` `storage/` | `test_delete_many` `test_cascade` `test_commit_point` `test_visibility` |
 | 05 | [命令系统](05-命令系统.md) | 44 条 `mm-*` 的注册与分节、门与退出码、`--json` 约定、结果即制品 | `cli.py` `mmcmd/` `result.py` | `test_cli` `test_authz` `test_m7_json` `test_result` |
 | 06 | [工作区与权限](06-工作区与权限.md) | 账号/角色、成员集、申请与审批、配额、租约、旁路库 | `appdb.py` | `test_authz` `test_workspace` `test_quota` `test_request` |
-| 07 | [查询与优化器](07-查询与优化器.md) | 谓词语言、关系连接、混合查询、统计→代价→计划→EXPLAIN | `query.py` `predicate.py` `querylang.py` `optimizer/` `relational/` `storage/graph_segment.py` | `test_querylang` `test_executor` `test_join` `test_optimizer_cost` `test_optimizer_plan` |
+| 07 | [查询与优化器](07-查询与优化器.md) | 现行谓词/查询语言、关系连接、多模型混合选路；旧文档库 IVF 估算仅作离线模型与历史 | `predicate.py` `querylang.py` `optimizer/` `relational/` `storage/graph_segment.py` | `test_querylang` `test_executor` `test_join` `test_optimizer_cost` `test_optimizer_plan` |
 | 08 | [事件与聚类](08-事件与聚类.md) | 现行余弦相似度图聚类、事件时间线、签字/撤回、二维投影；CF-tree 段仅作带标记的第一代史料 | `mmcmd/events.py` `mmcmd/event_entity.py` `eventstore.py` `projection.py` | `test_mm_events` `test_m5_event_entity` `test_t07_projection` |
 | 09 | [时间性](09-时间性.md) | 版本链、as-of 读、`#N` 不示人、快照与恢复、陈旧检测 | `multimodel.py`（版本账）`staleness.py` `state_digest.py` `mmcmd/restore.py` `mmcmd/verify.py` | `test_as_of` `test_history` `test_versions_log` `test_snapshot` |
 | 10 | [采集与语料](10-采集与语料.md) | 平台原文→行投影、抓取限速、cookie、扩库任务；旧断点续爬体检与 `ingest/` 仅见带日期的历史说明 | `corpus.py` `mmcmd/crawl.py` `scripts/crawl_zhihu.py` | `test_corpus_cli` `test_crawl_throttle` `test_m6_batch` |
-| 11 | [前端](11-前端.md) | 研究台三层（HTTP 壳 / 视图装配 / 每屏一个文件）、设计稿 oracle、像素口径 | `ui/server.py` `ui/views.py` `ui/static/` | `test_ui` `test_ui_export` `test_ui_read_only` |
+| 11 | [前端](11-前端.md)（功能冻结） | 研究台既有三层（HTTP 壳 / 视图装配 / 每屏一个文件）、受控写面与维护边界；不再排功能迭代 | `ui/server.py` `ui/views.py` `ui/static/` | `test_ui` `test_ui_export` |
 | 12 | [数据资产](12-数据资产.md) | `data/` 布局、库实例与规模、raw 录制、构建脚本、报告与设计稿 | `scripts/build_*` `data/` `docs/reports/` `docs/design/` | `test_demo_bootstrap` `test_reports` |
 | 13 | [测试与质量](13-测试与质量.md) | 测试分层、变异测试、oracle 对拍、文档守卫、判据为什么这样写 | `tests/` `scripts/mutation_*` `scripts/check_*` | 全部 |
 | 14 | [运维与交接](14-运维与交接.md) | 起服务、启动脚本、排障、常见坑、未完成清单 | 根目录脚本 / `.github/` / `pyproject.toml` | —— |
-| 15 | [未接入界面的命令](15-未接入界面的命令.md) | **判据**：11 条"能用但界面没入口"的命令，各自状态/功能/用法/该不该进界面 | `src/sentidb/mmcmd/` | `test_m5_event_entity` 等 |
-| 16 | [待办清单](16-待办清单.md) | **唯一的前线**：还没做的事（T-xx），含状态、验收、以及"评估过但主动不做"的条目 | —— | —— |
+| 15 | [未接入界面的命令](15-未接入界面的命令.md) | 冻结前的历史评估：哪些命令能经 CLI 用但没有界面入口；入口路线已停止，不作为排期 | `src/sentidb/mmcmd/` | `test_m5_event_entity` 等 |
+| 16 | [待办清单](16-待办清单.md) | **唯一的前线**：文档项已完成；现无排期待办，前端依赖项按冻结记 `不做` 与理由 | —— | —— |
 | 17 | [简化与性能优化](17-简化与性能优化.md) | 本轮瘦身/重构/命令级性能/CRUD 放大分析；含事故、判据与下一阶段 | `src/` 全体 | `test_ui` `test_mm_verify` `test_mm_profile` 等 |
 | 18 | [性能讨论：事实与已确认的决定](18-性能讨论事实与决定.md) | **只记事实**：开库/写/向量/解析/页缓存/一屏的实测分解、被否证的假设、已确认的四项改动、G1/G2 收益与改动量、36 条完整清单、待验证项 | `multimodel.py` `storage/` `derived_cache.py` `ui/server.py` | ——（测量脚本在 `_scratch/perf/`，未入库；原文带日期） |
 | 19 | [本轮性能提升记录](19-本轮性能提升记录.md) | 十四项已落地性能改动、同机交替 A/B 实测、两条被实测否证的猜测与剩余项台账 | `multimodel.py` `derived_cache.py` `storage/` `optimizer/stats.py`（多模块，见原文 §1） | ——（实验记录） |

@@ -55,7 +55,7 @@ def test_busy_is_one_condition_on_both_paths():
     """`Busy` **双继承**是契约，不是顺手（计划 Step 2.1 / Z10）。
 
     * `DataDirBusy` ⇒ doc 库的既有用例（`pytest.raises(DataDirBusy)`）与
-      `web.py` 的 `RuntimeError` 分支一条都不用改；
+      web.py 的 `RuntimeError` 分支一条都不用改；
     * `ValueError` ⇒ 与 `UnsupportedFormat` / `Corrupt` 同一层，CLI 的统一出口
       本来就把 `ValueError` 打成"错误：…"。
 

@@ -46,7 +46,7 @@ sys.path.insert(0, str(REPO / "src"))
 from sentidb.multimodel import MultiModelStore       # noqa: E402
 from sentidb.optimizer import cost, plan             # noqa: E402
 
-#: 后过滤每轮多取几倍候选。与 `query.py` 的调度同一量级；**它只是模型的一个输入**，
+#: 后过滤每轮多取几倍候选。沿用已删除的第一代查询调度量级；**它只是离线模型的一个输入**，
 #: 不改变"先划召回线、再挑最快"那条规则。
 DEFAULT_OVERSAMPLE = 4
 

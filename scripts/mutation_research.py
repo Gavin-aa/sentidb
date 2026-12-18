@@ -48,7 +48,7 @@
 staged 改动也看得见）；干净副本（`git archive` 解出来的）要先 `git init && git add -A &&
 git commit`，否则闸门**拒跑**。
 
-⚠️ 本脚本会**原地改** `src/sentidb/mmcmd/{exports,aggregate,profile,repro,events}.py`、
+⚠️ 本脚本会**原地改** src/sentidb/mmcmd/{exports,aggregate,profile,repro,events}.py、
 逐条跑点名用例、最后在 `finally` 里**逐字节还原**（还完再读回来比对一次）。中途被打断要：
 
     git checkout -- src/sentidb/mmcmd/

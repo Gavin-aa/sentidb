@@ -1,15 +1,10 @@
-"""库级统计信息（`stats.json`）：收集什么、存在哪、什么时候算过期。
+"""关系侧统计快照：列直方图、取值分布与选择率（生产走内存采集）。
 
-**为什么单独一个文件、不塞进 `meta.json`**：两者的变化频率与写入语义都不同。`meta.json`
-是"这个库是什么"（维度、模型、事件参数），创建时写一次、极少变化，人也能读、`git diff`
-看得出变化；统计信息是"这个库现在长什么样"，整份重写，而且主要是一张直方图
-加一张来源表（几十个数字）。meta 的定位是"库级、**极少变化**的信息"——统计信息两条
-都不满足。更硬的一条理由：meta 的规则是"创建时写入、打开时不覆盖"，而统计信息恰恰要
-反复覆盖，两者的写入语义相反。
-
-**为什么统计信息不参与崩溃恢复**：它可以从 `<kind>.rows` 重算（`collect_relational`
-只读行，**一个向量都不读**）。丢了、旧了、读不懂了，最坏的后果都只是"规划器的输入变差"，
-不会让查询给出错的答案——与事件树、向量索引同性质（spec 13.4 的派生结构原则）。
+2026-12-18 现状：`multimodel` 在开库/查询时调用 `collect_relational` 或
+`start_collect_relational` 现场采集，`Statistics.selectivity_of` 是生产选择率入口；
+统计随开库重采/提交失效，不依赖盘上 `stats.json`。第一代文档库的 ANALYZE、磁盘持久化
+与旧计划模型已经退出生产；本模块尾部仍有为此保留的序列化/估算函数及测试，不能把它们
+当成现役命令行或 `scripts/plan_advisory.py` 的调用链（后者只调 `cost`/`plan`）。
 
 ## 采集路径：只读关系侧的行
 
@@ -1259,39 +1254,3 @@ def with_column_histogram(stats: Statistics, kind: str, column: str, *,
     columns = dict(stats.columns)
     columns[(str(kind), str(column))] = histogram
     return replace(stats, columns=columns)
-
-
-@dataclass(frozen=True)
-class StatsView:
-    """"现在能用哪份统计、为什么"——三种状态，语义互不重叠：
-
-    * `fresh`：盘上那份统计的三个计数与**当前**存储完全一致，可以用；
-    * `stale`：盘上有，但数据变过了（计数对不上）。**不拿它估选择率**——过期的直方图会让
-      估计错，而错的表现是"计划选得莫名其妙"，没有任何东西会报错，查起来最贵；
-    * `missing`：盘上没有（从没 ANALYZE 过），或者文件读不懂（`from_json` 报错时按 missing
-      处理，但**把原因带上**：静默把它当成"没收集过"，用户就不知道该修文件还是该跑 ANALYZE）。
-
-    `note` 是一句可以直接打印给人看的中文，`cli info` / `cli explain` / `EXPLAIN` 共用它。
-    """
-
-    stats: Statistics | None
-    state: str
-    note: str
-
-    @classmethod
-    def of(cls, stats: Statistics | None, *, n_docs: int, n_live: int, n_deleted: int,
-           unreadable: str | None = None) -> "StatsView":
-        if stats is None:
-            reason = "从没跑过 ANALYZE" if unreadable is None else f"{STATS_NAME} 读不懂（{unreadable}）"
-            return cls(None, "missing",
-                       f"未收集（{reason}）：谓词选择率按 1.0（不过滤）估计，"
-                       f"计划等价于默认值；跑一次 `analyze` 就好了")
-        if (stats.n_docs, stats.n_live, stats.n_deleted) != (n_docs, n_live, n_deleted):
-            return cls(None, "stale",
-                       f"已过期（收集于 文档 {stats.n_docs} 存活 {stats.n_live} "
-                       f"墓碑 {stats.n_deleted}；现在是 文档 {n_docs} 存活 {n_live} "
-                       f"墓碑 {n_deleted}）：按 1.0（不过滤）估计；"
-                       f"重跑一次 `analyze` 就好了")
-        return cls(stats, "fresh",
-                   f"已收集（{stats.analyzed_at}，存活 {stats.n_live} 条，"
-                   f"{stats.bins} 桶时间直方图）")

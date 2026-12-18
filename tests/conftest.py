@@ -48,13 +48,13 @@ def ivf_worthy_small_segments(monkeypatch):
     这些库小到连一个 sealed 段都没有（默认封存阈值 256 大于库的行数
     ⇒ 唯一那段是 growing，而 growing 段按设计永不建索引），所以"把 `IVF_MIN_ROWS` 降到 2"
     在这几个现场**一点用都没有**——真要造出真 IVF 段得把库撑到 1024 行以上再封存，
-    而那条路已经由 `tests/test_optimizer_segments.py` 的 10100 条真库钉着
+    而那条路已经由 tests/test_optimizer_segments.py 的 10100 条真库钉着
     （`n_index_segments` 与执行器**真的**建出来的 IVF 段对拍）。
 
     **只动模型这一侧**：`explain` 根本不执行查询；那几条真的执行查询的用例断的是
     **计划与报告**，而两条后端在小库上给出的结果逐位相同（I1）。
     "没有段建 IVF 时 ivf 塌到 brute"这条**新**行为由
-    `tests/test_db.py::test_a_library_without_any_ivf_segment_prices_ivf_as_brute` 直接钉住。
+    tests/test_db.py::test_a_library_without_any_ivf_segment_prices_ivf_as_brute 直接钉住。
     """
     monkeypatch.setattr(cost, "segments_worth_indexing", lambda segments, nlist=256: 1)
 

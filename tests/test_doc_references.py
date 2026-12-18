@@ -7,7 +7,7 @@
 1. `index/btree.py` 的 docstring 写着"持久化……已在计划末尾列为后续项"，
    **而计划末尾根本没有列它**；
 2. `G94` / `G95` 这两个编号被 **42 处**引用（含 `src/sentidb/optimizer/cost.py` 四处、
-   `plan.py`、`db.py`、`storage/migrate.py` 以及多个测试与脚本），
+   `plan.py`、db.py、`storage/migrate.py` 以及多个测试与脚本），
    **却从来没有被定义过**——顺着一处代码注释里的编号去查，查不到任何东西。
 
 这两条的共同点是：**它们自带一个"已处理"的标签**，所以读的人（包括三个月后的作者）
@@ -23,9 +23,9 @@
   （随便一个常见词都能命中），报出来的每一条都要人工再核——等于没查。
 - **放行名单是精确的**：`ACCEPTED` 里一条条列着"文件确实不存在、但这段文字正是
   在说这件事"，每条带理由。**名单短且带理由，是这个检查还可信的前提。**
-- **存量挂账（棘轮）**：`scripts/doc_refs_baseline.json` 记着"已被删除的旧线"那批历史
-  叙述的悬空数，判据是**只许降不许升**（新的一定红）。它的形状由下面
-  `test_baseline_files_all_exist_and_total_adds_up` 钉住。
+- **存量挂账（棘轮，已清零）**：历史上曾用一份基线文件登记过旧线历史叙述的
+  悬空数。2026-12-18 清零并删除该文件后，判据回到“任何悬空都红”；`load_baseline()` 仅
+  为旧分支保留兼容，当前仓库不再有白名单。
 """
 
 from __future__ import annotations
@@ -192,3 +192,11 @@ def test_baseline_files_all_exist_and_total_adds_up():
         "基线必须写明**为什么这些悬空可以留着**，否则下一个人只会把它当成"
         f"「把报错的地方都记进来的清单」：{data.get('_reason')!r}")
 
+
+
+def test_results_artifacts_are_runtime_not_historical_debt():
+    """`.results/` 是库内运行时制品，不是待清理的历史源码路径。"""
+    checker = _checker_module()
+    assert checker.is_runtime(".results/evt-E-001.jsonl")
+    assert checker.is_runtime(".results/generated-manifest.json")
+    assert not checker.is_runtime("docs/results/evt-E-001.jsonl")

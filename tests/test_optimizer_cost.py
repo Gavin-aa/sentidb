@@ -21,7 +21,6 @@ from pathlib import Path
 import pytest
 
 from sentidb.optimizer import cost
-from sentidb.query import candidate_schedule
 
 P5_REPORT = Path(__file__).resolve().parents[1] / "docs/reports" / "p5_index_experiments.md"
 
@@ -116,7 +115,7 @@ def test_brute_ms_per_vec_matches_the_p5_measurements():
     原来的 5% / 4% 夹的其实是"HEAD 那一轮恰好落在常数附近"，换一天跑就红——那是在测机器。
     20% 覆盖实测极差的约 1.5 倍，同时**保住这条用例的目的**：见下面的判别式。
 
-    **判别式（逐条实测，见 `scripts/mutation_task16.py`）**：常数换成
+    **判别式（逐条实测，见 scripts/mutation_task16.py）**：常数换成
     `2 × 1.10e-3`、`0.5 × 1.10e-3`、`0`、`-1.10e-3`、`PRE_MS_PER_VEC`（6.80e-3，另一个常数）
     全部被杀；`1.45e-3`（+32%）**活得下来**——它与"这台机器换一天"的量级分不开，
     这条用例的分辨力上限就是这里。
@@ -694,10 +693,10 @@ def test_the_pre_estimate_is_the_sum_of_its_three_measured_parts():
 # **具体值**而不是"大概更快/更慢"——模型改了，哪一格数字动了就一目了然。
 
 
-def test_post_rounds_follow_the_executor_schedule_length():
-    """模型的轮数预算必须等于执行器的候选序列长度——执行器改了轮数，模型要跟着改。"""
-    assert cost.POST_ROUNDS == len(candidate_schedule(10, 4))
-    assert cost.POST_ROUNDS == len(candidate_schedule(3, 1))
+def test_post_rounds_is_the_offline_model_contract():
+    """旧执行器删除后，轮数预算由代价模型自己持有并明确钉为 4。"""
+    assert cost.POST_ROUNDS == 4
+    assert cost.PLAN_FILTER_MODES == ("post", "pre")
 
 
 def test_rounds_grow_as_the_predicate_gets_more_selective():
@@ -967,12 +966,11 @@ def test_estimate_rejects_a_negative_n_live_and_a_missing_nprobe():
                       k=1, oversample=4, nlist=256)
 
 
-def test_estimate_uses_the_executor_positive_int_rule_verbatim():
-    """`k` / `oversample` / `nlist` 的校验必须与执行器**同一份**实现（`query._positive_int`）。
+def test_estimate_rejects_bool_and_non_integral_counts():
+    """离线模型的 `k` / `oversample` / `nlist` 仍须在边界拒绝 bool、浮点与非正值。
 
-    判别式是 `bool`：`True` 是 `int` 的子类，一份自己写的 `isinstance(value, int) and value >= 1`
-    会放它过去（`k=True` 变成 k=1），而 `query._positive_int` 专门拦它。所以下面每条都拿
-    bool 或浮点去撞——这也是"直接引用而不是抄一遍"这条注释唯一的可观测后果。
+    判别式是 `bool`：`True` 是 `int` 的子类，只写 `isinstance(value, int)` 会放它过去，
+    所以每条都用 bool 或浮点去撞，断言错误信息带参数名。
     """
     with pytest.raises(ValueError, match="k 必须为 ≥1 的整数"):
         cost.estimate(backend="brute", filter_mode="post", n_live=10, selectivity=1.0,
@@ -983,10 +981,8 @@ def test_estimate_uses_the_executor_positive_int_rule_verbatim():
     with pytest.raises(ValueError, match="nlist 必须为 ≥1 的整数"):
         cost.estimate(backend="ivf", filter_mode="post", n_live=10, selectivity=1.0,
                       k=1, oversample=4, nlist=0, nprobe=1)
-    # 对照：同一句话确实来自执行层那一处（身份相等，不是"看起来像"）
-    from sentidb.query import _positive_int
-
-    assert cost._positive_int is _positive_int
+    # 模型自己持有唯一校验口；生产 hybrid 选路不依赖这段离线估算。
+    assert cost._positive_int(3, "k") == 3
 
 
 def test_a_plan_is_an_immutable_value():
@@ -1359,7 +1355,7 @@ def test_a_bad_segment_count_is_rejected_and_zero_is_legal():
     "模型按 **0** 个建索引的段计……"。把 0 当坏参数拒掉会让**整个默认配置的库**
     查不出计划（`estimate` 抛异常），而用户什么都没做错——计划原文那条用例
     `for value in (0, -1, True, 1.5)` 与它自己 Step 3 的 `_resolve_plan` 代码
-    直接矛盾。实测把它改成"必须 ≥1"会让 `tests/test_db.py` 里 15 条用例红。
+    直接矛盾。实测把它改成"必须 ≥1"会让 tests/test_db.py 里 15 条用例红。
 
     `True` / `1.5` / 负数都要拦：`True` 是 `int` 的子类（放过去就变成"1 段"，
     与用户写的 `True` 不是一回事），浮点段数会算出非整数毫秒，而负数会让那一笔
@@ -1518,10 +1514,10 @@ def test_the_per_segment_scan_cost_is_charged_once_per_query_not_per_round():
     断言 `post` 两档之差里含 `SEGMENT_SCAN_MS × 段数 × (4−1)`，理由是"`_postfilter` 每一轮
     都重新调一次 `_segment_candidates`"。那个理由**现在被两条独立读数推翻了**：
 
-    * `scripts/measure_rounds.py`：每一轮确实重扫全池（逐轮毫秒是平的），但"打分之外"只有
+    * scripts/measure_rounds.py：每一轮确实重扫全池（逐轮毫秒是平的），但"打分之外"只有
       **0.058 ms/段**——`_segment_candidates` 对段数的斜率 ≈ 0（本次重测：**−0.08 ~ −0.21
       ms/段**）；
-    * `scripts/measure_residency.py`：真正随段数线性增长的是**每次查询取一次段表快照**
+    * scripts/measure_residency.py：真正随段数线性增长的是**每次查询取一次段表快照**
       （`db.storage.segments()`：7/13/25/48/95 段上是 2.54/6.23/9.52/18.30/38.51 ms），
       而快照在 `query()` 里取一次、一路带给选计划与每一轮。
 

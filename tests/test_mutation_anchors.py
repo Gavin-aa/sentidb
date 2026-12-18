@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = sorted((ROOT / "scripts").glob("mutation_*.py"))
 
 #: **空名单**：42 个变异脚本现在**全部**支持 `--check`。
-#: 最后两个（`mutation_task13.py` / `mutation_task15.py`）是 2026-10-01 补上的，
+#: 最后两个（mutation_task13.py / `mutation_task15.py`）是 2026-10-01 补上的，
 #: 而且**插在 `main()` 的第一行**——它们原来的 `main()` 一上来就是脏树闸门，
 #: 照抄别处的位置会让 `--check` **被闸门挡住**（闸门确实非零退出，但那样 `--check` 根本没检查）。
 NO_CHECK_YET: set[str] = set()
@@ -48,8 +48,8 @@ NO_CHECK_YET: set[str] = set()
 #: 2026-11-04：子项目 0 新增 `mutation_admin_read.py`（44 → 45；管理只读表面 24 条锚点）。
 #: 2026-11-05：子项目 0.5 新增 `mutation_three_models_export.py`（45 → 46；两条新命令
 #: 19 条锚点：`mm-vector` 8 条 + `mm-graph` 11 条）。
-#: 2026-11-05：子项目 1 新增 `mutation_web_console.py`（46 → 47；Web 控制台 **31 条真变异** +
-#: 1 条反向 canary = 32 条，全部锚在 `src/sentidb/web_mm.py`）。
+#: 2026-11-05：子项目 1 新增 mutation_web_console.py（46 → 47；Web 控制台 **31 条真变异** +
+#: 1 条反向 canary = 32 条，全部锚在 src/sentidb/web_mm.py）。
 #: 2026-11-05：子项目 1.5 新增 `mutation_engine_export.py`（47 → 48；三条新命令
 #: **25 条真变异** + 1 条反向 canary = 26 条，全部锚在 `src/sentidb/cli.py`：
 #: `mm-snapshot` 10 条 + `mm-stats` 8 条 + `mm-config` 7 条）。

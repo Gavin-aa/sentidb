@@ -1,6 +1,6 @@
 """README 里那些 `mm-*` 示例命令**必须真的能跑**。
 
-## 为什么不是"再加一行 CI 跑 `check_readme_examples.py`"
+## 为什么不是"再加一行 CI 跑 check_readme_examples.py"
 
 那个脚本（已随旧命令线一起删除）**依赖 `data/quickstart`**（`git ls-files data/` = 0），所以：
 

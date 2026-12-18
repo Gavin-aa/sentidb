@@ -49,7 +49,7 @@
   没有命令能做；**不支持**的过滤会**报错**而不是静默忽略。一个向量都不读）、
   `mm-graph`（**多跳**图查询：`--seed` + `--hops` 的 BFS **最短距离分层**，或
   `--path A B` + `--max-depth` 的最短路。分层口径是"最短距离恰好 k"——一个节点只属于
-  一层（`graph/traverse.py` 的 G110 教训；"恰好 k 步可达"会让同一节点出现在多层里）。
+  一层（graph/traverse.py 的 G110 教训；"恰好 k 步可达"会让同一节点出现在多层里）。
   只读边段，一个向量都不读）、
   `mm-graph-stats`（**图上的读数**：`--mode degree` 给每个用户键的 `out/in/total_degree`、
   `--mode components` 给连通分量（无向；**没有边时每个节点各自一组**）、`--mode community`
@@ -74,11 +74,11 @@
   （它在 ⇒ 目标是只读快照）+ **重建派生索引**（快照不带索引；报条目数与耗时）。
   **`store_id` 会变** ⇒ 恢复出来的是「同一份数据、另一个库身份」；`--force` 只覆盖
   快照自己的文件，目标里的陌生文件一个都不删；要 admin、写一行审计）、
-  `mm-ui`（**本机研究台**；读面 + **一条**受控写动作「导出」）：起一个 `http.server`，页面上的每个数字都来自一次
-  `mm-* --json`（`sentidb/ui/views.py` 只调 `mm-info` / `mm-profile` / `mm-stats` /
-  `mm-relational` 四条）。前端**不实现任何查询**，所以"每个数字来自真命令"是结构性保证；
-  做不了的按钮 `disabled` 且 `title` 写明缺口编号。`mm-ui` 不需要登录（只起服务），
-  游客态由页面自己探出来再把入口灰掉）。
+  `mm-ui`（**本机研究台，2026-12-18 起功能冻结**）：起一个 `http.server`，GET 读面由
+  `sentidb/ui/views.py` 调 21 条不同的 `mm-* --json` 装配（前端不实现查询）；写动作只走
+  显式受控 POST（登录会话、工作区动作、管理面改盘/账号/审批/语料动作，以及导出），
+  由命令层校验权限与 `confirm`。做不了的按钮 `disabled` 且 `title` 写明缺口编号；
+  `mm-ui` 不需要登录（只起服务），游客态由页面自己探出来再把入口灰掉。
   **只认签字过的事件**：候选摘要 ⇒ 3 并指向 --from。签字/修订/撤回写一行审计，
   两条读命令不写；一个向量都不读）、
   `mm-corpus-add` / `mm-corpus-update` / `mm-corpus-delete`（**语料**：仅 admin。
@@ -4597,7 +4597,7 @@ def _cmd_mm_graph(args: argparse.Namespace) -> int:
     ## 分层 = 最短距离恰好 k（G110）
 
     见 `MultiModelStore.graph_layers`：一个节点只属于一层。写成"每层重算 k 步可达"
-    会让同一节点出现在多层里——那正是 `graph/traverse.py` 与 `tests/test_traverse.py`
+    会让同一节点出现在多层里——那正是 graph/traverse.py 与 tests/test_traverse.py
     用一整轮换来的教训（真数据上差 1,145 个节点）。G3 专门区分这两者。
 
     ## 边界（spec §3.2 的表）

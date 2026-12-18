@@ -1,12 +1,8 @@
-"""关系库的打开、建表与事务。
+"""离线/对拍用的 SQLite 关系存储（非生产执行路径）。
 
-为什么用 SQLite 而不是自研关系引擎：连接、事务、B+ 树都有成熟实现，重造它们的时间
-应该花在理解与对照上。**但索引那一块自己造一遍**（`sentidb.index.btree`，Task 4），
-因为"索引怎么工作"是这门课唯一不能外包的东西——而且造完可以和 SQLite 的索引做受控对照
-（旧线的那组索引对比实验，Task 5；脚本已随 C 批删除）。
-
-三条刻意的选择，各自的理由写在下面对应的位置：`PRAGMA foreign_keys`（为什么必须真开）、
-`journal_mode = WAL`（为什么不是默认的 delete）、以及 `explain()` 的"必须换新连接"警告。
+生产多模型关系查询由 `executor` 与 `join` 直接读库内投影，不经过本模块。
+这里保留打开、建表、事务与 SQLite 真值用于离线导出和测试对照；`sqlite3` 是标准库。
+现行持久化 B+ 树是 `src/sentidb/index/btree_file.py`；第一代内存索引实验与对照脚本已删除。
 """
 from __future__ import annotations
 

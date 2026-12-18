@@ -424,7 +424,7 @@ def test_choose_passes_the_segment_count_through_to_the_model():
 # 两步规则的两个**取向**（本轮变异测量逼出来的 P07 / P08）
 # ===========================================================================
 #
-# `scripts/mutation_pricing_abl.py` 的 P07 / P08 两条变异体（把第一步的并列取向反过来、
+# scripts/mutation_pricing_abl.py 的 P07 / P08 两条变异体（把第一步的并列取向反过来、
 # 把第二步改成"只看延迟"）**全量 1377 条一条都没红**——不是"等价变异"，是真缺口：
 #
 # * 既有那条 `test_choose_falls_back_to_the_highest_recall_when_nothing_is_eligible`

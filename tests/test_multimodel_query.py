@@ -529,7 +529,7 @@ def test_changing_a_cost_constant_changes_the_chosen_order(mq, monkeypatch):
 
     **这条判据还钉着一处陷阱**：`PRE_MS_PER_VEC` 必须以**模块属性**的方式读
     （`optimizer_cost.PRE_MS_PER_VEC`），而不是在 import 时绑成局部名——
-    线 4 的 `db.py` 正是 `from … import PRE_MS_PER_VEC` 那种写法，
+    线 4 的 db.py 正是 `from … import PRE_MS_PER_VEC` 那种写法，
     照抄过来这个 `monkeypatch` 会一点作用都没有（代价常数改了、计划不变）。
     """
     before = mq.explain(vector=QUERY, follower=SEED_USER, min_voteup=MIN_VOTEUP, k=K)

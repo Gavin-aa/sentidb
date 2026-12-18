@@ -77,9 +77,9 @@ def test_pre_epoch_dates_work():
 def test_module_stays_self_contained():
     """`predicate.py` 不许 import 本包里的任何东西。
 
-    这是模块 docstring 里那条约定的机器化版本：`query.py` 要反过来 import 本模块
-    （Task 7 起），一旦这里也 import 回去就是循环依赖。16 个任务的计划里，
-    "顺手 import 一下 QueryFilters" 是最容易发生的一次性破坏，而它只在运行时才炸。
+    这是模块 docstring 里那条约定的机器化版本：谓词层必须可被执行器、连接与统计独立复用，
+    不许反向依赖调用方。第一代查询执行器已删除；这条守卫继续守住分层边界，避免日后有人
+    为图方便让谓词模块 import 门面或存储层，造成循环依赖。
     """
     import ast
     import pathlib

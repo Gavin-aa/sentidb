@@ -34,7 +34,7 @@
 
 **反向 canary 只看目标用例，不做全量兜底**（本脚本对 Task 3/4 的老写法的一处修正）：
 老写法在目标用例通过之后还会跑一遍全量，而全量里有一条**抖动用例**
-（`tests/test_compaction.py::test_the_two_workers_run_at_the_same_time_without_a_wrong_read`，
+（tests/test_compaction.py::test_the_two_workers_run_at_the_same_time_without_a_wrong_read，
 实测**干净树上 6 次里红 2 次**，报的是 `assert first["worker"]["error"]` 那条竞态断言）。
 本次 R2 第一次跑就撞上它，于是"只加了一行注释"被判成 DEAD——那是**测量工具在骗人**，
 与 G7/G13 同一形状。第二条理由更根本：`_apply` 已经断言"新文本 = 旧文本 + 一行注释"，

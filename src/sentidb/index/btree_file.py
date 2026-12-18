@@ -885,7 +885,7 @@ class BTreeFile:
                 for page in self._leaf_chain(self._leftmost_leaf())]
 
     def stats(self) -> dict:
-        """树高、结点数、叶子键数范围、条目数——与内存版 `btree.py` 的读数同名同义。"""
+        """树高、结点数、叶子键数范围、条目数——与内存版 btree.py 的读数同名同义。"""
         counts = self.leaf_key_counts()
         entries = sum(len(values) for page in self._leaf_chain(self._leftmost_leaf())
                       for values in page.values)

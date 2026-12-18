@@ -1,6 +1,6 @@
 """线 5 Task 2（一套身份 `EntityKey`）的变异测量：每条变异先证明**真的被加载**，再看用例咬不咬。
 
-做法与 `mutation_line5_task1_segment_kind.py` 逐字同源（G66 的第 ③ 条办法：工作区里
+做法与 mutation_line5_task1_segment_kind.py 逐字同源（G66 的第 ③ 条办法：工作区里
 原地改、跑、改回）。每条变异体带唯一标记（`MUTI..` / `MUTR..`），改完先在子进程里
 import 目标模块、从 `inspect.getsource` 里确认标记在、并打印 `sentidb.__file__`
 （必须是工作区的 `src/sentidb/...`）——没有这一步，"全杀"可能量的是没改过的代码。
