@@ -1,13 +1,12 @@
 {
-  "_reason": "2026-11-29 收紧 prospective 放行域后实测的存量：这些文档在讲已被删除的旧线（db.py / segments.py / tombstones.py / engine.py / segment_store.py / graph/traverse.py / web.py / web_mm.py），路径是当时的证据，不该被抹掉；但它们也不该继续当活链接。只许降不许升——修好一处就把数改小，降到 0 的文件从表里删掉；确实要记新账，跑 --write-baseline（它拒绝变大）。（同日已把 schema.json / SNAPSHOT.json / index.json 补进 RUNTIME_NAMES：它们是库目录里的运行期文件，原先被误记在这张表里，共 78 处。）",
-  "_generated_at": "2026-11-29",
-  "total": 153,
+  "_reason": "2026-11-29 收紧 prospective 放行域后实测的存量：这些文档在讲已被删除的旧线（db.py / segments.py / tombstones.py / engine.py / segment_store.py / graph/traverse.py / web.py / web_mm.py），路径是当时的证据，不该被抹掉。只许降不许升——修好一处就把数改小，降到 0 的文件从表里删掉。【例外，别当历史叙述处理】表里约 41 处（SNAPSHOT.json 37 处、index.json 4 处）是库目录里的运行期文件，仓库里本来就不该有，只是还没进 is_runtime() 的 RUNTIME_NAMES；正解是加名字，不是改文档——加完总数应当一次掉 41 处（见 docs/16 的 T-13）。",
+  "_generated_at": "2026-12-18",
+  "total": 117,
   "files": {
     "docs/01-立项与核心设计.md": 1,
-    "docs/03-数据模型与三库身份.md": 6,
-    "docs/04-增删改查与一致性.md": 25,
+    "docs/03-数据模型与三库身份.md": 3,
     "docs/05-命令系统.md": 1,
-    "docs/07-查询与优化器.md": 16,
+    "docs/07-查询与优化器.md": 8,
     "docs/08-事件与聚类.md": 22,
     "docs/10-采集与语料.md": 7,
     "docs/12-数据资产.md": 1,

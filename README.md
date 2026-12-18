@@ -467,7 +467,7 @@ python -m pytest                  # 默认排除联网用例（-m 'not network'�
 python -m pytest -m network       # 需要下载模型权重的用例
 ```
 
-**2,350 条用例**（CI 在 Python 3.11 / 3.12 上跑）。除了常规单元与集成，仓库里还有三类
+**2,345 条已收集用例**（2026-12-18 本机 `pytest --collect-only -q`；CI 在 Python 3.11 / 3.12 上跑，默认排除 3 条联网选择）。除了常规单元与集成，仓库里还有三类
 "判据本身也要被验"的东西：
 
 - **变异测试** `scripts/mutation_*.py`：故意把实现改坏，检查用例是否真的变红；锚点是字节级的
@@ -580,9 +580,19 @@ py -3.11 scripts/plan_advisory.py --store data/mm_demo
 
 ## 二十、它借了什么
 
-- 存储内核的分段 / 墓碑思路参考 LSM 系与 `nanoVectorDB`（只读参考）。
-- 事件聚类早期用 BIRCH 的 CF-tree，现行是**余弦相似度图 + 连通分量**
+- 存储内核的分段 / 墓碑思路参考 LSM 系与 `nanoVectorDB`（MIT，只读参考，未复制其源码）。
+- 事件聚类早期对照过 pyclustering（BSD-3-Clause）与 twitter-incremental-clustering（GPL-3.0）的流程和评测口径；现行是自写的**余弦相似度图 + 连通分量**
   （默认 `--similarity 0.72`；`mm-events` 只读、不落库）。
 - 二维投影是自实现的幂迭代 PCA（纯 Python 与 numpy 两条路），不引 sklearn。
 - 语义向量用 `bge-small-zh-v1.5`（512 维），离线时退回确定性哈希嵌入。
 - 旁路治理库用标准库 SQLite（账号、工作区、配额、审计）——内容一个字都不放进去。
+
+---
+
+## 二十一、许可
+
+本项目采用 [MIT License](LICENSE)（SPDX：`MIT`），版权声明为 Copyright (c) 2026 Gavin-aa。
+
+- 允许使用、复制、修改、合并、发布、分发、再许可或销售本软件；分发副本须保留版权与许可声明。
+- 软件按“现状”提供，不附带任何明示或默示担保；具体条款以 [LICENSE](LICENSE) 原文为准。
+- 第 20 节提到的外部参考项目仍归各自权利人，遵循各自许可证（nanoVectorDB：MIT；pyclustering：BSD-3-Clause；twitter-incremental-clustering：GPL-3.0）；本仓库不包含它们的源码。

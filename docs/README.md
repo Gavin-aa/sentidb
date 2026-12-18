@@ -1,11 +1,12 @@
 # 文档系统
 
-二十一篇文档 + 四份档案。**这一页是索引**：读完它你就知道该翻哪一篇，
-以及这个仓库里"文档"与"代码"是怎么对上的约定。
+二十一篇当前文档 + 四份只读史料。**这一页是索引**：先读这里，再决定翻哪一篇。
 
-> 本目录是 2026-11-18 重写的。旧的计划书（`plans/`）、规格书（`specs/`）、
-> 调研记录（`discussion/`）、交接稿（`handoff/`）已删除 —— 它们描述的是**当时打算怎么做**，
-> 与今天的实现大面积不符，留着只会误导。要查那段历史用 `git log` / `git show`。
+> 编号文档在 **2026-12-18** 又跟着现行代码核过一轮：命令统一为 44 条 `mm-*`，引擎只讲
+> `MultiModelStore`。旧的计划书（`docs/superpowers/plans/`）、规格书（`specs/`）、
+> 调研记录（`discussion/`）与交接稿（`handoff/`）**物理上仍保留作历史证据，并未删除**；
+> 它们记录当时打算怎么做，可能包含已删除的模块与命令，**不是今天的说明书**。查那段历史
+> 可以看这些带日期的材料或 `git log` / `git show`；遇到冲突以现行代码、测试与编号文档为准。
 
 ---
 
@@ -42,35 +43,37 @@
 | 02 | [总体架构与代码地图](02-总体架构与代码地图.md) | 分层、模块边界、一次调用的完整链路、文件→职责表 | 全部 | 全部 |
 | 03 | [数据模型与三库身份](03-数据模型与三库身份.md) | 六类实体 + 关系 + 向量、实体键、schema、提交点、三份投影为何同源 | `multimodel.py` `identity.py` `storage/` | `test_identity` `test_i_model` `test_unified_commit` `test_row_segment` |
 | 04 | [增删改查与一致性](04-增删改查与一致性.md) | 写路径（一次写=一次提交）、墓碑、copy-on-write、级联、幂等、审计 | `multimodel.py` `cascade.py` `storage/` | `test_delete_many` `test_cascade` `test_commit_point` `test_visibility` |
-| 05 | [命令系统](05-命令系统.md) | 61 条子命令怎么注册、参数与退出码约定、`--json` 信封、结果即制品 | `cli.py` `mmcmd/` `result.py` | `test_cli` `test_m7_json` `test_result` |
+| 05 | [命令系统](05-命令系统.md) | 44 条 `mm-*` 的注册与分节、门与退出码、`--json` 约定、结果即制品 | `cli.py` `mmcmd/` `result.py` | `test_cli` `test_authz` `test_m7_json` `test_result` |
 | 06 | [工作区与权限](06-工作区与权限.md) | 账号/角色、成员集、申请与审批、配额、租约、旁路库 | `appdb.py` | `test_authz` `test_workspace` `test_quota` `test_request` |
-| 07 | [查询与优化器](07-查询与优化器.md) | 谓词语言、关系连接、混合查询、统计→代价→计划→EXPLAIN | `query.py` `predicate.py` `querylang.py` `optimizer/` `relational/` `graph/` | `test_querylang` `test_executor` `test_join` `test_optimizer_*` |
-| 08 | [事件与聚类](08-事件与聚类.md) | CF-tree 聚类、事件时间线、签字/撤回、二维投影与分布视图数据 | `events/` `eventstore.py` `projection.py` | `test_cf*` `test_mm_events` `test_m5_event_entity` |
+| 07 | [查询与优化器](07-查询与优化器.md) | 谓词语言、关系连接、混合查询、统计→代价→计划→EXPLAIN | `query.py` `predicate.py` `querylang.py` `optimizer/` `relational/` `storage/graph_segment.py` | `test_querylang` `test_executor` `test_join` `test_optimizer_cost` `test_optimizer_plan` |
+| 08 | [事件与聚类](08-事件与聚类.md) | 现行余弦相似度图聚类、事件时间线、签字/撤回、二维投影；CF-tree 段仅作带标记的第一代史料 | `mmcmd/events.py` `mmcmd/event_entity.py` `eventstore.py` `projection.py` | `test_mm_events` `test_m5_event_entity` `test_t07_projection` |
 | 09 | [时间性](09-时间性.md) | 版本链、as-of 读、`#N` 不示人、快照与恢复、陈旧检测 | `multimodel.py`（版本账）`staleness.py` `state_digest.py` `mmcmd/restore.py` `mmcmd/verify.py` | `test_as_of` `test_history` `test_versions_log` `test_snapshot` |
-| 10 | [采集与语料](10-采集与语料.md) | 平台原文→行投影、抓取限速与断点、cookie、扩库任务 | `corpus.py` `mmcmd/crawl.py` `scripts/crawl_zhihu.py`；断点续跑体检与 `ingest/` 已随旧线删除 | `test_corpus_cli` `test_crawl_*` `test_m6_batch` |
-| 11 | [前端](11-前端.md) | 研究台三层（HTTP 壳 / 视图装配 / 每屏一个文件）、设计稿 oracle、像素口径 | `ui/`（旧的两个 Web 入口 web.py、web_mm.py 与 webpages/ 已删除，见 [13](13-测试与质量.md)） | `test_ui` `test_web_*` `test_web_coverage` |
+| 10 | [采集与语料](10-采集与语料.md) | 平台原文→行投影、抓取限速、cookie、扩库任务；旧断点续爬体检与 `ingest/` 仅见带日期的历史说明 | `corpus.py` `mmcmd/crawl.py` `scripts/crawl_zhihu.py` | `test_corpus_cli` `test_crawl_throttle` `test_m6_batch` |
+| 11 | [前端](11-前端.md) | 研究台三层（HTTP 壳 / 视图装配 / 每屏一个文件）、设计稿 oracle、像素口径 | `ui/server.py` `ui/views.py` `ui/static/` | `test_ui` `test_ui_export` `test_ui_read_only` |
 | 12 | [数据资产](12-数据资产.md) | `data/` 布局、库实例与规模、raw 录制、构建脚本、报告与设计稿 | `scripts/build_*` `data/` `docs/reports/` `docs/design/` | `test_demo_bootstrap` `test_reports` |
 | 13 | [测试与质量](13-测试与质量.md) | 测试分层、变异测试、oracle 对拍、文档守卫、判据为什么这样写 | `tests/` `scripts/mutation_*` `scripts/check_*` | 全部 |
 | 14 | [运维与交接](14-运维与交接.md) | 起服务、启动脚本、排障、常见坑、未完成清单 | 根目录脚本 / `.github/` / `pyproject.toml` | —— |
 | 15 | [未接入界面的命令](15-未接入界面的命令.md) | **判据**：11 条"能用但界面没入口"的命令，各自状态/功能/用法/该不该进界面 | `src/sentidb/mmcmd/` | `test_m5_event_entity` 等 |
 | 16 | [待办清单](16-待办清单.md) | **唯一的前线**：还没做的事（T-xx），含状态、验收、以及"评估过但主动不做"的条目 | —— | —— |
 | 17 | [简化与性能优化](17-简化与性能优化.md) | 本轮瘦身/重构/命令级性能/CRUD 放大分析；含事故、判据与下一阶段 | `src/` 全体 | `test_ui` `test_mm_verify` `test_mm_profile` 等 |
-| 18 | [性能讨论：事实与已确认的决定](18-性能讨论事实与决定.md) | **只记事实**：开库/写/向量/解析/页缓存/一屏的实测分解、被否证的假设、已确认的四项改动、G1/G2 收益与改动量、36 条完整清单、待验证项 | `multimodel.py` `storage/` `index/btree_file.py` `ui/server.py` | ——（测量脚本在 `_scratch/perf/`，未入库） |
+| 18 | [性能讨论：事实与已确认的决定](18-性能讨论事实与决定.md) | **只记事实**：开库/写/向量/解析/页缓存/一屏的实测分解、被否证的假设、已确认的四项改动、G1/G2 收益与改动量、36 条完整清单、待验证项 | `multimodel.py` `storage/` `derived_cache.py` `ui/server.py` | ——（测量脚本在 `_scratch/perf/`，未入库；原文带日期） |
 | 19 | [本轮性能提升记录](19-本轮性能提升记录.md) | 十四项已落地性能改动、同机交替 A/B 实测、两条被实测否证的猜测与剩余项台账 | `multimodel.py` `derived_cache.py` `storage/` `optimizer/stats.py`（多模块，见原文 §1） | ——（实验记录） |
 | 20 | [① 第二期：行载荷换紧凑二进制](20-①第二期-紧凑行设计.md) | `PACKED1` 的设计、兼容与开关、切法，以及原型实测的负结果与经验 | ——（设计与实测记录，原型在未入库目录） | —— |
 | 21 | [全局加载条与操作反馈设计](21-全局加载条与操作反馈设计.md) | 全局加载条、三类操作反馈、并发竞态、可访问性与文件落点 | `ui/static/`、`ui/server.py` | `test_ui`（含渲染与静态资源检查） |
 
 ---
 
-## 四、档案（只读，不维护）
+## 四、档案与史料（只读，不维护）
 
 | 目录 | 是什么 | 为什么留着 |
 |---|---|---|
-| [`reviews/`](reviews/) | 逐轮审计报告与实操截图（`shots/` 下 1200+ PNG，110MB） | 每一次"像素对不上"的证据链都在这里；争议时它是唯一裁判 |
+| [`reviews/`](reviews/) | 逐轮审计报告与实操截图（`shots/` 下 1200+ PNG，约 110MB） | 每一次"像素对不上"的证据链都在这里；争议时它是唯一裁判 |
 | [`reports/`](reports/) | 实验报告（p4–p11）+ 课程报告 | 每一条性能/正确性结论的原始转录；课程报告要引它 |
-| [`design/mockups/`](design/mockups/) | 24 份可运行的 HTML 设计原型（另有 00-index.md 索引） | **前端像素口径的唯一 oracle**。改界面前必须打开对照 |
+| [`design/mockups/`](design/mockups/) | 24 份可运行的 HTML 设计原型（另有 00-index.md 索引） | **改界面前的设计对照**；原型不是当前产品代码 |
+| [`superpowers/`](superpowers/) | 旧计划书、规格书、调研记录与交接稿（`plans/` `specs/` `discussion/` `handoff/`） | 记录 2026-11-18 体系重写时"当时打算怎么做"；**保留不等于现行承诺**，其中的路径、命令数和模块可能已被删除 |
 
-这三处**不随代码更新**：它们记录的是某一天发生了什么。引用它们时要带日期。
+这四处**不随代码更新**：它们记录的是某一天发生了什么。引用它们时要带日期；不要把旧计划
+当待办或现行规格。当前模块文档和待办分别看本页 §三与 [`16`](16-待办清单.md)。
 
 ---
 
